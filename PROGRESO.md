@@ -1,0 +1,97 @@
+# MESIRVE — Estado del proyecto
+
+Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semanas
+
+## Fase 0 — Diseño y contenido · 45%
+
+- [x] Dirección visual aprobada (reinterpretación, no copia de la plantilla)
+- [x] Tokens: color, tipografía, radios, sombras, motion
+- [x] Tipografía: Fraunces (display) + Geist (UI)
+- [x] Inventario de pantallas: 32 tienda / 18 admin
+- [x] Inventario de componentes
+- [ ] Catálogo digitalizado (6/200)
+- [ ] Fotos reales con guía (0/200)
+- [ ] Zonas y tarifas definitivas (placeholder: Centro, Vedado, Miramar, Alamar)
+- [ ] Datos de cobro por método (placeholder en seed)
+- [ ] Franjas y capacidad
+- [ ] Diseño del panel admin
+- [ ] Prototipo navegable aprobado
+
+## Fase 1 — Tienda pública · 35%
+
+- [x] Scaffold Next 16 + TS + Tailwind v4
+- [x] Design system en código (tokens + Button + Price + DishArt + Cloche)
+- [x] i18n es/en con detección por ruta
+- [x] Layout: header sticky, footer, bottom nav de 5 tabs
+- [x] Selector de moneda funcional (6 monedas, tasa manual)
+- [x] Home: hero, combos, builder, disponibles, categorías, cómo funciona, zonas, puntos
+- [x] Metadatos, Open Graph, theme color
+- [x] 10 rutas placeholder sin enlaces muertos
+- [ ] Catálogo real con filtros y búsqueda
+- [ ] Ficha de producto con variantes y modificadores
+- [ ] Página de combos + constructor
+- [ ] PWA (manifest, service worker, instalación)
+- [ ] Imágenes reales (sustituir `DishArt`)
+
+## Fase 2 — Carrito y checkout · 0%
+
+## Fase 3 — Pagos y conciliación · 0%
+
+## Fase 4 — Puntos y referidos · 0%
+
+## Fase 5 — Backoffice · 0%
+
+## Fase 6 — Endurecimiento y lanzamiento · 0%
+
+---
+
+## Base de datos
+
+- [x] 28 tablas definidas en `src/db/schema.ts`
+- [x] Migración `0000_wonderful_groot.sql` generada
+- [ ] Migración aplicada a Supabase (falta `DATABASE_URL`)
+- [ ] Seed ejecutado
+- [ ] RLS configurado (profiles, orders, payments)
+
+## Infraestructura
+
+- [x] Repo git inicializado (rama `main`)
+- [ ] Repo privado en GitHub (falta `gh` autenticado)
+- [ ] Proyecto Supabase `mesirve-dev` (falta project ref)
+- [ ] MCP de Supabase conectado (configurado y desactivado)
+- [ ] MCP de Sentry (configurado y desactivado)
+- [ ] Vercel + dominio
+- [ ] Sentry DSN
+
+---
+
+## Bloqueos
+
+| Qué | Quién | Desde | Impacto |
+|---|---|---|---|
+| `project ref` de Supabase | cliente | Fase 1 | Bloquea migración, seed y RLS |
+| Catálogo + fotos (200) | cliente | Fase 1 | Bloquea contenido real y lanzamiento |
+| Zonas y tarifas reales | cliente | Fase 2 | Bloquea checkout |
+| Datos de cobro por método | cliente | Fase 3 | Bloquea conciliación |
+| `gh auth login` | cliente | Fase 1 | Bloquea repo remoto |
+
+## Decisiones registradas
+
+| Fecha | Decisión |
+|---|---|
+| 2026-11-18 | Comprador ≠ receptor; puntos al que paga |
+| 2026-11-18 | 1 punto por USD; 100 puntos = 1 USD |
+| 2026-11-18 | Precio base USD, tasa manual diaria, sin margen |
+| 2026-11-18 | Pago manual con comprobante + aprobación del admin |
+| 2026-11-18 | Email verificado; teléfono validado en la entrega |
+| 2026-11-18 | MVP sin puntos; puntos y referidos en Fase 4 |
+| 2026-11-18 | Fraunces + Geist; arco de plato como elemento firma |
+| 2026-11-18 | Navegación de 5 tabs con Combos destacado |
+| 2026-11-18 | Admin se diseña en Fase 0 |
+
+## Notas técnicas
+
+- `cacheComponents` y `partialPrefetching` desactivados en `next.config.ts` hasta definir estrategia de caché con datos reales.
+- Tasas de cambio del cliente están **hardcodeadas** en `src/lib/currency.tsx` hasta conectar `fx_rates`.
+- `Price` formatea en cliente: hay un flash USD → moneda elegida en la primera carga. Se resolverá leyendo la moneda desde cookie en el servidor.
+- `DishArt` es arte provisional deliberado; se sustituye por fotografía real sin cambiar el layout.

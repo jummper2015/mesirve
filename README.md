@@ -1,0 +1,80 @@
+# MESIRVE
+
+Tienda de productos y combos con **comprador en el exterior y entrega en Cuba**.
+El cliente elige, paga en su moneda desde su país y nosotros entregamos en Cuba.
+Suma puntos en cada compra e invita a otros.
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript |
+| Estilos | Tailwind CSS v4 + design system propio |
+| i18n | next-intl (es / en, `as-needed`) |
+| Base de datos | Postgres (Supabase) + Drizzle ORM |
+| Auth | Supabase Auth (email verificado) |
+| Imágenes | Cloudinary |
+| Email | Resend |
+| Deploy | Vercel |
+
+## Requisitos
+
+- Node 20+ (probado con 24)
+- Postgres accesible (Supabase `mesirve-dev`)
+
+## Arranque
+
+```bash
+cp .env.example .env.local   # completar DATABASE_URL y claves
+npm install
+npm run db:migrate           # aplica drizzle/*.sql
+npm run db:seed              # catálogo de ejemplo, zonas, métodos de pago
+npm run dev                  # http://localhost:3000
+```
+
+## Scripts
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Build de producción |
+| `npm run typecheck` | TypeScript sin emitir |
+| `npm run lint` | ESLint |
+| `npm run db:generate` | Genera migración desde `src/db/schema.ts` |
+| `npm run db:migrate` | Aplica migraciones |
+| `npm run db:push` | Sincroniza esquema sin migración (solo dev) |
+| `npm run db:seed` | Datos iniciales |
+| `npm run db:studio` | Drizzle Studio |
+
+## Estructura
+
+```
+src/
+  app/[locale]/          rutas (root layout con i18n)
+  components/
+    layout/              header, footer, bottom nav
+    catalog/             tarjetas de producto y combo
+    ui/                  design system
+  db/
+    schema.ts            28 tablas
+    index.ts             cliente Drizzle
+    seed.ts              datos iniciales
+  i18n/                  routing, request, navigation
+  lib/                   moneda, catálogo, utilidades
+messages/                es.json, en.json
+drizzle/                 migraciones SQL
+```
+
+## Decisiones fijadas
+
+- **Precio base USD en centavos enteros.** La tasa se congela por pedido (`fx_rate_used`).
+- **Sin margen de cambio.** Si el costo real lo exige, se activa en `settings` sin tocar código.
+- **Puntos = libro mayor inmutable** (`points_ledger`), nunca un campo saldo.
+- **Stock = disponibilidad manual.**
+- **Pago manual**: comprobante + aprobación del admin. Sin pasarela en el MVP.
+- **Comprador ≠ receptor** en todo el modelo de datos.
+- **Email verificado**; el teléfono se valida en la primera entrega.
+
+## Estado
+
+Ver [PROGRESO.md](./PROGRESO.md).

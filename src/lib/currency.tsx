@@ -1,0 +1,90 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+/**
+ * TEMPORAL: tasas manuales de referencia.
+ * En producción vienen de la tabla `fx_rates` y el admin las actualiza cada día.
+ */
+export const CURRENCIES = [
+  { code: "USD", label: "USD · Dólar", rate: 1 },
+  { code: "MXN", label: "MXN · Peso mexicano", rate: 18.4 },
+  { code: "EUR", label: "EUR · Euro", rate: 0.92 },
+  { code: "BRL", label: "BRL · Real", rate: 5.6 },
+  { code: "UYU", label: "UYU · Peso uruguayo", rate: 41.2 },
+  { code: "GBP", label: "GBP · Libra", rate: 0.79 },
+] as const;
+
+export type CurrencyCode = (typeof CURRENCIES)[number]["code"];
+
+const STORAGE_KEY = "mesirve:currency";
+
+type CurrencyContextValue = {
+  currency: CurrencyCode;
+  rate: number;
+  setCurrency: (code: CurrencyCode) => void;
+  format: (usdCents: number) => string;
+  locale: string;
+};
+
+const CurrencyContext = createContext<CurrencyContextValue | null>(null);
+
+export function CurrencyProvider({
+  children,
+  locale,
+}: {
+  children: ReactNode;
+  locale: string;
+}) {
+  const [currency, setCurrencyState] = useState<CurrencyCode>("USD");
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored && CURRENCIES.some((c) => c.code === stored)) {
+      setCurrencyState(stored as CurrencyCode);
+    }
+  }, []);
+
+  const setCurrency = useCallback((code: CurrencyCode) => {
+    setCurrencyState(code);
+    window.localStorage.setItem(STORAGE_KEY, code);
+  }, []);
+
+  const value = useMemo<CurrencyContextValue>(() => {
+    const entry =
+      CURRENCIES.find((c) => c.code === currency) ?? CURRENCIES[0];
+
+    const format = (usdCents: number) => {
+      const amount = (usdCents / 100) * entry.rate;
+      return new Intl.NumberFormat(locale === "es" ? "es" : "en", {
+        style: "currency",
+        currency: entry.code,
+        maximumFractionDigits: entry.code === "USD" ? 2 : 0,
+      }).format(amount);
+    };
+
+    return { currency, rate: entry.rate, setCurrency, format, locale };
+  }, [currency, setCurrency, locale]);
+
+  return (
+    <CurrencyContext.Provider value={value}>
+      {children}
+    </CurrencyContext.Provider>
+  );
+}
+
+export function useCurrency() {
+  const ctx = useContext(CurrencyContext);
+  if (!ctx) {
+    throw new Error("useCurrency must be used inside CurrencyProvider");
+  }
+  return ctx;
+}

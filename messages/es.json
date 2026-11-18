@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "title": "MESIRVE · Productos y combos con entrega en Cuba",
+    "description": "Elige productos y combos, paga desde tu país en tu moneda y nosotros entregamos en Cuba. Suma puntos en cada compra."
+  },
+  "nav": {
+    "home": "Inicio",
+    "catalog": "Catálogo",
+    "combos": "Combos",
+    "orders": "Pedidos",
+    "account": "Cuenta"
+  },
+  "header": {
+    "cart": "Carrito",
+    "cartAria": "Abrir carrito",
+    "deliverTo": "Entrega en Cuba"
+  },
+  "currency": {
+    "label": "Moneda"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "home": {
+    "eyebrow": "Pagas desde tu país · Entregamos en Cuba",
+    "title": "De tu país a su mesa.",
+    "subtitle": "Elige productos y combos, paga en tu moneda y nosotros llevamos la comida hasta su puerta. Sin llamadas, sin intermediarios.",
+    "ctaPrimary": "Ver combos",
+    "ctaSecondary": "Cómo funciona",
+    "trustOne": "Pago en tu moneda",
+    "trustTwo": "Entrega por zonas",
+    "trustThree": "Puntos en cada compra",
+    "combosTitle": "Combos de la casa",
+    "combosSubtitle": "Precio fijo, porciones pensadas para compartir.",
+    "seeAll": "Ver todos",
+    "builderKicker": "Arma el tuyo",
+    "builderTitle": "Un principal, una bebida, un postre.",
+    "builderBody": "Tú eliges qué va en cada espacio y el precio no cambia. Así de simple.",
+    "builderCta": "Armar mi combo",
+    "builderSteps": ["Elige un principal", "Suma una bebida", "Cierra con un postre"],
+    "availableTitle": "Disponible hoy",
+    "availableSubtitle": "Lo que podemos llevarte en la próxima franja.",
+    "categoriesTitle": "Explora por categoría",
+    "categoriesSubtitle": "Todo lo que tenemos disponible hoy.",
+    "howTitle": "Cómo funciona",
+    "howSubtitle": "Tres pasos, sin fricción y sin sorpresas en el precio final.",
+    "howStep1Title": "Elige y arma",
+    "howStep1Body": "Productos sueltos o un combo a tu medida. Ves el total en tu moneda desde el primer momento.",
+    "howStep2Title": "Paga desde tu país",
+    "howStep2Body": "Zelle, transferencia, Pix, SEPA o cripto. Subes el comprobante y lo revisamos el mismo día.",
+    "howStep3Title": "Entregamos en Cuba",
+    "howStep3Body": "Eliges zona y franja horaria. Te avisamos cuando el pedido sale y cuando llega.",
+    "zonesTitle": "Entregamos en tu zona",
+    "zonesBody": "Tarifa fija por zona, sin cargos ocultos. Si no ves la tuya, escríbenos y la agregamos.",
+    "zonesCta": "Ver zonas y tarifas",
+    "pointsTitle": "Cada compra suma",
+    "pointsBody": "1 punto por dólar. 100 puntos son 1 dólar de descuento o un producto del catálogo de canje.",
+    "referralTitle": "Invita y gana",
+    "referralBody": "Comparte tu código. Cuando tu invitado recibe su primer pedido, los dos ganan puntos.",
+    "footnote": "Precios de referencia en USD. El total se cobra en la moneda que elijas con la tasa del día."
+  },
+  "product": {
+    "add": "Agregar",
+    "from": "Desde",
+    "unavailable": "Agotado",
+    "combo": "Combo"
+  },
+  "common": {
+    "comingSoon": "Estamos construyendo esta sección",
+    "comingSoonBody": "Ya está planificada. Vuelve pronto o escríbenos por WhatsApp si necesitas algo ahora.",
+    "backHome": "Volver al inicio"
+  },
+  "footer": {
+    "tagline": "De tu país a su mesa.",
+    "shop": "Tienda",
+    "help": "Ayuda",
+    "legal": "Legal",
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "zones": "Zonas y tarifas",
+    "how": "Cómo funciona",
+    "contact": "Contacto",
+    "rights": "Todos los derechos reservados."
+  }
+}

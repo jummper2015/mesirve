@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "title": "MESIRVE · Groceries and combos delivered in Cuba",
+    "description": "Choose products and combos, pay from your country in your currency, and we deliver in Cuba. Earn points on every order."
+  },
+  "nav": {
+    "home": "Home",
+    "catalog": "Catalog",
+    "combos": "Combos",
+    "orders": "Orders",
+    "account": "Account"
+  },
+  "header": {
+    "cart": "Cart",
+    "cartAria": "Open cart",
+    "deliverTo": "Delivery in Cuba"
+  },
+  "currency": {
+    "label": "Currency"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "home": {
+    "eyebrow": "Pay from your country · Delivered in Cuba",
+    "title": "From your country to their table.",
+    "subtitle": "Pick products and combos, pay in your currency, and we bring the food to their door. No calls, no middlemen.",
+    "ctaPrimary": "Browse combos",
+    "ctaSecondary": "How it works",
+    "trustOne": "Pay in your currency",
+    "trustTwo": "Zone-based delivery",
+    "trustThree": "Points on every order",
+    "combosTitle": "House combos",
+    "combosSubtitle": "Fixed price, portions made to share.",
+    "seeAll": "See all",
+    "builderKicker": "Build your own",
+    "builderTitle": "One main, one drink, one dessert.",
+    "builderBody": "You choose what goes in each slot and the price stays the same. That simple.",
+    "builderCta": "Build my combo",
+    "builderSteps": ["Pick a main", "Add a drink", "Finish with dessert"],
+    "availableTitle": "Available today",
+    "availableSubtitle": "What we can deliver in the next window.",
+    "categoriesTitle": "Browse by category",
+    "categoriesSubtitle": "Everything available today.",
+    "howTitle": "How it works",
+    "howSubtitle": "Three steps, no friction and no surprises at the final price.",
+    "howStep1Title": "Choose and build",
+    "howStep1Body": "Single products or a combo built your way. You see the total in your currency from the start.",
+    "howStep2Title": "Pay from your country",
+    "howStep2Body": "Zelle, bank transfer, Pix, SEPA or crypto. Upload the receipt and we review it the same day.",
+    "howStep3Title": "We deliver in Cuba",
+    "howStep3Body": "Choose your zone and time slot. We notify you when the order leaves and when it arrives.",
+    "zonesTitle": "We deliver in your zone",
+    "zonesBody": "Flat fee per zone, no hidden charges. If yours is missing, message us and we will add it.",
+    "zonesCta": "See zones and fees",
+    "pointsTitle": "Every order adds up",
+    "pointsBody": "1 point per dollar. 100 points is 1 dollar off or a product from the rewards catalog.",
+    "referralTitle": "Invite and earn",
+    "referralBody": "Share your code. When your guest gets their first order, you both earn points.",
+    "footnote": "Prices shown in USD for reference. The total is charged in your chosen currency at the daily rate."
+  },
+  "product": {
+    "add": "Add",
+    "from": "From",
+    "unavailable": "Sold out",
+    "combo": "Combo"
+  },
+  "common": {
+    "comingSoon": "We are building this section",
+    "comingSoonBody": "It is already planned. Check back soon or message us on WhatsApp if you need something now.",
+    "backHome": "Back to home"
+  },
+  "footer": {
+    "tagline": "From your country to their table.",
+    "shop": "Shop",
+    "help": "Help",
+    "legal": "Legal",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "zones": "Zones and fees",
+    "how": "How it works",
+    "contact": "Contact",
+    "rights": "All rights reserved."
+  }
+}

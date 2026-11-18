@@ -1,0 +1,397 @@
+import {
+  ArrowRight,
+  Check,
+  Gift,
+  MapPin,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { buttonStyles } from "@/components/ui/button";
+import { ItemCard } from "@/components/catalog/item-card";
+import { Price } from "@/components/ui/price";
+import { CATEGORIES, ITEMS, ZONES } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
+import type { Locale } from "@/i18n/routing";
+
+export default async function HomePage() {
+  const h = await getTranslations("home");
+  const locale = (await getLocale()) as Locale;
+
+  const combos = ITEMS.filter((item) => item.kind === "combo");
+  const products = ITEMS.filter((item) => item.kind === "product");
+  const categories = CATEGORIES.filter((category) =>
+    ITEMS.some((item) => item.category === category.slug),
+  );
+  const builderSteps = h.raw("builderSteps") as string[];
+  const trust = [h("trustOne"), h("trustTwo"), h("trustThree")];
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="relative">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pb-14 pt-8 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-20 lg:pt-14">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <span className="size-1.5 rounded-full bg-brand" />
+              {h("eyebrow")}
+            </span>
+
+            <h1 className="mt-5 font-display text-[42px] font-semibold leading-[0.98] tracking-tight text-ink sm:text-6xl lg:text-[66px]">
+              {h("title")}
+            </h1>
+
+            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
+              {h("subtitle")}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/combos" className={buttonStyles({ size: "lg" })}>
+                {h("ctaPrimary")}
+                <ArrowRight className="size-4" strokeWidth={2} />
+              </Link>
+              <Link
+                href="/como-funciona"
+                className={buttonStyles({ variant: "outline", size: "lg" })}
+              >
+                {h("ctaSecondary")}
+              </Link>
+            </div>
+
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+              {trust.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-1.5 text-[13px] text-muted"
+                >
+                  <Check className="size-3.5 text-leaf" strokeWidth={2.5} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <HeroArt />
+        </div>
+      </section>
+
+      {/* Combos */}
+      <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">
+        <SectionHead
+          title={h("combosTitle")}
+          subtitle={h("combosSubtitle")}
+          action={
+            <Link
+              href="/combos"
+              className="group inline-flex items-center gap-1 text-sm font-medium text-brand"
+            >
+              {h("seeAll")}
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          }
+        />
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {combos.map((item) => (
+            <ItemCard key={item.id} item={item} locale={locale} />
+          ))}
+          <BuilderCard
+            kicker={h("builderKicker")}
+            title={h("builderTitle")}
+            body={h("builderBody")}
+            cta={h("builderCta")}
+            steps={builderSteps}
+          />
+        </div>
+      </section>
+
+      {/* Available today */}
+      <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">
+        <SectionHead
+          title={h("availableTitle")}
+          subtitle={h("availableSubtitle")}
+          action={
+            <Link
+              href="/catalogo"
+              className="group inline-flex items-center gap-1 text-sm font-medium text-brand"
+            >
+              {h("seeAll")}
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          }
+        />
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {products.map((item) => (
+            <ItemCard key={item.id} item={item} locale={locale} />
+          ))}
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">
+        <SectionHead
+          title={h("categoriesTitle")}
+          subtitle={h("categoriesSubtitle")}
+        />
+        <div className="mt-7 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))]">
+          {categories.map((category) => {
+            const count = ITEMS.filter(
+              (item) => item.category === category.slug,
+            ).length;
+            return (
+              <Link
+                key={category.slug}
+                href="/catalogo"
+                className="group flex flex-col justify-between rounded-card border border-line bg-surface p-4 transition-[border-color,box-shadow] hover:border-ink/15 hover:shadow-soft"
+              >
+                <span className="text-[15px] font-semibold text-ink">
+                  {category.name[locale]}
+                </span>
+                <span className="mt-6 text-xs text-muted">
+                  {count} {count === 1 ? "producto" : "productos"}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:py-20">
+          <SectionHead title={h("howTitle")} subtitle={h("howSubtitle")} />
+          <ol className="mt-9 grid gap-8 md:grid-cols-3 md:gap-6">
+            {[
+              { title: h("howStep1Title"), body: h("howStep1Body") },
+              { title: h("howStep2Title"), body: h("howStep2Body") },
+              { title: h("howStep3Title"), body: h("howStep3Body") },
+            ].map((step, index) => (
+              <li key={step.title} className="relative">
+                <span className="flex size-9 items-center justify-center rounded-full border border-line bg-cream font-display text-sm font-semibold text-brand">
+                  {index + 1}
+                </span>
+                <h3 className="mt-4 text-[15px] font-semibold text-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-muted">
+                  {step.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Zones */}
+      <section className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:py-20">
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+          <div>
+            <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft text-brand">
+              <MapPin className="size-5" strokeWidth={1.9} />
+            </span>
+            <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              {h("zonesTitle")}
+            </h2>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
+              {h("zonesBody")}
+            </p>
+            <Link
+              href="/zonas"
+              className={cn(buttonStyles({ variant: "outline" }), "mt-6")}
+            >
+              {h("zonesCta")}
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+
+          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+            {ZONES.map((zone) => (
+              <li
+                key={zone.name}
+                className="flex items-center justify-between gap-4 px-5 py-3.5"
+              >
+                <span className="flex items-center gap-2.5 text-sm font-medium text-ink">
+                  <Truck className="size-4 text-muted" strokeWidth={1.8} />
+                  {zone.name}
+                </span>
+                <Price
+                  usdCents={zone.feeUsdCents}
+                  className="text-sm font-semibold text-ink"
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Points + referrals */}
+      <section className="mx-auto max-w-[1200px] px-4 pb-4 sm:px-6">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-card border border-line bg-surface p-6">
+            <span className="flex size-10 items-center justify-center rounded-full bg-leaf-soft text-leaf">
+              <ShieldCheck className="size-5" strokeWidth={1.9} />
+            </span>
+            <h2 className="mt-4 text-lg font-semibold text-ink">
+              {h("pointsTitle")}
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
+              {h("pointsBody")}
+            </p>
+          </div>
+          <div className="rounded-card border border-line bg-surface p-6">
+            <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft text-brand">
+              <Gift className="size-5" strokeWidth={1.9} />
+            </span>
+            <h2 className="mt-4 text-lg font-semibold text-ink">
+              {h("referralTitle")}
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
+              {h("referralBody")}
+            </p>
+          </div>
+        </div>
+        <p className="mt-6 text-center text-xs text-muted">{h("footnote")}</p>
+      </section>
+    </>
+  );
+}
+
+function SectionHead({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4 sm:gap-6">
+      <div className="min-w-0">
+        <h2 className="font-display text-[26px] font-semibold tracking-tight text-ink sm:text-3xl">
+          {title}
+        </h2>
+        {subtitle ? (
+          <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
+        ) : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
+    </div>
+  );
+}
+
+function BuilderCard({
+  kicker,
+  title,
+  body,
+  cta,
+  steps,
+}: {
+  kicker: string;
+  title: string;
+  body: string;
+  cta: string;
+  steps: string[];
+}) {
+  return (
+    <article className="relative flex flex-col justify-between overflow-hidden rounded-card bg-ink p-6 text-cream">
+      <svg
+        viewBox="0 0 200 200"
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-10 size-48 text-brand/25"
+      >
+        <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" strokeWidth="1" />
+        <circle cx="100" cy="100" r="58" fill="none" stroke="currentColor" strokeWidth="1" />
+        <circle cx="100" cy="100" r="38" fill="currentColor" opacity="0.35" />
+      </svg>
+
+      <div className="relative">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-brand">
+          {kicker}
+        </span>
+        <h3 className="mt-2 font-display text-2xl font-semibold leading-tight">
+          {title}
+        </h3>
+        <p className="mt-2 max-w-xs text-[13.5px] leading-relaxed text-cream/70">
+          {body}
+        </p>
+      </div>
+
+      <div className="relative mt-6">
+        <ol className="space-y-2">
+          {steps.map((step, index) => (
+            <li
+              key={step}
+              className="flex items-center gap-2.5 text-[13px] text-cream/85"
+            >
+              <span className="flex size-5 items-center justify-center rounded-full border border-cream/25 text-[10px] font-semibold">
+                {index + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        <Link
+          href="/combos"
+          className={cn(
+            buttonStyles({ variant: "primary" }),
+            "mt-5 w-full",
+          )}
+        >
+          {cta}
+          <ArrowRight className="size-4" />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function HeroArt() {
+  return (
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] border border-line bg-surface shadow-soft">
+      <div className="absolute inset-0 bg-[radial-gradient(120%_110%_at_85%_0%,#FBE9E1_0%,#FBF7F2_58%,#FBF7F2_100%)]" />
+      <svg
+        viewBox="0 0 400 300"
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full text-brand"
+      >
+        <g fill="none" stroke="currentColor">
+          <circle cx="200" cy="172" r="118" strokeWidth="0.9" opacity="0.28" />
+          <circle cx="200" cy="172" r="90" strokeWidth="0.9" opacity="0.4" />
+          <circle cx="200" cy="172" r="62" strokeWidth="1" opacity="0.55" />
+        </g>
+        <circle cx="200" cy="172" r="34" fill="currentColor" opacity="0.14" />
+        <path
+          d="M44 268c34-18 82-27 156-27s122 9 156 27"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.9"
+          opacity="0.35"
+        />
+      </svg>
+
+      <div className="absolute left-5 top-5 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted backdrop-blur">
+        Cuba
+      </div>
+
+      <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-line bg-surface/95 p-4 backdrop-blur">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[13px] font-semibold text-ink">Combo Familiar</p>
+            <p className="mt-0.5 text-[11px] text-muted">1 principal · 1 bebida · 1 postre</p>
+          </div>
+          <Price usdCents={2450} className="text-[15px] font-semibold text-ink" />
+        </div>
+        <div className="mt-3 flex gap-1.5">
+          {[0, 1, 2].map((slot) => (
+            <div
+              key={slot}
+              className="h-1.5 flex-1 rounded-full bg-brand"
+              style={{ opacity: 1 - slot * 0.28 }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
