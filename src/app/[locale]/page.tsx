@@ -133,7 +133,7 @@ export default async function HomePage() {
           title={h("categoriesTitle")}
           subtitle={h("categoriesSubtitle")}
         />
-        <div className="mt-7 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))]">
+        <div className="mt-7 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(110px,1fr))]">
           {categories.map((category) => {
             const count = ITEMS.filter(
               (item) => item.category === category.slug,
