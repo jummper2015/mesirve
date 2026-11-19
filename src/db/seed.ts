@@ -27,7 +27,6 @@ async function seed() {
       { code: "EUR", symbol: "€", decimals: 2 },
       { code: "BRL", symbol: "R$", decimals: 2 },
       { code: "UYU", symbol: "$", decimals: 0 },
-      { code: "GBP", symbol: "£", decimals: 2 },
     ])
     .onConflictDoNothing();
 
@@ -38,7 +37,6 @@ async function seed() {
       { quote: "EUR", rate: "0.92000000", effectiveOn: "2026-11-18" },
       { quote: "BRL", rate: "5.60000000", effectiveOn: "2026-11-18" },
       { quote: "UYU", rate: "41.20000000", effectiveOn: "2026-11-18" },
-      { quote: "GBP", rate: "0.79000000", effectiveOn: "2026-11-18" },
     ])
     .onConflictDoNothing();
 
@@ -241,13 +239,16 @@ async function seed() {
     }
   }
 
+  // Municipios de Granma. Tarifas provisionales hasta que el cliente confirme.
   await db
     .insert(zones)
     .values([
-      { name: "Centro", feeUsdCents: 150, sortOrder: 1 },
-      { name: "Vedado", feeUsdCents: 200, sortOrder: 2 },
-      { name: "Miramar", feeUsdCents: 250, sortOrder: 3 },
-      { name: "Alamar", feeUsdCents: 300, sortOrder: 4 },
+      { name: "Manzanillo", feeUsdCents: 150, sortOrder: 1 },
+      { name: "Bayamo", feeUsdCents: 200, sortOrder: 2 },
+      { name: "Campechuela", feeUsdCents: 250, sortOrder: 3 },
+      { name: "Jiguaní", feeUsdCents: 250, sortOrder: 4 },
+      { name: "Yara", feeUsdCents: 250, sortOrder: 5 },
+      { name: "Niquero", feeUsdCents: 300, sortOrder: 6 },
     ])
     .onConflictDoNothing();
 

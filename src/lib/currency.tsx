@@ -11,8 +11,9 @@ import {
 } from "react";
 
 /**
- * TEMPORAL: tasas manuales de referencia.
- * En producción vienen de la tabla `fx_rates` y el admin las actualiza cada día.
+ * Tasas de reserva: la fuente real es la tabla `fx_rates` y el layout las
+ * inyecta en el provider. Estas solo cubren el caso de que falte una moneda.
+ * Pagos desde Europa se cobran en EUR; no se ofrece GBP.
  */
 export const CURRENCIES = [
   { code: "USD", label: "USD · Dólar", rate: 1 },
@@ -20,7 +21,6 @@ export const CURRENCIES = [
   { code: "EUR", label: "EUR · Euro", rate: 0.92 },
   { code: "BRL", label: "BRL · Real", rate: 5.6 },
   { code: "UYU", label: "UYU · Peso uruguayo", rate: 41.2 },
-  { code: "GBP", label: "GBP · Libra", rate: 0.79 },
 ] as const;
 
 export type CurrencyCode = (typeof CURRENCIES)[number]["code"];

@@ -1,6 +1,13 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semanas
+Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semanas
+
+**Contexto fijo del negocio (no cambiar sin confirmación):**
+
+- Opera en **Cuba**, provincia de **Granma**, base en el municipio de **Manzanillo**.
+- Se entrega en cualquier municipio de Granma; **fuera de Granma no hay entrega**.
+- Pagos desde Europa se cobran en **EUR**; no se ofrece **GBP** (libras esterlinas).
+- El comprador paga desde el exterior; el receptor está en Granma.
 
 ## Fase 0 — Diseño y contenido · 45%
 
@@ -11,7 +18,7 @@ Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [x] Inventario de componentes
 - [ ] Catálogo digitalizado (6/200)
 - [ ] Fotos reales con guía (0/200)
-- [ ] Zonas y tarifas definitivas (placeholder: Centro, Vedado, Miramar, Alamar)
+- [ ] Zonas y tarifas definitivas (placeholder: 6 municipios de Granma)
 - [ ] Datos de cobro por método (placeholder en seed)
 - [ ] Franjas y capacidad
 - [ ] Diseño del panel admin
@@ -92,6 +99,8 @@ Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 | 2026-11-19 | `DATABASE_URL` usa el pooler de **sesión** (puerto 5432) en local; el de transacción (6543) daba `statement timeout` intermitente |
 | 2026-11-19 | `postgres` fijado en 3.4.9: la 4.x se cuelga con Drizzle 0.45 |
 | 2026-11-19 | `serverExternalPackages: ["postgres"]` en `next.config.ts`: Turbopack rompía el driver al empaquetarlo |
+| 2026-11-19 | Cobertura limitada a la provincia de Granma; base en Manzanillo |
+| 2026-11-19 | Pagos europeos en EUR; GBP fuera del selector y de `currencies`/`fx_rates` |
 
 ## Notas técnicas
 
