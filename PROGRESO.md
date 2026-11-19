@@ -8,6 +8,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - Se entrega en cualquier municipio de Granma; **fuera de Granma no hay entrega**.
 - Pagos desde Europa se cobran en **EUR**; no se ofrece **GBP** (libras esterlinas).
 - El comprador paga desde el exterior; el receptor está en Granma.
+- El catálogo **no se hardcodea**: el admin debe poder crear categorías nuevas y asignarles productos, sin tocar código ni redeploy.
 
 ## Fase 0 — Diseño y contenido · 45%
 
@@ -48,6 +49,12 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 ## Fase 4 — Puntos y referidos · 0%
 
 ## Fase 5 — Backoffice · 0%
+
+- [ ] Login de admin único (rol `is_admin`)
+- [ ] CRUD de categorías: slug único, nombre es/en, orden, activa
+- [ ] CRUD de productos: categoría, nombre/descripción es/en, precio, imagen, disponibilidad, máximo por pedido, orden
+- [ ] Alta masiva desde CSV/Excel (catálogo de ~200)
+- [ ] Revalidación del catálogo público al guardar
 
 ## Fase 6 — Endurecimiento y lanzamiento · 0%
 
@@ -101,6 +108,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 | 2026-11-19 | `serverExternalPackages: ["postgres"]` en `next.config.ts`: Turbopack rompía el driver al empaquetarlo |
 | 2026-11-19 | Cobertura limitada a la provincia de Granma; base en Manzanillo |
 | 2026-11-19 | Pagos europeos en EUR; GBP fuera del selector y de `currencies`/`fx_rates` |
+| 2026-11-19 | El admin crea categorías y productos; `categories.slug` es único y las páginas públicas leen de la base |
 
 ## Notas técnicas
 

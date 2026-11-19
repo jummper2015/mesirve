@@ -152,15 +152,19 @@ export const fxRates = pgTable(
 /* Catalog                                                                    */
 /* -------------------------------------------------------------------------- */
 
-export const categories = pgTable("categories", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  slug: text("slug").notNull(),
-  nameEs: text("name_es").notNull(),
-  nameEn: text("name_en").notNull(),
-  icon: text("icon"),
-  sortOrder: integer("sort_order").notNull().default(0),
-  isActive: boolean("is_active").notNull().default(true),
-});
+export const categories = pgTable(
+  "categories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    nameEs: text("name_es").notNull(),
+    nameEn: text("name_en").notNull(),
+    icon: text("icon"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+  },
+  (table) => [uniqueIndex("categories_slug_idx").on(table.slug)],
+);
 
 export const products = pgTable(
   "products",
