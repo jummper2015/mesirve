@@ -35,7 +35,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [x] Home conectada a Supabase (productos, combos, categorías, zonas y tasas reales)
 - [x] Metadatos, Open Graph, theme color
 - [x] 10 rutas placeholder sin enlaces muertos
-- [ ] Catálogo real con filtros y búsqueda
+- [x] Catálogo real con filtros y búsqueda
 - [ ] Ficha de producto con variantes y modificadores
 - [ ] Página de combos + constructor
 - [ ] PWA (manifest, service worker, instalación)
@@ -59,7 +59,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [x] Migración `0000_slippery_nightcrawler.sql` generada
 - [x] Migración aplicada a Supabase (PostgreSQL 17.12, us-east-2)
 - [x] Seed ejecutado: 4 productos, 2 combos, 4 zonas, 6 métodos de pago
-- [ ] RLS configurado (profiles, orders, payments)
+- [x] RLS configurado: 28 tablas con políticas (`supabase/policies.sql`, `npm run db:policies`)
 
 ## Infraestructura
 

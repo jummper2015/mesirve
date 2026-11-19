@@ -57,6 +57,7 @@ En desarrollo el pooler de transacción (6543) dio `statement timeout` intermite
 | `npm run db:push` | Sincroniza esquema sin migración (solo dev) |
 | `npm run db:seed` | Datos iniciales |
 | `npm run db:check` | Verifica la conexión sin mostrar credenciales |
+| `npm run db:policies` | Aplica RLS desde `supabase/policies.sql` |
 | `npm run db:reset` | Borra, migra y siembra (solo desarrollo) |
 | `npm run db:studio` | Drizzle Studio |
 

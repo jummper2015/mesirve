@@ -59,6 +59,20 @@
     "referralBody": "Comparte tu código. Cuando tu invitado recibe su primer pedido, los dos ganan puntos.",
     "footnote": "Precios de referencia en USD. El total se cobra en la moneda que elijas con la tasa del día."
   },
+  "catalog": {
+    "eyebrow": "Catálogo",
+    "title": "Todo lo que podemos llevar",
+    "subtitle": "Precios en USD; el total se cobra en la moneda que elijas con la tasa del día.",
+    "searchPlaceholder": "Buscar un plato, bebida o dulce",
+    "searchLabel": "Buscar en el catálogo",
+    "searchButton": "Buscar",
+    "all": "Todo",
+    "results": "{count, plural, one {# producto} other {# productos}}",
+    "empty": "No encontramos nada con eso",
+    "emptyBody": "Prueba con otra palabra o quita el filtro de categoría.",
+    "clear": "Limpiar filtros",
+    "categories": "Categorías"
+  },
   "product": {
     "add": "Agregar",
     "from": "Desde",

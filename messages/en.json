@@ -59,6 +59,20 @@
     "referralBody": "Share your code. When your guest gets their first order, you both earn points.",
     "footnote": "Prices shown in USD for reference. The total is charged in your chosen currency at the daily rate."
   },
+  "catalog": {
+    "eyebrow": "Catalog",
+    "title": "Everything we can bring",
+    "subtitle": "Prices in USD; the total is charged in your chosen currency at today's rate.",
+    "searchPlaceholder": "Search a dish, drink or sweet",
+    "searchLabel": "Search the catalog",
+    "searchButton": "Search",
+    "all": "All",
+    "results": "{count, plural, one {# product} other {# products}}",
+    "empty": "Nothing matches that",
+    "emptyBody": "Try another word or remove the category filter.",
+    "clear": "Clear filters",
+    "categories": "Categories"
+  },
   "product": {
     "add": "Add",
     "from": "From",
