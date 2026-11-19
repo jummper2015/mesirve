@@ -289,6 +289,7 @@ export const comboSlots = pgTable(
 export const comboSlotOptions = pgTable(
   "combo_slot_options",
   {
+    id: uuid("id").primaryKey().defaultRandom(),
     slotId: uuid("slot_id")
       .notNull()
       .references(() => comboSlots.id, { onDelete: "cascade" }),
@@ -300,7 +301,13 @@ export const comboSlotOptions = pgTable(
     }),
     priceDeltaCents: integer("price_delta_cents").notNull().default(0),
   },
-  (table) => [primaryKey({ columns: [table.slotId, table.productId, table.variantId] })],
+  (table) => [
+    uniqueIndex("combo_slot_options_unique_idx").on(
+      table.slotId,
+      table.productId,
+      table.variantId,
+    ),
+  ],
 );
 
 /* -------------------------------------------------------------------------- */

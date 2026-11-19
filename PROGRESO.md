@@ -48,17 +48,18 @@ Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 ## Base de datos
 
 - [x] 28 tablas definidas en `src/db/schema.ts`
-- [x] Migración `0000_wonderful_groot.sql` generada
-- [ ] Migración aplicada a Supabase (falta `DATABASE_URL`)
-- [ ] Seed ejecutado
+- [x] Migración `0000_slippery_nightcrawler.sql` generada
+- [x] Migración aplicada a Supabase (PostgreSQL 17.12, us-east-2)
+- [x] Seed ejecutado: 4 productos, 2 combos, 4 zonas, 6 métodos de pago
 - [ ] RLS configurado (profiles, orders, payments)
 
 ## Infraestructura
 
 - [x] Repo git inicializado (rama `main`)
 - [ ] Repo privado en GitHub (falta `gh` autenticado)
-- [ ] Proyecto Supabase `mesirve-dev` (falta project ref)
-- [ ] MCP de Supabase conectado (configurado y desactivado)
+- [x] Proyecto Supabase `mesirve-dev` creado (`llvitylrcwiwsxnjvyvv`, región us-east-2)
+- [x] `DATABASE_URL` en `.env.local` (pooler `aws-1-us-east-2`, puerto 6543)
+- [ ] MCP de Supabase conectado (ref configurado, desactivado hasta tener token)
 - [ ] MCP de Sentry (configurado y desactivado)
 - [ ] Vercel + dominio
 - [ ] Sentry DSN
@@ -69,7 +70,6 @@ Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 
 | Qué | Quién | Desde | Impacto |
 |---|---|---|---|
-| `project ref` de Supabase | cliente | Fase 1 | Bloquea migración, seed y RLS |
 | Catálogo + fotos (200) | cliente | Fase 1 | Bloquea contenido real y lanzamiento |
 | Zonas y tarifas reales | cliente | Fase 2 | Bloquea checkout |
 | Datos de cobro por método | cliente | Fase 3 | Bloquea conciliación |

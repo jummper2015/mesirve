@@ -1,5 +1,5 @@
 {
-  "id": "2ac78de7-52e9-45b3-b425-2e92de409a0f",
+  "id": "ba59e5a1-fbdc-4c46-a315-78627f190d23",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -530,6 +530,13 @@
       "name": "combo_slot_options",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
         "slot_id": {
           "name": "slot_id",
           "type": "uuid",
@@ -556,7 +563,35 @@
           "default": 0
         }
       },
-      "indexes": {},
+      "indexes": {
+        "combo_slot_options_unique_idx": {
+          "name": "combo_slot_options_unique_idx",
+          "columns": [
+            {
+              "expression": "slot_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "variant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "combo_slot_options_slot_id_combo_slots_id_fk": {
           "name": "combo_slot_options_slot_id_combo_slots_id_fk",
@@ -598,16 +633,7 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "combo_slot_options_slot_id_product_id_variant_id_pk": {
-          "name": "combo_slot_options_slot_id_product_id_variant_id_pk",
-          "columns": [
-            "slot_id",
-            "product_id",
-            "variant_id"
-          ]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},

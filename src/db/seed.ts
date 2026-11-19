@@ -1,4 +1,3 @@
-import { config } from "dotenv";
 import { db, client } from "./index";
 import {
   categories,
@@ -16,8 +15,6 @@ import {
   settings,
   zones,
 } from "./schema";
-
-config({ path: ".env.local" });
 
 async function seed() {
   console.log("Seeding MESIRVE…");

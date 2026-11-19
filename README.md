@@ -32,6 +32,12 @@ npm run db:seed              # catálogo de ejemplo, zonas, métodos de pago
 npm run dev                  # http://localhost:3000
 ```
 
+`DATABASE_URL` debe usar el **transaction pooler** de Supabase (puerto `6543`), no la conexión directa:
+
+```env
+DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-1-<region>.pooler.supabase.com:6543/postgres
+```
+
 ## Scripts
 
 | Comando | Qué hace |
@@ -44,6 +50,8 @@ npm run dev                  # http://localhost:3000
 | `npm run db:migrate` | Aplica migraciones |
 | `npm run db:push` | Sincroniza esquema sin migración (solo dev) |
 | `npm run db:seed` | Datos iniciales |
+| `npm run db:check` | Verifica la conexión sin mostrar credenciales |
+| `npm run db:reset` | Borra, migra y siembra (solo desarrollo) |
 | `npm run db:studio` | Drizzle Studio |
 
 ## Estructura

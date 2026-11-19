@@ -65,11 +65,11 @@ CREATE TABLE "categories" (
 );
 --> statement-breakpoint
 CREATE TABLE "combo_slot_options" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slot_id" uuid NOT NULL,
 	"product_id" uuid NOT NULL,
 	"variant_id" uuid,
-	"price_delta_cents" integer DEFAULT 0 NOT NULL,
-	CONSTRAINT "combo_slot_options_slot_id_product_id_variant_id_pk" PRIMARY KEY("slot_id","product_id","variant_id")
+	"price_delta_cents" integer DEFAULT 0 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "combo_slots" (
@@ -377,6 +377,7 @@ CREATE INDEX "addresses_profile_idx" ON "addresses" USING btree ("profile_id");-
 CREATE INDEX "audit_log_entity_idx" ON "audit_log" USING btree ("entity","entity_id");--> statement-breakpoint
 CREATE INDEX "cart_items_cart_idx" ON "cart_items" USING btree ("cart_id");--> statement-breakpoint
 CREATE INDEX "carts_session_idx" ON "carts" USING btree ("session_token");--> statement-breakpoint
+CREATE UNIQUE INDEX "combo_slot_options_unique_idx" ON "combo_slot_options" USING btree ("slot_id","product_id","variant_id");--> statement-breakpoint
 CREATE INDEX "combo_slots_combo_idx" ON "combo_slots" USING btree ("combo_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "combos_slug_idx" ON "combos" USING btree ("slug");--> statement-breakpoint
 CREATE UNIQUE INDEX "delivery_slots_day_start_idx" ON "delivery_slots" USING btree ("delivery_date","start_time");--> statement-breakpoint

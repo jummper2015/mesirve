@@ -8,7 +8,7 @@
           "npx",
           "-y",
           "@supabase/mcp-server-supabase@latest",
-          "--project-ref=REPLACE_WITH_DEV_PROJECT_REF"
+          "--project-ref=llvitylrcwiwsxnjvyvv"
         ],
         "environment": {
           "SUPABASE_ACCESS_TOKEN": "{env:SUPABASE_ACCESS_TOKEN}"
