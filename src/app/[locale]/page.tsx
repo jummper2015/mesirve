@@ -11,18 +11,21 @@ import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { ItemCard } from "@/components/catalog/item-card";
 import { Price } from "@/components/ui/price";
-import { CATEGORIES, ITEMS, ZONES } from "@/lib/catalog";
+import { getStorefront } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const h = await getTranslations("home");
   const locale = (await getLocale()) as Locale;
 
-  const combos = ITEMS.filter((item) => item.kind === "combo");
-  const products = ITEMS.filter((item) => item.kind === "product");
-  const categories = CATEGORIES.filter((category) =>
-    ITEMS.some((item) => item.category === category.slug),
+  const { products, combos, categories: allCategories, zones } =
+    await getStorefront();
+
+  const categories = allCategories.filter((category) =>
+    products.some((item) => item.categorySlug === category.slug),
   );
   const builderSteps = h.raw("builderSteps") as string[];
   const trust = [h("trustOne"), h("trustTwo"), h("trustThree")];
@@ -135,8 +138,8 @@ export default async function HomePage() {
         />
         <div className="mt-7 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(110px,1fr))]">
           {categories.map((category) => {
-            const count = ITEMS.filter(
-              (item) => item.category === category.slug,
+            const count = products.filter(
+              (item) => item.categorySlug === category.slug,
             ).length;
             return (
               <Link
@@ -205,9 +208,9 @@ export default async function HomePage() {
           </div>
 
           <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-            {ZONES.map((zone) => (
+            {zones.map((zone) => (
               <li
-                key={zone.name}
+                key={zone.id}
                 className="flex items-center justify-between gap-4 px-5 py-3.5"
               >
                 <span className="flex items-center gap-2.5 text-sm font-medium text-ink">

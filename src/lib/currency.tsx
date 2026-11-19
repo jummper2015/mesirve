@@ -40,9 +40,12 @@ const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 export function CurrencyProvider({
   children,
   locale,
+  rates,
 }: {
   children: ReactNode;
   locale: string;
+  /** Tasas desde `fx_rates`. Si falta una moneda se usa la de referencia. */
+  rates?: Record<string, number>;
 }) {
   const [currency, setCurrencyState] = useState<CurrencyCode>("USD");
 
@@ -61,9 +64,10 @@ export function CurrencyProvider({
   const value = useMemo<CurrencyContextValue>(() => {
     const entry =
       CURRENCIES.find((c) => c.code === currency) ?? CURRENCIES[0];
+    const rate = rates?.[entry.code] ?? entry.rate;
 
     const format = (usdCents: number) => {
-      const amount = (usdCents / 100) * entry.rate;
+      const amount = (usdCents / 100) * rate;
       return new Intl.NumberFormat(locale === "es" ? "es" : "en", {
         style: "currency",
         currency: entry.code,
@@ -71,8 +75,8 @@ export function CurrencyProvider({
       }).format(amount);
     };
 
-    return { currency, rate: entry.rate, setCurrency, format, locale };
-  }, [currency, setCurrency, locale]);
+    return { currency, rate, setCurrency, format, locale };
+  }, [currency, setCurrency, locale, rates]);
 
   return (
     <CurrencyContext.Provider value={value}>

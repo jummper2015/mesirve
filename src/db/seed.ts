@@ -1,4 +1,4 @@
-import { db, client } from "./index";
+import { db, getClient } from "./index";
 import {
   categories,
   comboSlotOptions,
@@ -181,6 +181,16 @@ async function seed() {
         priceUsdCents: 1490,
         sortOrder: 2,
       },
+      {
+        slug: "combo-ejecutivo",
+        kind: "house",
+        nameEs: "Combo Ejecutivo",
+        nameEn: "Lunch Combo",
+        descriptionEs: "Un plato del día, bebida y café. Listo a mediodía.",
+        descriptionEn: "A dish of the day, a drink and coffee. Ready at noon.",
+        priceUsdCents: 1290,
+        sortOrder: 3,
+      },
     ])
     .onConflictDoNothing()
     .returning();
@@ -341,5 +351,5 @@ seed()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await client.end();
+    await getClient().end();
   });

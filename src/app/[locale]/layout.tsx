@@ -5,6 +5,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { Toaster } from "sonner";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { getFxRates } from "@/lib/queries";
 import { CurrencyProvider } from "@/lib/currency";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -74,6 +75,7 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const messages = await getMessages();
+  const rates = await getFxRates();
 
   return (
     <html
@@ -82,7 +84,7 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <NextIntlClientProvider messages={messages}>
-          <CurrencyProvider locale={locale}>
+          <CurrencyProvider locale={locale} rates={rates}>
             <SiteHeader />
             <main className="flex-1 pb-20 md:pb-0">{children}</main>
             <SiteFooter />

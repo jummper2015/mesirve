@@ -23,8 +23,9 @@ Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [x] Design system en código (tokens + Button + Price + DishArt + Cloche)
 - [x] i18n es/en con detección por ruta
 - [x] Layout: header sticky, footer, bottom nav de 5 tabs
-- [x] Selector de moneda funcional (6 monedas, tasa manual)
+- [x] Selector de moneda funcional (6 monedas, tasas desde `fx_rates`)
 - [x] Home: hero, combos, builder, disponibles, categorías, cómo funciona, zonas, puntos
+- [x] Home conectada a Supabase (productos, combos, categorías, zonas y tasas reales)
 - [x] Metadatos, Open Graph, theme color
 - [x] 10 rutas placeholder sin enlaces muertos
 - [ ] Catálogo real con filtros y búsqueda
@@ -88,10 +89,14 @@ Actualizado: 2026-11-18 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 | 2026-11-18 | Fraunces + Geist; arco de plato como elemento firma |
 | 2026-11-18 | Navegación de 5 tabs con Combos destacado |
 | 2026-11-18 | Admin se diseña en Fase 0 |
+| 2026-11-19 | `DATABASE_URL` usa el pooler de **sesión** (puerto 5432) en local; el de transacción (6543) daba `statement timeout` intermitente |
+| 2026-11-19 | `postgres` fijado en 3.4.9: la 4.x se cuelga con Drizzle 0.45 |
+| 2026-11-19 | `serverExternalPackages: ["postgres"]` en `next.config.ts`: Turbopack rompía el driver al empaquetarlo |
 
 ## Notas técnicas
 
 - `cacheComponents` y `partialPrefetching` desactivados en `next.config.ts` hasta definir estrategia de caché con datos reales.
-- Tasas de cambio del cliente están **hardcodeadas** en `src/lib/currency.tsx` hasta conectar `fx_rates`.
+- La home y el layout consultan Supabase (`getStorefront`, `getFxRates`), por eso todas las rutas se renderizan dinámicas (`ƒ`). Definir ISR cuando el catálogo esté cerrado.
+- Cliente de base de datos perezoso y único por proceso (`globalThis`) porque Next reevalúa módulos en dev y el pooler cierra las conexiones sobrantes.
 - `Price` formatea en cliente: hay un flash USD → moneda elegida en la primera carga. Se resolverá leyendo la moneda desde cookie en el servidor.
 - `DishArt` es arte provisional deliberado; se sustituye por fotografía real sin cambiar el layout.

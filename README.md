@@ -32,11 +32,17 @@ npm run db:seed              # catálogo de ejemplo, zonas, métodos de pago
 npm run dev                  # http://localhost:3000
 ```
 
-`DATABASE_URL` debe usar el **transaction pooler** de Supabase (puerto `6543`), no la conexión directa:
+`DATABASE_URL` debe usar el **pooler** de Supabase, no la conexión directa (que es solo IPv6):
 
 ```env
-DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-1-<region>.pooler.supabase.com:6543/postgres
+# Local / servidor Node persistente: pooler de sesión
+DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-1-<region>.pooler.supabase.com:5432/postgres
+
+# Serverless (Vercel): pooler de transacción
+# DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-1-<region>.pooler.supabase.com:6543/postgres
 ```
+
+En desarrollo el pooler de transacción (6543) dio `statement timeout` intermitente; el de sesión (5432) es estable con un cliente persistente.
 
 ## Scripts
 
