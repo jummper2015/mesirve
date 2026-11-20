@@ -19,7 +19,14 @@
         "type": "remote",
         "url": "https://mcp.sentry.dev/mcp",
         "disabled": true
+      },
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp"
       }
+      // Alternativa local (sin OAuth): requiere la app de escritorio de Figma
+      // con Dev Mode MCP Server activo y asiento Dev/Full de pago.
+      // "figma-desktop": { "type": "remote", "url": "http://127.0.0.1:3845/mcp" }
     }
   }
 }
