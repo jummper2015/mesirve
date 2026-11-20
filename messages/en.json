@@ -37,7 +37,11 @@
     "builderTitle": "One main, one drink, one dessert.",
     "builderBody": "You choose what goes in each slot and the price stays the same. That simple.",
     "builderCta": "Build my combo",
-    "builderSteps": ["Pick a main", "Add a drink", "Finish with dessert"],
+    "builderSteps": [
+      "Pick a main",
+      "Add a drink",
+      "Finish with dessert"
+    ],
     "availableTitle": "Available today",
     "availableSubtitle": "What we can deliver in the next window.",
     "categoriesTitle": "Browse by category",
@@ -87,6 +91,24 @@
     "order": "Order on WhatsApp",
     "required": "Choose at least {count}",
     "note": "We confirm availability and zone on WhatsApp before charging."
+  },
+  "combos": {
+    "title": "Combos made for sharing",
+    "subtitle": "One fixed price, portions made to share. Or build your own, slot by slot.",
+    "houseTitle": "House combos",
+    "houseSubtitle": "We picked them. You just choose who gets them.",
+    "order": "Order this combo",
+    "builderKicker": "Your way",
+    "builderTitle": "Build your combo",
+    "builderSubtitle": "Pick one option per slot. The price stays the same.",
+    "summary": "Your combo",
+    "fixed": "Combo price",
+    "empty": "Nothing picked yet",
+    "send": "Order on WhatsApp",
+    "missing": "Still to pick: {slot}",
+    "noOptions": "No options available today",
+    "upTo": "Up to {count}",
+    "eyebrow": "Combos"
   },
   "product": {
     "add": "Add",

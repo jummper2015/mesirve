@@ -37,7 +37,11 @@
     "builderTitle": "Un principal, una bebida, un postre.",
     "builderBody": "Tú eliges qué va en cada espacio y el precio no cambia. Así de simple.",
     "builderCta": "Armar mi combo",
-    "builderSteps": ["Elige un principal", "Suma una bebida", "Cierra con un postre"],
+    "builderSteps": [
+      "Elige un principal",
+      "Suma una bebida",
+      "Cierra con un postre"
+    ],
     "availableTitle": "Disponible hoy",
     "availableSubtitle": "Lo que podemos llevarte en la próxima franja.",
     "categoriesTitle": "Explora por categoría",
@@ -87,6 +91,24 @@
     "order": "Pedir por WhatsApp",
     "required": "Elige al menos {count}",
     "note": "Confirmamos disponibilidad y zona por WhatsApp antes de cobrar."
+  },
+  "combos": {
+    "title": "Combos para compartir",
+    "subtitle": "Precio cerrado y porciones pensadas para compartir. O arma el tuyo, espacio por espacio.",
+    "houseTitle": "Combos de la casa",
+    "houseSubtitle": "Lo elegimos nosotros. Tú solo eliges a quién se lo envías.",
+    "order": "Pedir este combo",
+    "builderKicker": "A tu manera",
+    "builderTitle": "Arma tu combo",
+    "builderSubtitle": "Elige una opción en cada espacio. El precio no cambia.",
+    "summary": "Tu combo",
+    "fixed": "Precio del combo",
+    "empty": "Aún sin elegir",
+    "send": "Pedir por WhatsApp",
+    "missing": "Te falta elegir: {slot}",
+    "noOptions": "Sin opciones disponibles hoy",
+    "upTo": "Hasta {count}",
+    "eyebrow": "Combos"
   },
   "product": {
     "add": "Agregar",

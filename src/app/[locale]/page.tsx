@@ -340,7 +340,7 @@ function BuilderCard({
           ))}
         </ol>
         <Link
-          href="/combos"
+          href="/combos#constructor"
           className={cn(
             buttonStyles({ variant: "primary" }),
             "mt-5 w-full",

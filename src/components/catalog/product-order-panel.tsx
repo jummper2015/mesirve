@@ -8,6 +8,7 @@ import { buttonStyles } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
 import type { ProductDetail } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 type Variant = ProductDetail["variants"][number];
 type Group = ProductDetail["groups"][number];
@@ -106,9 +107,7 @@ export function ProductOrderPanel({
     return lines.join("\n");
   }
 
-  const waHref = `https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
-    buildMessage(),
-  )}`;
+  const waHref = whatsappUrl(whatsapp, buildMessage().split("\n"));
 
   return (
     <div className="mt-6">

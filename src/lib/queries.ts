@@ -13,6 +13,8 @@ import { db } from "@/db";
 import {
   categories,
   combos,
+  comboSlotOptions,
+  comboSlots,
   fxRates,
   modifierGroups,
   modifiers,
@@ -283,6 +285,159 @@ export async function getProductBySlug(
           priceDeltaCents: option.priceDeltaCents,
         })),
     })),
+  };
+}
+
+export type HouseCombo = {
+  id: string;
+  slug: string;
+  name: { es: string; en: string };
+  description: { es: string; en: string };
+  priceUsdCents: number;
+  tint: string;
+  monogram: string;
+};
+
+export type ComboBuilderSlot = {
+  id: string;
+  label: { es: string; en: string };
+  minSelect: number;
+  maxSelect: number;
+  options: {
+    id: string;
+    name: { es: string; en: string };
+    priceDeltaCents: number;
+  }[];
+};
+
+export type ComboBuilderData = {
+  id: string;
+  slug: string;
+  name: { es: string; en: string };
+  description: { es: string; en: string };
+  priceUsdCents: number;
+  slots: ComboBuilderSlot[];
+};
+
+export type CombosPage = {
+  house: HouseCombo[];
+  builders: ComboBuilderData[];
+};
+
+/** Combos activos: los de la casa y los que el cliente arma por espacios. */
+export async function getCombosPage(): Promise<CombosPage> {
+  const rows = await db
+    .select({
+      id: combos.id,
+      slug: combos.slug,
+      kind: combos.kind,
+      nameEs: combos.nameEs,
+      nameEn: combos.nameEn,
+      descriptionEs: combos.descriptionEs,
+      descriptionEn: combos.descriptionEn,
+      priceUsdCents: combos.priceUsdCents,
+    })
+    .from(combos)
+    .where(and(eq(combos.isActive, true), eq(combos.isAvailable, true)))
+    .orderBy(asc(combos.sortOrder));
+
+  const builderIds = rows
+    .filter((row) => row.kind === "builder")
+    .map((row) => row.id);
+
+  const slotRows = builderIds.length
+    ? await db
+        .select({
+          id: comboSlots.id,
+          comboId: comboSlots.comboId,
+          labelEs: comboSlots.labelEs,
+          labelEn: comboSlots.labelEn,
+          minSelect: comboSlots.minSelect,
+          maxSelect: comboSlots.maxSelect,
+        })
+        .from(comboSlots)
+        .where(inArray(comboSlots.comboId, builderIds))
+        .orderBy(asc(comboSlots.sortOrder))
+    : [];
+
+  const optionRows = slotRows.length
+    ? await db
+        .select({
+          id: comboSlotOptions.id,
+          slotId: comboSlotOptions.slotId,
+          priceDeltaCents: comboSlotOptions.priceDeltaCents,
+          productNameEs: products.nameEs,
+          productNameEn: products.nameEn,
+          variantNameEs: productVariants.nameEs,
+          variantNameEn: productVariants.nameEn,
+        })
+        .from(comboSlotOptions)
+        .innerJoin(products, eq(comboSlotOptions.productId, products.id))
+        .leftJoin(
+          productVariants,
+          eq(comboSlotOptions.variantId, productVariants.id),
+        )
+        .where(
+          and(
+            inArray(
+              comboSlotOptions.slotId,
+              slotRows.map((slot) => slot.id),
+            ),
+            eq(products.isActive, true),
+            eq(products.isAvailable, true),
+          ),
+        )
+    : [];
+
+  return {
+    house: rows
+      .filter((row) => row.kind === "house")
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        name: { es: row.nameEs, en: row.nameEn },
+        description: {
+          es: row.descriptionEs ?? "",
+          en: row.descriptionEn ?? "",
+        },
+        priceUsdCents: row.priceUsdCents,
+        tint: tintFor(row.slug),
+        monogram: monogram(row.nameEs),
+      })),
+    builders: rows
+      .filter((row) => row.kind === "builder")
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        name: { es: row.nameEs, en: row.nameEn },
+        description: {
+          es: row.descriptionEs ?? "",
+          en: row.descriptionEn ?? "",
+        },
+        priceUsdCents: row.priceUsdCents,
+        slots: slotRows
+          .filter((slot) => slot.comboId === row.id)
+          .map((slot) => ({
+            id: slot.id,
+            label: { es: slot.labelEs, en: slot.labelEn },
+            minSelect: slot.minSelect,
+            maxSelect: slot.maxSelect,
+            options: optionRows
+              .filter((option) => option.slotId === slot.id)
+              .map((option) => ({
+                id: option.id,
+                name: {
+                  es: option.variantNameEs
+                    ? `${option.productNameEs} · ${option.variantNameEs}`
+                    : option.productNameEs,
+                  en: option.variantNameEn
+                    ? `${option.productNameEn} · ${option.variantNameEn}`
+                    : option.productNameEn,
+                },
+                priceDeltaCents: option.priceDeltaCents,
+              })),
+          })),
+      })),
   };
 }
 

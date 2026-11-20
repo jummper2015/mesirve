@@ -25,7 +25,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [ ] Diseño del panel admin
 - [ ] Prototipo navegable aprobado
 
-## Fase 1 — Tienda pública · 45%
+## Fase 1 — Tienda pública · 55%
 
 - [x] Scaffold Next 16 + TS + Tailwind v4
 - [x] Design system en código (tokens + Button + Price + DishArt + Cloche)
@@ -39,7 +39,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [x] Catálogo real con filtros y búsqueda
 - [x] Ficha de producto `/catalogo/[slug]` con variantes, modificadores, cantidad y CTA a WhatsApp
 - [x] Tarjetas del catálogo y home enlazan a la ficha
-- [ ] Página de combos + constructor
+- [x] Página de combos: combos de la casa + constructor por espacios con precio fijo y CTA a WhatsApp
 - [ ] PWA (manifest, service worker, instalación)
 - [ ] Imágenes reales (sustituir `DishArt`)
 
