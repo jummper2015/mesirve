@@ -25,19 +25,20 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [ ] Diseño del panel admin
 - [ ] Prototipo navegable aprobado
 
-## Fase 1 — Tienda pública · 35%
+## Fase 1 — Tienda pública · 45%
 
 - [x] Scaffold Next 16 + TS + Tailwind v4
 - [x] Design system en código (tokens + Button + Price + DishArt + Cloche)
 - [x] i18n es/en con detección por ruta
 - [x] Layout: header sticky, footer, bottom nav de 5 tabs
-- [x] Selector de moneda funcional (6 monedas, tasas desde `fx_rates`)
+- [x] Selector de moneda funcional (5 monedas, tasas desde `fx_rates`)
 - [x] Home: hero, combos, builder, disponibles, categorías, cómo funciona, zonas, puntos
 - [x] Home conectada a Supabase (productos, combos, categorías, zonas y tasas reales)
 - [x] Metadatos, Open Graph, theme color
 - [x] 10 rutas placeholder sin enlaces muertos
 - [x] Catálogo real con filtros y búsqueda
-- [ ] Ficha de producto con variantes y modificadores
+- [x] Ficha de producto `/catalogo/[slug]` con variantes, modificadores, cantidad y CTA a WhatsApp
+- [x] Tarjetas del catálogo y home enlazan a la ficha
 - [ ] Página de combos + constructor
 - [ ] PWA (manifest, service worker, instalación)
 - [ ] Imágenes reales (sustituir `DishArt`)

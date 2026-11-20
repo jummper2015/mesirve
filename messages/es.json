@@ -73,6 +73,21 @@
     "clear": "Limpiar filtros",
     "categories": "Categorías"
   },
+  "notFound": {
+    "title": "Esta página no existe",
+    "body": "Puede que el enlace haya cambiado o que el producto ya no esté disponible. Te llevamos de vuelta a la tienda.",
+    "catalog": "Ir al catálogo",
+    "home": "Volver al inicio"
+  },
+  "productPage": {
+    "back": "Volver al catálogo",
+    "size": "Tamaño",
+    "quantity": "Cantidad",
+    "total": "Total",
+    "order": "Pedir por WhatsApp",
+    "required": "Elige al menos {count}",
+    "note": "Confirmamos disponibilidad y zona por WhatsApp antes de cobrar."
+  },
   "product": {
     "add": "Agregar",
     "from": "Desde",

@@ -1,7 +1,26 @@
-import { and, asc, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/db";
-import { categories, combos, fxRates, products, zones } from "@/db/schema";
+import {
+  categories,
+  combos,
+  fxRates,
+  modifierGroups,
+  modifiers,
+  productModifierGroups,
+  products,
+  productVariants,
+  zones,
+} from "@/db/schema";
 import type { CatalogItem, Category, Zone } from "./catalog";
 
 const TINTS = [
@@ -21,6 +40,15 @@ function monogram(name: string) {
     .map((word) => word[0])
     .join("")
     .toUpperCase();
+}
+
+/** Color estable por categoría: la tarjeta y la ficha usan el mismo tono. */
+function tintFor(key: string) {
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  }
+  return TINTS[hash % TINTS.length];
 }
 
 const productSelection = {
@@ -45,7 +73,7 @@ type ProductRow = {
   categorySlug: string | null;
 };
 
-function toProductItem(row: ProductRow, index: number): CatalogItem {
+function toProductItem(row: ProductRow): CatalogItem {
   return {
     id: row.id,
     slug: row.slug,
@@ -54,7 +82,7 @@ function toProductItem(row: ProductRow, index: number): CatalogItem {
     priceUsdCents: row.priceUsdCents,
     categorySlug: row.categorySlug,
     kind: "product",
-    tint: TINTS[index % TINTS.length],
+    tint: tintFor(row.categorySlug ?? row.slug),
     monogram: monogram(row.nameEs),
   };
 }
@@ -127,6 +155,137 @@ export async function getCatalog(
   return rows.map(toProductItem);
 }
 
+export type ProductDetail = {
+  item: CatalogItem;
+  category: Category | null;
+  variants: {
+    id: string;
+    name: { es: string; en: string };
+    priceDeltaCents: number;
+    isDefault: boolean;
+  }[];
+  groups: {
+    id: string;
+    name: { es: string; en: string };
+    minSelect: number;
+    maxSelect: number;
+    isRequired: boolean;
+    options: {
+      id: string;
+      name: { es: string; en: string };
+      priceDeltaCents: number;
+    }[];
+  }[];
+};
+
+/** Producto público con sus variantes y grupos de modificadores. */
+export async function getProductBySlug(
+  slug: string,
+): Promise<ProductDetail | null> {
+  const [row] = await db
+    .select({
+      ...productSelection,
+      categoryNameEs: categories.nameEs,
+      categoryNameEn: categories.nameEn,
+    })
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(
+      and(
+        eq(products.slug, slug),
+        eq(products.isActive, true),
+        eq(products.isAvailable, true),
+      ),
+    )
+    .limit(1);
+
+  if (!row) return null;
+
+  const [variantRows, groupRows] = await Promise.all([
+    db
+      .select({
+        id: productVariants.id,
+        nameEs: productVariants.nameEs,
+        nameEn: productVariants.nameEn,
+        priceDeltaCents: productVariants.priceDeltaCents,
+        isDefault: productVariants.isDefault,
+      })
+      .from(productVariants)
+      .where(eq(productVariants.productId, row.id))
+      .orderBy(asc(productVariants.sortOrder)),
+
+    db
+      .select({
+        id: modifierGroups.id,
+        nameEs: modifierGroups.nameEs,
+        nameEn: modifierGroups.nameEn,
+        minSelect: modifierGroups.minSelect,
+        maxSelect: modifierGroups.maxSelect,
+        isRequired: modifierGroups.isRequired,
+      })
+      .from(productModifierGroups)
+      .innerJoin(
+        modifierGroups,
+        eq(productModifierGroups.groupId, modifierGroups.id),
+      )
+      .where(eq(productModifierGroups.productId, row.id))
+      .orderBy(asc(productModifierGroups.sortOrder)),
+  ]);
+
+  const optionRows = groupRows.length
+    ? await db
+        .select({
+          id: modifiers.id,
+          groupId: modifiers.groupId,
+          nameEs: modifiers.nameEs,
+          nameEn: modifiers.nameEn,
+          priceDeltaCents: modifiers.priceDeltaCents,
+        })
+        .from(modifiers)
+        .where(
+          and(
+            inArray(
+              modifiers.groupId,
+              groupRows.map((group) => group.id),
+            ),
+            eq(modifiers.isAvailable, true),
+          ),
+        )
+        .orderBy(asc(modifiers.sortOrder))
+    : [];
+
+  return {
+    item: toProductItem(row),
+    category:
+      row.categorySlug && row.categoryNameEs && row.categoryNameEn
+        ? {
+            slug: row.categorySlug,
+            name: { es: row.categoryNameEs, en: row.categoryNameEn },
+          }
+        : null,
+    variants: variantRows.map((variant) => ({
+      id: variant.id,
+      name: { es: variant.nameEs, en: variant.nameEn },
+      priceDeltaCents: variant.priceDeltaCents,
+      isDefault: variant.isDefault,
+    })),
+    groups: groupRows.map((group) => ({
+      id: group.id,
+      name: { es: group.nameEs, en: group.nameEn },
+      minSelect: group.minSelect,
+      maxSelect: group.maxSelect,
+      isRequired: group.isRequired,
+      options: optionRows
+        .filter((option) => option.groupId === group.id)
+        .map((option) => ({
+          id: option.id,
+          name: { es: option.nameEs, en: option.nameEn },
+          priceDeltaCents: option.priceDeltaCents,
+        })),
+    })),
+  };
+}
+
 export async function getStorefront() {
   const [productItems, comboRows, categoryList, zoneRows, rates] =
     await Promise.all([
@@ -167,7 +326,7 @@ export async function getStorefront() {
       getFxRates(),
     ]);
 
-  const combosItems: CatalogItem[] = comboRows.map((row, index) => ({
+  const combosItems: CatalogItem[] = comboRows.map((row) => ({
     id: row.id,
     slug: row.slug,
     name: { es: row.nameEs, en: row.nameEn },
@@ -175,7 +334,7 @@ export async function getStorefront() {
     priceUsdCents: row.priceUsdCents,
     categorySlug: null,
     kind: "combo",
-    tint: TINTS[(index + 2) % TINTS.length],
+    tint: tintFor(row.slug),
     monogram: monogram(row.nameEs),
   }));
 

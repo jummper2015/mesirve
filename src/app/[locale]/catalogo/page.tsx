@@ -124,7 +124,12 @@ export default async function CatalogPage({
       {items.length > 0 ? (
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <ItemCard key={item.id} item={item} locale={locale} />
+            <ItemCard
+              key={item.id}
+              item={item}
+              locale={locale}
+              href={`/catalogo/${item.slug}`}
+            />
           ))}
         </div>
       ) : (

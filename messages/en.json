@@ -73,6 +73,21 @@
     "clear": "Clear filters",
     "categories": "Categories"
   },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may have changed, or the product is no longer available. Let's get you back to the shop.",
+    "catalog": "Go to catalog",
+    "home": "Back home"
+  },
+  "productPage": {
+    "back": "Back to catalog",
+    "size": "Size",
+    "quantity": "Quantity",
+    "total": "Total",
+    "order": "Order on WhatsApp",
+    "required": "Choose at least {count}",
+    "note": "We confirm availability and zone on WhatsApp before charging."
+  },
   "product": {
     "add": "Add",
     "from": "From",

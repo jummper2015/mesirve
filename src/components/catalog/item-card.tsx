@@ -1,5 +1,6 @@
 import { DishArt } from "@/components/ui/dish-art";
 import { Price } from "@/components/ui/price";
+import { Link } from "@/i18n/navigation";
 import type { CatalogItem } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
@@ -7,16 +8,18 @@ import type { Locale } from "@/i18n/routing";
 export function ItemCard({
   item,
   locale,
+  href,
   className,
 }: {
   item: CatalogItem;
   locale: Locale;
+  href?: string;
   className?: string;
 }) {
-  return (
+  const card = (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-soft",
+        "group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-soft",
         className,
       )}
     >
@@ -40,5 +43,16 @@ export function ItemCard({
         </p>
       </div>
     </article>
+  );
+
+  if (!href) return card;
+
+  return (
+    <Link
+      href={href}
+      className="block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+    >
+      {card}
+    </Link>
   );
 }

@@ -125,7 +125,12 @@ export default async function HomePage() {
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((item) => (
-            <ItemCard key={item.id} item={item} locale={locale} />
+            <ItemCard
+              key={item.id}
+              item={item}
+              locale={locale}
+              href={`/catalogo/${item.slug}`}
+            />
           ))}
         </div>
       </section>
