@@ -43,7 +43,16 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [ ] PWA (manifest, service worker, instalación)
 - [ ] Imágenes reales (sustituir `DishArt`)
 
-## Fase 2 — Carrito y checkout · 0%
+## Fase 2 — Carrito y checkout · 40%
+
+- [x] Carrito persistente (`localStorage`) con contador en el header
+- [x] Agregar producto con variante, modificadores y cantidad
+- [x] Agregar combos de la casa y combos armados por espacios
+- [x] Página `/carrito`: líneas, cantidades, quitar, vaciar, resumen y estado vacío
+- [x] Pedido por WhatsApp con el contenido completo del carrito
+- [ ] Checkout: datos del pagador (extranjero) y del receptor (Granma) en pantallas separadas
+- [ ] Zona, franja horaria y costo de envío en el total
+- [ ] Crear pedido en la base con `fx_rate_used` y precios congelados
 
 ## Fase 3 — Pagos y conciliación · 0%
 

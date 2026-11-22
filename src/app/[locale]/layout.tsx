@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { getFxRates } from "@/lib/queries";
 import { CurrencyProvider } from "@/lib/currency";
+import { CartProvider } from "@/lib/cart";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
@@ -84,13 +85,15 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <NextIntlClientProvider messages={messages}>
-          <CurrencyProvider locale={locale} rates={rates}>
-            <SiteHeader />
-            <main className="flex-1 pb-20 md:pb-0">{children}</main>
-            <SiteFooter />
-            <BottomNav />
-            <Toaster position="top-center" richColors closeButton />
-          </CurrencyProvider>
+          <CartProvider>
+            <CurrencyProvider locale={locale} rates={rates}>
+              <SiteHeader />
+              <main className="flex-1 pb-20 md:pb-0">{children}</main>
+              <SiteFooter />
+              <BottomNav />
+              <Toaster position="top-center" richColors closeButton />
+            </CurrencyProvider>
+          </CartProvider>
         </NextIntlClientProvider>
       </body>
     </html>

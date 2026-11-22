@@ -1,11 +1,13 @@
 "use client";
 
-import { Check, MessageCircle } from "lucide-react";
+import { Check, MessageCircle, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { toast } from "sonner";
 import { buttonStyles } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import type { Locale } from "@/i18n/routing";
+import { useCart } from "@/lib/cart";
 import type { ComboBuilderData, ComboBuilderSlot } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -20,6 +22,8 @@ export function ComboBuilder({
   whatsapp: string;
 }) {
   const t = useTranslations("combos");
+  const tc = useTranslations("cart");
+  const { add } = useCart();
   const [selected, setSelected] = useState<Record<string, string[]>>({});
 
   const chosen = builder.slots.flatMap((slot) =>
@@ -41,6 +45,41 @@ export function ComboBuilder({
     return count < Math.max(1, slot.minSelect) && slot.minSelect !== 0;
   });
   const ready = pending.length === 0;
+
+  function addToCart() {
+    if (!ready) return;
+
+    const selection = builder.slots.flatMap((slot) => {
+      const ids = selected[slot.id] ?? [];
+      if (ids.length === 0) return [];
+
+      const options = ids
+        .map((id) => slot.options.find((option) => option.id === id))
+        .filter(
+          (option): option is ComboBuilderSlot["options"][number] =>
+            Boolean(option),
+        );
+
+      return [{ slot: slot.label, options: options.map((o) => o.name) }];
+    });
+
+    add({
+      key: `c:${builder.id}:${builder.slots
+        .map((slot) => (selected[slot.id] ?? []).slice().sort().join("+"))
+        .join("|")}`,
+      kind: "combo",
+      refId: builder.id,
+      slug: builder.slug,
+      name: builder.name,
+      nameSnapshot: builder.name.es,
+      comboSelection: selection,
+      unitCents: totalCents,
+      tint: builder.tint,
+      monogram: builder.monogram,
+    });
+
+    toast.success(tc("added"));
+  }
 
   function toggle(slot: ComboBuilderSlot, optionId: string) {
     setSelected((previous) => {
@@ -204,18 +243,27 @@ export function ComboBuilder({
           />
         </div>
 
+        <button
+          type="button"
+          onClick={addToCart}
+          disabled={!ready}
+          className={cn(buttonStyles({ size: "lg" }), "mt-4 w-full")}
+        >
+          <ShoppingBag className="size-4" strokeWidth={2} />
+          {tc("add")}
+        </button>
+
         <a
           href={whatsappUrl(whatsapp, lines)}
           target="_blank"
           rel="noopener noreferrer"
           aria-disabled={!ready}
           className={cn(
-            buttonStyles({ size: "lg" }),
-            "mt-4 w-full",
+            "mt-2.5 inline-flex w-full items-center justify-center gap-1.5 text-[12px] font-medium text-muted transition-colors hover:text-ink",
             !ready && "pointer-events-none opacity-50",
           )}
         >
-          <MessageCircle className="size-4" strokeWidth={2} />
+          <MessageCircle className="size-3.5" strokeWidth={2} />
           {t("send")}
         </a>
 

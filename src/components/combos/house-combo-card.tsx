@@ -1,11 +1,16 @@
-import { MessageCircle } from "lucide-react";
+"use client";
+
+import { MessageCircle, ShoppingBag } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { buttonStyles } from "@/components/ui/button";
 import { DishArt } from "@/components/ui/dish-art";
 import { Price } from "@/components/ui/price";
 import type { Locale } from "@/i18n/routing";
+import { useCart } from "@/lib/cart";
 import type { HouseCombo } from "@/lib/queries";
-import { whatsappUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 export function HouseComboCard({
   combo,
@@ -18,15 +23,32 @@ export function HouseComboCard({
   whatsapp: string;
   orderLabel: string;
 }) {
+  const t = useTranslations("cart");
+  const { add, ready } = useCart();
+
   const href = whatsappUrl(whatsapp, [
     locale === "es"
       ? "Hola MESIRVE, quiero pedir:"
       : "Hi MESIRVE, I would like to order:",
     `1 × ${combo.name[locale]}`,
-    `${locale === "es" ? "Total" : "Total"}: $${(
-      combo.priceUsdCents / 100
-    ).toFixed(2)} USD`,
+    `Total: $${(combo.priceUsdCents / 100).toFixed(2)} USD`,
   ]);
+
+  function addToCart() {
+    add({
+      key: `c:${combo.id}`,
+      kind: "combo",
+      refId: combo.id,
+      slug: combo.slug,
+      name: combo.name,
+      nameSnapshot: combo.name.es,
+      unitCents: combo.priceUsdCents,
+      tint: combo.tint,
+      monogram: combo.monogram,
+    });
+
+    toast.success(t("added"));
+  }
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
@@ -51,13 +73,23 @@ export function HouseComboCard({
           {combo.description[locale]}
         </p>
 
+        <button
+          type="button"
+          onClick={addToCart}
+          disabled={!ready}
+          className={cn(buttonStyles(), "mt-5 w-full")}
+        >
+          <ShoppingBag className="size-4" strokeWidth={2} />
+          {t("add")}
+        </button>
+
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonStyles({ variant: "outline" }), "mt-5 w-full")}
+          className="mt-2.5 inline-flex items-center justify-center gap-1.5 text-[12px] font-medium text-muted transition-colors hover:text-ink"
         >
-          <MessageCircle className="size-4" strokeWidth={2} />
+          <MessageCircle className="size-3.5" strokeWidth={2} />
           {orderLabel}
         </a>
       </div>

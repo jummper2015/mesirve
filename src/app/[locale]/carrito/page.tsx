@@ -1,7 +1,27 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { CartView } from "@/components/cart/cart-view";
+import type { Locale } from "@/i18n/routing";
 
-export default async function CartPage() {
-  const t = await getTranslations("header");
-  return <PlaceholderPage title={t("cart")} />;
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: (locale === "en" ? "en" : "es") as Locale,
+    namespace: "cart",
+  });
+
+  return {
+    title: `${t("title")} · MESIRVE`,
+    description: t("subtitle"),
+  };
+}
+
+export default function CartPage() {
+  return <CartView />;
 }

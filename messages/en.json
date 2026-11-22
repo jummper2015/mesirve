@@ -90,7 +90,8 @@
     "total": "Total",
     "order": "Order on WhatsApp",
     "required": "Choose at least {count}",
-    "note": "We confirm availability and zone on WhatsApp before charging."
+    "note": "We confirm availability and zone on WhatsApp before charging.",
+    "add": "Add to cart"
   },
   "combos": {
     "title": "Combos made for sharing",
@@ -109,6 +110,27 @@
     "noOptions": "No options available today",
     "upTo": "Up to {count}",
     "eyebrow": "Combos"
+  },
+  "cart": {
+    "title": "Your cart",
+    "subtitle": "Review your order before confirming it on WhatsApp.",
+    "empty": "Your cart is empty",
+    "emptyBody": "Pick something from the catalog or build a combo, then come back.",
+    "emptyCta": "Browse catalog",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "subtotal": "Subtotal",
+    "shipping": "Delivery",
+    "shippingValue": "By zone",
+    "shippingNote": "Calculated from the delivery zone in Granma.",
+    "total": "Total",
+    "confirm": "Order on WhatsApp",
+    "keepShopping": "Keep shopping",
+    "clear": "Clear cart",
+    "remove": "Remove",
+    "each": "each",
+    "add": "Add to cart",
+    "added": "Added to cart",
+    "note": "We'll ask for delivery details when you confirm."
   },
   "product": {
     "add": "Add",

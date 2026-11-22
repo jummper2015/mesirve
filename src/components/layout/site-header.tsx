@@ -1,7 +1,7 @@
-import { ShoppingBag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ClocheMark } from "@/components/ui/cloche-mark";
+import { CartLink } from "@/components/cart/cart-link";
 import { CurrencySelect } from "@/components/ui/currency-select";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 
@@ -34,13 +34,7 @@ export async function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <CurrencySelect />
           <LanguageToggle />
-          <Link
-            href="/carrito"
-            aria-label={h("cartAria")}
-            className="relative inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-ink/25"
-          >
-            <ShoppingBag className="size-4" strokeWidth={1.8} />
-          </Link>
+          <CartLink label={h("cartAria")} />
         </div>
       </div>
     </header>

@@ -1,11 +1,13 @@
 "use client";
 
-import { MessageCircle, Minus, Plus } from "lucide-react";
+import { MessageCircle, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Price } from "@/components/ui/price";
 import { buttonStyles } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
+import { useCart } from "@/lib/cart";
 import type { ProductDetail } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -26,13 +28,22 @@ export function ProductOrderPanel({
   whatsapp,
   locale,
 }: {
-  product: { name: { es: string; en: string }; priceUsdCents: number };
+  product: {
+    id: string;
+    slug: string;
+    name: { es: string; en: string };
+    priceUsdCents: number;
+    tint: string;
+    monogram: string;
+  };
   variants: Variant[];
   groups: Group[];
   whatsapp: string;
   locale: Locale;
 }) {
   const t = useTranslations("productPage");
+  const tc = useTranslations("cart");
+  const { add, ready: cartReady } = useCart();
   const defaultVariant = variants.find((v) => v.isDefault) ?? variants[0] ?? null;
 
   const [variantId, setVariantId] = useState<string | null>(
@@ -61,6 +72,36 @@ export function ProductOrderPanel({
     return count < Math.max(1, group.minSelect);
   });
   const ready = missing.length === 0;
+
+  function addToCart() {
+    if (!ready) return;
+
+    add(
+      {
+        key: `p:${product.id}:${variantId ?? ""}:${chosen
+          .map((option) => option.id)
+          .sort()
+          .join(",")}`,
+        kind: "product",
+        refId: product.id,
+        slug: product.slug,
+        variantId: variantId ?? null,
+        variantName: variant?.name,
+        name: product.name,
+        nameSnapshot: product.name.es,
+        modifiers: chosen.map((option) => ({
+          id: option.id,
+          name: option.name,
+        })),
+        unitCents,
+        tint: product.tint,
+        monogram: product.monogram,
+      },
+      quantity,
+    );
+
+    toast.success(tc("added"));
+  }
 
   function toggle(group: Group, optionId: string) {
     setSelected((previous) => {
@@ -218,21 +259,30 @@ export function ProductOrderPanel({
           </button>
         </div>
 
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!ready}
-          className={cn(
-            buttonStyles({ size: "lg" }),
-            "flex-1",
-            !ready && "pointer-events-none opacity-50",
-          )}
+        <button
+          type="button"
+          onClick={addToCart}
+          disabled={!ready || !cartReady}
+          className={cn(buttonStyles({ size: "lg" }), "flex-1")}
         >
-          <MessageCircle className="size-4" strokeWidth={2} />
-          {t("order")}
-        </a>
+          <ShoppingBag className="size-4" strokeWidth={2} />
+          {t("add")}
+        </button>
       </div>
+
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-disabled={!ready}
+        className={cn(
+          "mt-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-muted transition-colors hover:text-ink",
+          !ready && "pointer-events-none opacity-50",
+        )}
+      >
+        <MessageCircle className="size-3.5" strokeWidth={2} />
+        {t("order")}
+      </a>
 
       {!ready ? (
         <p className="mt-2 text-[12px] text-muted">

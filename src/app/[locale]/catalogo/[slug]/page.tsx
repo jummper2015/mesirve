@@ -83,8 +83,12 @@ export default async function ProductPage({
 
           <ProductOrderPanel
             product={{
+              id: product.item.id,
+              slug: product.item.slug,
               name: product.item.name,
               priceUsdCents: product.item.priceUsdCents,
+              tint: product.item.tint,
+              monogram: product.item.monogram,
             }}
             variants={product.variants}
             groups={product.groups}

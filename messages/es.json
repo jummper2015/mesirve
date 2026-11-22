@@ -90,7 +90,8 @@
     "total": "Total",
     "order": "Pedir por WhatsApp",
     "required": "Elige al menos {count}",
-    "note": "Confirmamos disponibilidad y zona por WhatsApp antes de cobrar."
+    "note": "Confirmamos disponibilidad y zona por WhatsApp antes de cobrar.",
+    "add": "Agregar al carrito"
   },
   "combos": {
     "title": "Combos para compartir",
@@ -109,6 +110,27 @@
     "noOptions": "Sin opciones disponibles hoy",
     "upTo": "Hasta {count}",
     "eyebrow": "Combos"
+  },
+  "cart": {
+    "title": "Tu carrito",
+    "subtitle": "Revisa el pedido antes de confirmarlo por WhatsApp.",
+    "empty": "Tu carrito está vacío",
+    "emptyBody": "Elige productos del catálogo o arma un combo, y vuelve aquí.",
+    "emptyCta": "Explorar catálogo",
+    "items": "{count, plural, one {# artículo} other {# artículos}}",
+    "subtotal": "Subtotal",
+    "shipping": "Envío",
+    "shippingValue": "Según zona",
+    "shippingNote": "Se calcula con la zona de entrega en Granma.",
+    "total": "Total",
+    "confirm": "Pedir por WhatsApp",
+    "keepShopping": "Seguir comprando",
+    "clear": "Vaciar carrito",
+    "remove": "Quitar",
+    "each": "c/u",
+    "add": "Agregar al carrito",
+    "added": "Agregado al carrito",
+    "note": "Te pediremos los datos de entrega al confirmar."
   },
   "product": {
     "add": "Agregar",

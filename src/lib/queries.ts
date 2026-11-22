@@ -316,6 +316,8 @@ export type ComboBuilderData = {
   name: { es: string; en: string };
   description: { es: string; en: string };
   priceUsdCents: number;
+  tint: string;
+  monogram: string;
   slots: ComboBuilderSlot[];
 };
 
@@ -415,6 +417,8 @@ export async function getCombosPage(): Promise<CombosPage> {
           en: row.descriptionEn ?? "",
         },
         priceUsdCents: row.priceUsdCents,
+        tint: tintFor(row.slug),
+        monogram: monogram(row.nameEs),
         slots: slotRows
           .filter((slot) => slot.comboId === row.id)
           .map((slot) => ({
