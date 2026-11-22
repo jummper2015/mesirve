@@ -24,14 +24,18 @@ export type CartLine = {
   /** Nombre en español tal como se congela en `order_items.name_snapshot`. */
   nameSnapshot: string;
   modifiers?: { id: string; name: Localized }[];
-  comboSelection?: { slot: Localized; options: Localized[] }[];
+  comboSelection?: {
+    slotId: string;
+    slot: Localized;
+    options: { id: string; name: Localized }[];
+  }[];
   unitCents: number;
   qty: number;
   tint: string;
   monogram: string;
 };
 
-const STORAGE_KEY = "mesirve.cart.v1";
+const STORAGE_KEY = "mesirve.cart.v2";
 const MAX_QTY = 20;
 
 type CartValue = {
@@ -77,7 +81,9 @@ function sanitize(value: unknown): CartLine[] {
         name: line.name,
         nameSnapshot: String(line.nameSnapshot ?? line.name.es),
         modifiers: line.modifiers,
-        comboSelection: line.comboSelection,
+        comboSelection: Array.isArray(line.comboSelection)
+          ? line.comboSelection
+          : undefined,
         unitCents: Math.max(0, Math.round(line.unitCents)),
         qty: clampQty(Number(line.qty) || 1),
         tint: String(line.tint ?? "from-[#F3E3D3] to-[#E8CFB4]"),
@@ -190,7 +196,9 @@ export function cartLineDetail(line: CartLine, locale: keyof Localized) {
     return (line.comboSelection ?? [])
       .map(
         (slot) =>
-          `${slot.slot[locale]}: ${slot.options.map((option) => option[locale]).join(", ")}`,
+          `${slot.slot[locale]}: ${slot.options
+            .map((option) => option.name[locale])
+            .join(", ")}`,
       )
       .join(" · ");
   }
@@ -204,7 +212,7 @@ export function cartLineDetail(line: CartLine, locale: keyof Localized) {
 export function cartLineSummary(line: CartLine, locale: keyof Localized) {
   if (line.kind === "combo") {
     return (line.comboSelection ?? [])
-      .flatMap((slot) => slot.options.map((option) => option[locale]))
+      .flatMap((slot) => slot.options.map((option) => option.name[locale]))
       .join(" · ");
   }
 

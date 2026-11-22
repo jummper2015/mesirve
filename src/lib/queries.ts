@@ -3,9 +3,12 @@ import {
   asc,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
+  notInArray,
   or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 import { cache } from "react";
@@ -15,9 +18,14 @@ import {
   combos,
   comboSlotOptions,
   comboSlots,
+  deliverySlots,
   fxRates,
   modifierGroups,
   modifiers,
+  orderItems,
+  orders,
+  paymentMethods,
+  payments,
   productModifierGroups,
   products,
   productVariants,
@@ -505,5 +513,254 @@ export async function getStorefront() {
     categories: categoryList,
     zones: zoneList,
     rates,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Checkout                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export type CheckoutZone = { id: string; name: string; feeUsdCents: number };
+
+export type CheckoutSlot = {
+  id: string;
+  date: string;
+  start: string;
+  end: string;
+  remaining: number;
+};
+
+export type CheckoutMethod = {
+  id: string;
+  code: string;
+  currency: string;
+  provider: string;
+  labelEs: string;
+  labelEn: string;
+  requiresProof: boolean;
+};
+
+export type CheckoutOptions = {
+  zones: CheckoutZone[];
+  slots: CheckoutSlot[];
+  methods: CheckoutMethod[];
+  rates: Record<string, number>;
+};
+
+/** Todo lo que necesita el checkout: zonas, franjas con cupo y medios de pago. */
+export async function getCheckoutOptions(): Promise<CheckoutOptions> {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Havana",
+  }).format(new Date());
+
+  const [zoneRows, slotRows, methodRows, rates] = await Promise.all([
+    db
+      .select({
+        id: zones.id,
+        name: zones.name,
+        feeUsdCents: zones.feeUsdCents,
+      })
+      .from(zones)
+      .where(eq(zones.isActive, true))
+      .orderBy(asc(zones.sortOrder)),
+
+    db
+      .select({
+        id: deliverySlots.id,
+        date: deliverySlots.deliveryDate,
+        start: deliverySlots.startTime,
+        end: deliverySlots.endTime,
+        capacity: deliverySlots.capacity,
+      })
+      .from(deliverySlots)
+      .where(
+        and(
+          eq(deliverySlots.isActive, true),
+          gte(deliverySlots.deliveryDate, today),
+        ),
+      )
+      .orderBy(asc(deliverySlots.deliveryDate), asc(deliverySlots.startTime))
+      .limit(60),
+
+    db
+      .select({
+        id: paymentMethods.id,
+        code: paymentMethods.code,
+        currency: paymentMethods.currency,
+        provider: paymentMethods.provider,
+        labelEs: paymentMethods.labelEs,
+        labelEn: paymentMethods.labelEn,
+        requiresProof: paymentMethods.requiresProof,
+      })
+      .from(paymentMethods)
+      .where(eq(paymentMethods.isActive, true))
+      .orderBy(asc(paymentMethods.sortOrder)),
+
+    getFxRates(),
+  ]);
+
+  const slotIds = slotRows.map((slot) => slot.id);
+  const takenRows = slotIds.length
+    ? await db
+        .select({
+          slotId: orders.slotId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(orders)
+        .where(
+          and(
+            inArray(orders.slotId, slotIds),
+            notInArray(orders.status, ["cancelled", "rejected"]),
+          ),
+        )
+        .groupBy(orders.slotId)
+    : [];
+
+  const taken = new Map(
+    takenRows.map((row) => [row.slotId, Number(row.count)]),
+  );
+
+  const slots: CheckoutSlot[] = slotRows
+    .map((slot) => ({
+      id: slot.id,
+      date: slot.date,
+      start: slot.start,
+      end: slot.end,
+      remaining: Math.max(0, slot.capacity - (taken.get(slot.id) ?? 0)),
+    }))
+    .filter((slot) => slot.remaining > 0);
+
+  return {
+    zones: zoneRows,
+    slots,
+    methods: methodRows,
+    rates,
+  };
+}
+
+export type OrderView = {
+  id: string;
+  code: string;
+  status: (typeof orders.$inferSelect)["status"];
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone: string | null;
+  buyerCountry: string | null;
+  recipientName: string;
+  recipientPhone: string;
+  addressLine: string;
+  addressReference: string | null;
+  notes: string | null;
+  lat: number | null;
+  lng: number | null;
+  subtotalUsdCents: number;
+  deliveryFeeUsdCents: number;
+  totalUsdCents: number;
+  displayCurrency: string;
+  fxRateUsed: string;
+  createdAt: Date;
+  zoneName: string | null;
+  slotDate: string | null;
+  slotStart: string | null;
+  slotEnd: string | null;
+  items: {
+    id: string;
+    nameSnapshot: string;
+    unitPriceUsdCents: number;
+    quantity: number;
+    lineTotalUsdCents: number;
+    modifiers: unknown;
+    comboSelection: unknown;
+  }[];
+  payment: {
+    amount: string;
+    currency: string;
+    status: (typeof payments.$inferSelect)["status"];
+    requiresProof: boolean;
+    instructionsEs: string | null;
+    instructionsEn: string | null;
+    labelEs: string;
+    labelEn: string;
+  } | null;
+};
+
+/** Pedido por id (uuid no adivinable) con los datos que ve el cliente. */
+export async function getOrderById(id: string): Promise<OrderView | null> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return null;
+  }
+
+  const [row] = await db
+    .select({
+      id: orders.id,
+      code: orders.code,
+      status: orders.status,
+      buyerName: orders.buyerName,
+      buyerEmail: orders.buyerEmail,
+      buyerPhone: orders.buyerPhone,
+      buyerCountry: orders.buyerCountry,
+      recipientName: orders.recipientName,
+      recipientPhone: orders.recipientPhone,
+      addressLine: orders.addressLine,
+      addressReference: orders.addressReference,
+      notes: orders.notes,
+      lat: orders.deliveryLat,
+      lng: orders.deliveryLng,
+      subtotalUsdCents: orders.subtotalUsdCents,
+      deliveryFeeUsdCents: orders.deliveryFeeUsdCents,
+      totalUsdCents: orders.totalUsdCents,
+      displayCurrency: orders.displayCurrency,
+      fxRateUsed: orders.fxRateUsed,
+      createdAt: orders.createdAt,
+      zoneName: zones.name,
+      slotDate: deliverySlots.deliveryDate,
+      slotStart: deliverySlots.startTime,
+      slotEnd: deliverySlots.endTime,
+    })
+    .from(orders)
+    .leftJoin(zones, eq(orders.zoneId, zones.id))
+    .leftJoin(deliverySlots, eq(orders.slotId, deliverySlots.id))
+    .where(eq(orders.id, id))
+    .limit(1);
+
+  if (!row) return null;
+
+  const [itemRows, paymentRows] = await Promise.all([
+    db
+      .select({
+        id: orderItems.id,
+        nameSnapshot: orderItems.nameSnapshot,
+        unitPriceUsdCents: orderItems.unitPriceUsdCents,
+        quantity: orderItems.quantity,
+        lineTotalUsdCents: orderItems.lineTotalUsdCents,
+        modifiers: orderItems.modifiers,
+        comboSelection: orderItems.comboSelection,
+      })
+      .from(orderItems)
+      .where(eq(orderItems.orderId, id)),
+
+    db
+      .select({
+        amount: payments.amount,
+        currency: payments.currency,
+        status: payments.status,
+        requiresProof: paymentMethods.requiresProof,
+        instructionsEs: paymentMethods.instructionsEs,
+        instructionsEn: paymentMethods.instructionsEn,
+        labelEs: paymentMethods.labelEs,
+        labelEn: paymentMethods.labelEn,
+      })
+      .from(payments)
+      .innerJoin(paymentMethods, eq(payments.methodId, paymentMethods.id))
+      .where(eq(payments.orderId, id))
+      .limit(1),
+  ]);
+
+  return {
+    ...row,
+    lat: row.lat === null ? null : Number(row.lat),
+    lng: row.lng === null ? null : Number(row.lng),
+    items: itemRows,
+    payment: paymentRows[0] ?? null,
   };
 }

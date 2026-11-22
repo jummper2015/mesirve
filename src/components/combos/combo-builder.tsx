@@ -60,7 +60,7 @@ export function ComboBuilder({
             Boolean(option),
         );
 
-      return [{ slot: slot.label, options: options.map((o) => o.name) }];
+      return [{ slotId: slot.id, slot: slot.label, options: options.map((o) => ({ id: o.id, name: o.name })) }];
     });
 
     add({

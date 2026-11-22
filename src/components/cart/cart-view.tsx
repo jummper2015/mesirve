@@ -199,14 +199,22 @@ export function CartView() {
             />
           </div>
 
+          <Link
+            href="/finalizar"
+            className={cn(buttonStyles({ size: "lg" }), "mt-4 w-full")}
+          >
+            {t("checkout")}
+            <ArrowRight className="size-4" />
+          </Link>
+
           <a
             href={whatsappUrl(storeWhatsAppNumber(), messageLines)}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(buttonStyles({ size: "lg" }), "mt-4 w-full")}
+            className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-muted transition-colors hover:text-ink"
           >
-            <MessageCircle className="size-4" strokeWidth={2} />
-            {t("confirm")}
+            <MessageCircle className="size-3.5" strokeWidth={2} />
+            {t("orWhatsapp")}
           </a>
 
           <Link

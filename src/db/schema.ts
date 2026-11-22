@@ -422,6 +422,8 @@ export const orders = pgTable(
     zoneId: uuid("zone_id").references(() => zones.id),
     addressLine: text("address_line").notNull(),
     addressReference: text("address_reference"),
+    deliveryLat: numeric("delivery_lat", { precision: 9, scale: 6 }),
+    deliveryLng: numeric("delivery_lng", { precision: 9, scale: 6 }),
 
     slotId: uuid("slot_id").references(() => deliverySlots.id),
     courierId: uuid("courier_id").references(() => couriers.id),

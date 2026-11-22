@@ -43,16 +43,22 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [ ] PWA (manifest, service worker, instalación)
 - [ ] Imágenes reales (sustituir `DishArt`)
 
-## Fase 2 — Carrito y checkout · 40%
+## Fase 2 — Carrito y checkout · 85%
 
 - [x] Carrito persistente (`localStorage`) con contador en el header
 - [x] Agregar producto con variante, modificadores y cantidad
 - [x] Agregar combos de la casa y combos armados por espacios
 - [x] Página `/carrito`: líneas, cantidades, quitar, vaciar, resumen y estado vacío
-- [x] Pedido por WhatsApp con el contenido completo del carrito
-- [ ] Checkout: datos del pagador (extranjero) y del receptor (Granma) en pantallas separadas
-- [ ] Zona, franja horaria y costo de envío en el total
-- [ ] Crear pedido en la base con `fx_rate_used` y precios congelados
+- [x] Pedido por WhatsApp con el contenido completo del carrito (respaldo)
+- [x] Checkout `/finalizar`: pagador (extranjero) y receptor (Granma) en la misma vista, por pasos
+- [x] Zona, franja horaria con cupo y costo de envío en el total
+- [x] Mapa para fijar la ubicación exacta de entrega (Leaflet + OpenStreetMap + búsqueda Nominatim)
+- [x] Crear pedido en la base (`orders`, `order_items`, `payments`, `order_events`) con `fx_rate_used` y precios congelados
+- [x] Recálculo de precios en el servidor (no se confía en el cliente) y código `MS-AAAA-NNNNNN`
+- [x] Página de seguimiento `/pedido/[id]`: estado, línea de tiempo, mapa, pago e instrucciones
+- [x] Moneda del pedido = moneda del método de pago; importe exacto con la tasa del día
+- [ ] Revisión de pago por el admin (Fase 3)
+- [ ] Actualización de estados desde el backoffice (Fase 5)
 
 ## Fase 3 — Pagos y conciliación · 0%
 
@@ -74,8 +80,9 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 
 - [x] 28 tablas definidas en `src/db/schema.ts`
 - [x] Migración `0000_slippery_nightcrawler.sql` generada
+- [x] Migración `0002_dazzling_molten_man.sql`: `orders.delivery_lat/lng` para el pin de entrega
 - [x] Migración aplicada a Supabase (PostgreSQL 17.12, us-east-2)
-- [x] Seed ejecutado: 4 productos, 2 combos, 4 zonas, 6 métodos de pago
+- [x] Seed ejecutado: 4 productos, 3 combos, 4 categorías, 6 zonas, 6 métodos de pago, 30 franjas de entrega
 - [x] RLS configurado: 28 tablas con políticas (`supabase/policies.sql`, `npm run db:policies`)
 
 ## Infraestructura
@@ -83,7 +90,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [x] Repo git inicializado (rama `main`)
 - [ ] Repo privado en GitHub (falta `gh` autenticado)
 - [x] Proyecto Supabase `mesirve-dev` creado (`llvitylrcwiwsxnjvyvv`, región us-east-2)
-- [x] `DATABASE_URL` en `.env.local` (pooler `aws-1-us-east-2`, puerto 6543)
+- [x] `DATABASE_URL` en `.env.local` (pooler `aws-1-us-east-2`, puerto 5432)
 - [ ] MCP de Supabase conectado (ref configurado, desactivado hasta tener token)
 - [ ] MCP de Sentry (configurado y desactivado)
 - [ ] Vercel + dominio
@@ -98,6 +105,8 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 | Catálogo + fotos (200) | cliente | Fase 1 | Bloquea contenido real y lanzamiento |
 | Zonas y tarifas reales | cliente | Fase 2 | Bloquea checkout |
 | Datos de cobro por método | cliente | Fase 3 | Bloquea conciliación |
+| WhatsApp real | cliente | Fase 2 | Los pedidos no llegan a nadie (hoy usa `5350000000`) |
+| Rastreo en vivo del courier | cliente | Fase 6 | Requiere que el courier comparta GPS desde su teléfono |
 | `gh auth login` | cliente | Fase 1 | Bloquea repo remoto |
 
 ## Decisiones registradas
@@ -119,6 +128,11 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 | 2026-11-19 | Cobertura limitada a la provincia de Granma; base en Manzanillo |
 | 2026-11-19 | Pagos europeos en EUR; GBP fuera del selector y de `currencies`/`fx_rates` |
 | 2026-11-19 | El admin crea categorías y productos; `categories.slug` es único y las páginas públicas leen de la base |
+| 2026-11-22 | Mapa con Leaflet + OpenStreetMap (sin API key ni tarjeta) y búsqueda acotada a Granma vía Nominatim |
+| 2026-11-22 | El pin de entrega se guarda en `orders.delivery_lat/lng` (migración `0002`) |
+| 2026-11-22 | La moneda del pedido es la del método de pago elegido; el importe se congela con la tasa del día |
+| 2026-11-22 | Los precios se recalculan siempre en el servidor; el carrito del cliente es solo una vista previa |
+| 2026-11-22 | Seguimiento por estados en `/pedido/[id]` (uuid no adivinable) con refresco automático cada 45 s |
 
 ## Notas técnicas
 

@@ -5,6 +5,7 @@ import {
   combos,
   comboSlots,
   currencies,
+  deliverySlots,
   fxRates,
   modifiers,
   modifierGroups,
@@ -251,6 +252,38 @@ async function seed() {
       { name: "Niquero", feeUsdCents: 300, sortOrder: 6 },
     ])
     .onConflictDoNothing();
+
+  // Franjas provisionales: próximos 10 días, tres ventanas diarias.
+  const havanaNoon = new Date(
+    `${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(new Date())}T12:00:00Z`,
+  );
+  const slotValues: {
+    deliveryDate: string;
+    startTime: string;
+    endTime: string;
+    capacity: number;
+  }[] = [];
+
+  for (let day = 1; day <= 10; day += 1) {
+    const date = new Date(havanaNoon);
+    date.setUTCDate(date.getUTCDate() + day);
+    const iso = date.toISOString().slice(0, 10);
+
+    for (const [startTime, endTime] of [
+      ["10:00", "13:00"],
+      ["14:00", "17:00"],
+      ["17:00", "20:00"],
+    ]) {
+      slotValues.push({
+        deliveryDate: iso,
+        startTime,
+        endTime,
+        capacity: 8,
+      });
+    }
+  }
+
+  await db.insert(deliverySlots).values(slotValues).onConflictDoNothing();
 
   await db
     .insert(paymentMethods)

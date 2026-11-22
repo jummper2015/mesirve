@@ -1,0 +1,463 @@
+import { ArrowLeft, Check, Clock, MapPin, MessageCircle } from "lucide-react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { OrderMapClient } from "@/components/orders/order-map-loader";
+import { TrackingRefresh } from "@/components/orders/tracking-refresh";
+import { buttonStyles } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { getOrderById, type OrderView } from "@/lib/queries";
+import { cn } from "@/lib/utils";
+import { storeWhatsAppNumber, whatsappUrl } from "@/lib/whatsapp";
+
+export const dynamic = "force-dynamic";
+
+const FLOW = [
+  "pending_payment",
+  "payment_review",
+  "paid",
+  "preparing",
+  "on_the_way",
+  "delivered",
+] as const;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}): Promise<Metadata> {
+  const { locale, id } = await params;
+  const t = await getTranslations({
+    locale: (locale === "en" ? "en" : "es") as Locale,
+    namespace: "order",
+  });
+  const order = await getOrderById(id);
+
+  return {
+    title: order ? `${order.code} · MESIRVE` : `${t("notFound")} · MESIRVE`,
+    robots: { index: false, follow: false },
+  };
+}
+
+function itemDetail(item: OrderView["items"][number], locale: Locale) {
+  const modifiers = Array.isArray(item.modifiers)
+    ? (item.modifiers as { nameEs?: string; nameEn?: string }[])
+    : [];
+
+  if (modifiers.length > 0) {
+    return modifiers
+      .map((modifier) =>
+        locale === "es" ? modifier.nameEs : modifier.nameEn,
+      )
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  const selection = Array.isArray(item.comboSelection)
+    ? (item.comboSelection as {
+        labelEs?: string;
+        labelEn?: string;
+        options?: { nameEs?: string; nameEn?: string }[];
+      }[])
+    : [];
+
+  return selection
+    .map((slot) => {
+      const label = locale === "es" ? slot.labelEs : slot.labelEn;
+      const options = (slot.options ?? [])
+        .map((option) => (locale === "es" ? option.nameEs : option.nameEn))
+        .filter(Boolean)
+        .join(", ");
+      return `${label}: ${options}`;
+    })
+    .join(" · ");
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
+
+export default async function OrderPage({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}) {
+  const { locale, id } = await params;
+  const activeLocale = (locale === "en" ? "en" : "es") as Locale;
+  const t = await getTranslations("order");
+
+  const order = await getOrderById(id);
+  if (!order) notFound();
+
+  const terminal = order.status === "cancelled" || order.status === "rejected";
+  const currentIndex = (FLOW as readonly string[]).indexOf(order.status);
+
+  const badgeClass = terminal
+    ? "bg-brand-soft text-brand"
+    : order.status === "delivered"
+      ? "bg-leaf/10 text-leaf"
+      : "bg-brand-soft text-brand";
+
+  const createdAt = new Intl.DateTimeFormat(
+    activeLocale === "es" ? "es-ES" : "en-US",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "America/Havana",
+    },
+  ).format(order.createdAt);
+
+  const slotLabel =
+    order.slotDate && order.slotStart && order.slotEnd
+      ? `${new Intl.DateTimeFormat(
+          activeLocale === "es" ? "es-ES" : "en-US",
+          {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            timeZone: "UTC",
+          },
+        ).format(new Date(`${order.slotDate}T12:00:00Z`))} · ${order.slotStart.slice(0, 5)}–${order.slotEnd.slice(0, 5)}`
+      : t("slotAny");
+
+  // El pedido es un registro: los importes se muestran congelados en USD.
+  const usdFormatter = new Intl.NumberFormat(
+    activeLocale === "es" ? "es-ES" : "en-US",
+    { style: "currency", currency: "USD", maximumFractionDigits: 2 },
+  );
+  const usd = (cents: number) => usdFormatter.format(cents / 100);
+
+  const instructions = order.payment
+    ? activeLocale === "es"
+      ? order.payment.instructionsEs
+      : order.payment.instructionsEn
+    : null;
+
+  const amountLabel = order.payment
+    ? new Intl.NumberFormat(activeLocale === "es" ? "es-ES" : "en-US", {
+        style: "currency",
+        currency: order.payment.currency,
+        maximumFractionDigits: 2,
+      }).format(Number(order.payment.amount))
+    : null;
+
+  const message =
+    activeLocale === "es"
+      ? `Hola MESIRVE, envío el comprobante del pedido ${order.code}.`
+      : `Hi MESIRVE, here is the payment proof for order ${order.code}.`;
+
+  return (
+    <main className="mx-auto w-full max-w-[1120px] px-4 pb-24 pt-10 sm:px-6 lg:pt-14">
+      <TrackingRefresh />
+
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div className="max-w-2xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <span className="size-1.5 rounded-full bg-brand" />
+            {t("badge")} {order.code}
+          </span>
+          <h1 className="mt-4 font-display text-[34px] font-semibold leading-[1.02] tracking-tight text-ink sm:text-5xl">
+            {terminal ? t("titleCancelled") : t("title")}
+          </h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-muted">
+            {terminal ? t("subtitleCancelled") : t("subtitle")}
+          </p>
+          <p className="mt-3 text-[12px] text-muted">
+            {t("createdAt")} · {createdAt}
+          </p>
+        </div>
+
+        <span
+          className={cn(
+            "rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider",
+            badgeClass,
+          )}
+        >
+          {t(`status.${order.status}`)}
+        </span>
+      </div>
+
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.4fr_0.85fr]">
+        <div className="space-y-5">
+          <section className="rounded-card border border-line bg-surface p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-[21px] font-semibold leading-tight tracking-tight text-ink">
+                  {t("statusTitle")}
+                </h2>
+                <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                  {t("statusHint")}
+                </p>
+              </div>
+              <Clock className="mt-1 size-5 shrink-0 text-muted" strokeWidth={1.8} />
+            </div>
+
+            {terminal ? (
+              <p className="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-[13px] leading-relaxed text-ink">
+                {t("cancelledNote")}
+              </p>
+            ) : (
+              <ol className="mt-5">
+                {FLOW.map((step, index) => {
+                  const done = index < currentIndex;
+                  const current = index === currentIndex;
+
+                  return (
+                    <li key={step} className="flex gap-3">
+                      <div className="flex flex-col items-center">
+                        <span
+                          className={cn(
+                            "flex size-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold tabular-nums",
+                            done
+                              ? "border-leaf bg-leaf text-cream"
+                              : current
+                                ? "border-brand bg-brand-soft text-brand"
+                                : "border-line bg-surface text-muted",
+                          )}
+                        >
+                          {done ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
+                        </span>
+                        {index < FLOW.length - 1 ? (
+                          <span
+                            className={cn(
+                              "my-1 h-6 w-px",
+                              done ? "bg-leaf/40" : "bg-line",
+                            )}
+                          />
+                        ) : null}
+                      </div>
+
+                      <div className="pb-4">
+                        <p
+                          className={cn(
+                            "text-[13px] font-semibold leading-snug",
+                            current
+                              ? "text-ink"
+                              : done
+                                ? "text-ink/80"
+                                : "text-muted",
+                          )}
+                        >
+                          {t(`status.${step}`)}
+                        </p>
+                        {current ? (
+                          <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                            {t(`stepHint.${step}`)}
+                          </p>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+
+          <section className="rounded-card border border-line bg-surface p-5 sm:p-6">
+            <h2 className="font-display text-[21px] font-semibold leading-tight tracking-tight text-ink">
+              {t("itemsTitle")}
+            </h2>
+
+            <ul className="mt-4 divide-y divide-line">
+              {order.items.map((item) => {
+                const detail = itemDetail(item, activeLocale);
+
+                return (
+                  <li key={item.id} className="flex items-start gap-3 py-3.5">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-cream text-[11px] font-semibold text-muted">
+                      {initials(item.nameSnapshot)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13.5px] font-semibold leading-snug text-ink">
+                        {item.quantity} × {item.nameSnapshot}
+                      </p>
+                      {detail ? (
+                        <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                          {detail}
+                        </p>
+                      ) : null}
+                    </div>
+                    <span className="text-[13px] font-semibold tabular-nums text-ink">
+                      {usd(item.lineTotalUsdCents)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <dl className="mt-2 space-y-2 border-t border-line pt-4 text-[13px]">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">{t("subtotal")}</dt>
+                <dd className="tabular-nums text-ink">
+                  {usd(order.subtotalUsdCents)}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">{t("shipping")}</dt>
+                <dd className="tabular-nums text-ink">
+                  {usd(order.deliveryFeeUsdCents)}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
+                <dt className="text-[13px] font-semibold text-ink">
+                  {t("total")}
+                </dt>
+                <dd className="font-display text-[22px] font-semibold tabular-nums text-ink">
+                  {usd(order.totalUsdCents)}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="rounded-card border border-line bg-surface p-5 sm:p-6">
+            <h2 className="font-display text-[21px] font-semibold leading-tight tracking-tight text-ink">
+              {t("deliveryTitle")}
+            </h2>
+
+            <dl className="mt-4 grid gap-3 text-[13px] sm:grid-cols-2">
+              <div>
+                <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                  {t("recipient")}
+                </dt>
+                <dd className="mt-0.5 text-ink">{order.recipientName}</dd>
+              </div>
+              <div>
+                <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                  {t("phone")}
+                </dt>
+                <dd className="mt-0.5 text-ink">{order.recipientPhone}</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                  {t("address")}
+                </dt>
+                <dd className="mt-0.5 text-ink">
+                  {order.addressLine}
+                  {order.zoneName ? ` · ${order.zoneName}` : ""}
+                </dd>
+                {order.addressReference ? (
+                  <dd className="mt-1 text-[12px] text-muted">
+                    {t("reference")}: {order.addressReference}
+                  </dd>
+                ) : null}
+              </div>
+              <div>
+                <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                  {t("slot")}
+                </dt>
+                <dd className="mt-0.5 text-ink">{slotLabel}</dd>
+              </div>
+              {order.notes ? (
+                <div className="sm:col-span-2">
+                  <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                    {t("notes")}
+                  </dt>
+                  <dd className="mt-0.5 text-[12.5px] leading-relaxed text-ink">
+                    {order.notes}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+
+            {order.lat !== null && order.lng !== null ? (
+              <div className="mt-5">
+                <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  <MapPin className="size-3.5 text-brand" strokeWidth={2} />
+                  {t("mapTitle")}
+                </p>
+                <OrderMapClient lat={order.lat} lng={order.lng} />
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        <aside className="space-y-5 lg:sticky lg:top-24">
+          <section className="rounded-card border border-line bg-surface p-5">
+            <h2 className="font-display text-[19px] font-semibold leading-tight tracking-tight text-ink">
+              {t("paymentTitle")}
+            </h2>
+
+            {order.payment ? (
+              <>
+                <p className="mt-3 text-[13px] font-medium text-ink">
+                  {activeLocale === "es"
+                    ? order.payment.labelEs
+                    : order.payment.labelEn}
+                </p>
+
+                <div className="mt-3 rounded-xl bg-cream/70 p-3.5">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                    {t("paymentAmount")}
+                  </p>
+                  <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-ink">
+                    {amountLabel}
+                  </p>
+                  {order.displayCurrency !== "USD" ? (
+                    <p className="mt-1 text-[10.5px] tabular-nums text-muted">
+                      {t("rateNote", {
+                        rate: new Intl.NumberFormat(
+                          activeLocale === "es" ? "es-ES" : "en-US",
+                          { maximumFractionDigits: 4 },
+                        ).format(Number(order.fxRateUsed)),
+                        currency: order.displayCurrency,
+                      })}
+                    </p>
+                  ) : null}
+                </div>
+
+                {instructions ? (
+                  <div className="mt-4">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                      {t("instructions")}
+                    </p>
+                    <p className="mt-1 whitespace-pre-line text-[12.5px] leading-relaxed text-ink">
+                      {instructions}
+                    </p>
+                  </div>
+                ) : null}
+
+                <p className="mt-4 text-[11px] leading-relaxed text-muted">
+                  {order.payment.requiresProof
+                    ? t("proofNote", { code: order.code })
+                    : t("noProofNote")}
+                </p>
+
+                <a
+                  href={whatsappUrl(storeWhatsAppNumber(), [message])}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(buttonStyles({ size: "lg" }), "mt-4 w-full")}
+                >
+                  <MessageCircle className="size-4" strokeWidth={2} />
+                  {order.payment.requiresProof
+                    ? t("whatsapp")
+                    : t("whatsappHelp")}
+                </a>
+              </>
+            ) : (
+              <p className="mt-3 text-[12.5px] text-muted">{t("noPayment")}</p>
+            )}
+          </section>
+
+          <Link
+            href="/"
+            className={cn(
+              buttonStyles({ variant: "ghost", size: "md" }),
+              "w-full",
+            )}
+          >
+            <ArrowLeft className="size-4" />
+            {t("backHome")}
+          </Link>
+        </aside>
+      </div>
+    </main>
+  );
+}
