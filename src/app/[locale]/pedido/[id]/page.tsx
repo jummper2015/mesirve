@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { OrderMapClient } from "@/components/orders/order-map-loader";
+import { ProofUpload } from "@/components/orders/proof-upload";
 import { TrackingRefresh } from "@/components/orders/tracking-refresh";
 import { buttonStyles } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -153,6 +154,16 @@ export default async function OrderPage({
       ? `Hola MESIRVE, envío el comprobante del pedido ${order.code}.`
       : `Hi MESIRVE, here is the payment proof for order ${order.code}.`;
 
+  const canUpload =
+    Boolean(order.payment?.requiresProof) &&
+    order.payment?.status !== "approved" &&
+    order.status !== "delivered" &&
+    order.status !== "cancelled";
+
+  const showTxHash = order.payment
+    ? /crypto|usdt|btc/i.test(order.payment.methodCode)
+    : false;
+
   return (
     <main className="mx-auto w-full max-w-[1120px] px-4 pb-24 pt-10 sm:px-6 lg:pt-14">
       <TrackingRefresh />
@@ -164,10 +175,18 @@ export default async function OrderPage({
             {t("badge")} {order.code}
           </span>
           <h1 className="mt-4 font-display text-[34px] font-semibold leading-[1.02] tracking-tight text-ink sm:text-5xl">
-            {terminal ? t("titleCancelled") : t("title")}
+            {order.status === "rejected"
+              ? t("titleRejected")
+              : terminal
+                ? t("titleCancelled")
+                : t("title")}
           </h1>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
-            {terminal ? t("subtitleCancelled") : t("subtitle")}
+            {order.status === "rejected"
+              ? t("subtitleRejected")
+              : terminal
+                ? t("subtitleCancelled")
+                : t("subtitle")}
           </p>
           <p className="mt-3 text-[12px] text-muted">
             {t("createdAt")} · {createdAt}
@@ -201,7 +220,7 @@ export default async function OrderPage({
 
             {terminal ? (
               <p className="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-[13px] leading-relaxed text-ink">
-                {t("cancelledNote")}
+                {order.status === "rejected" ? t("rejectedNote") : t("cancelledNote")}
               </p>
             ) : (
               <ol className="mt-5">
@@ -428,6 +447,43 @@ export default async function OrderPage({
                     ? t("proofNote", { code: order.code })
                     : t("noProofNote")}
                 </p>
+
+                {order.payment.status === "proof_received" ? (
+                  <p className="mt-3 rounded-xl bg-sky-50 px-3 py-2.5 text-[11.5px] leading-relaxed text-sky-900">
+                    {t("proofReceived")}
+                  </p>
+                ) : null}
+
+                {order.payment.status === "approved" ? (
+                  <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2.5 text-[11.5px] leading-relaxed text-emerald-900">
+                    {t("proofApproved")}
+                  </p>
+                ) : null}
+
+                {order.payment.status === "rejected" ? (
+                  <p className="mt-3 rounded-xl bg-red-50 px-3 py-2.5 text-[11.5px] leading-relaxed text-red-900">
+                    {order.payment.rejectionReason
+                      ? t("proofRejected", {
+                          reason: order.payment.rejectionReason,
+                        })
+                      : t("proofReceived")}
+                  </p>
+                ) : null}
+
+                {canUpload ? (
+                  <div className="mt-4 border-t border-line/70 pt-4">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                      {t("proofTitle")}
+                    </p>
+                    <ProofUpload
+                      orderId={order.id}
+                      showTxHash={showTxHash}
+                      hasProof={Boolean(
+                        order.payment.proofUrl || order.payment.txHash,
+                      )}
+                    />
+                  </div>
+                ) : null}
 
                 <a
                   href={whatsappUrl(storeWhatsAppNumber(), [message])}

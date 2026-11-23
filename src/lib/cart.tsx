@@ -4,9 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 export type Localized = { es: string; en: string };
@@ -93,45 +92,81 @@ function sanitize(value: unknown): CartLine[] {
   });
 }
 
+type CartState = { lines: CartLine[]; ready: boolean };
+
+const SERVER_STATE: CartState = { lines: [], ready: false };
+
+/**
+ * El carrito es un store externo (localStorage) consumido con
+ * `useSyncExternalStore`: el servidor pinta vacío y el cliente hidrata sin
+ * desajustes, sin renders en cascada y sin un efecto que guarde en cada cambio.
+ */
+const listeners = new Set<() => void>();
+let hydrated = false;
+let state: CartState = SERVER_STATE;
+
+function loadLines(): CartLine[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? sanitize(JSON.parse(raw)) : [];
+  } catch {
+    // Carrito corrupto o almacenamiento bloqueado: se empieza vacío.
+    return [];
+  }
+}
+
+function persist(lines: CartLine[]) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+  } catch {
+    // Modo privado o cuota llena: el carrito sigue vivo en memoria.
+  }
+}
+
+function getSnapshot(): CartState {
+  if (!hydrated) {
+    hydrated = true;
+    state = { lines: loadLines(), ready: true };
+  }
+  return state;
+}
+
+function getServerSnapshot(): CartState {
+  return SERVER_STATE;
+}
+
+function subscribe(onChange: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key !== STORAGE_KEY) return;
+    hydrated = true;
+    state = { lines: loadLines(), ready: true };
+    listeners.forEach((listener) => listener());
+  }
+
+  listeners.add(onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function update(updater: (lines: CartLine[]) => CartLine[]) {
+  const lines = updater(getSnapshot().lines);
+  state = { lines, ready: true };
+  persist(lines);
+  listeners.forEach((listener) => listener());
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) setLines(sanitize(JSON.parse(raw)));
-    } catch {
-      // Carrito corrupto o almacenamiento bloqueado: se empieza vacío.
-    }
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
-    } catch {
-      // Modo privado o cuota llena: el carrito sigue vivo en memoria.
-    }
-  }, [lines, ready]);
-
-  useEffect(() => {
-    function onStorage(event: StorageEvent) {
-      if (event.key !== STORAGE_KEY) return;
-      try {
-        setLines(event.newValue ? sanitize(JSON.parse(event.newValue)) : []);
-      } catch {
-        setLines([]);
-      }
-    }
-
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const { lines, ready } = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
   const add = useCallback((line: Omit<CartLine, "qty">, qty = 1) => {
-    setLines((previous) => {
+    update((previous) => {
       const existing = previous.find((item) => item.key === line.key);
 
       if (existing) {
@@ -147,7 +182,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setQty = useCallback((key: string, qty: number) => {
-    setLines((previous) =>
+    update((previous) =>
       previous.map((item) =>
         item.key === key ? { ...item, qty: clampQty(qty) } : item,
       ),
@@ -155,10 +190,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const remove = useCallback((key: string) => {
-    setLines((previous) => previous.filter((item) => item.key !== key));
+    update((previous) => previous.filter((item) => item.key !== key));
   }, []);
 
-  const clear = useCallback(() => setLines([]), []);
+  const clear = useCallback(() => update(() => []), []);
 
   const value = useMemo<CartValue>(() => {
     const count = lines.reduce((sum, line) => sum + line.qty, 0);

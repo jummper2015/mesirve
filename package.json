@@ -14,6 +14,8 @@
     "db:seed": "node --env-file=.env.local --import tsx src/db/seed.ts",
     "db:check": "node --env-file=.env.local scripts/check-db.mjs",
     "db:policies": "node --env-file=.env.local scripts/policies.mjs",
+    "storage:setup": "node --env-file=.env.local scripts/setup-storage.mjs",
+    "admin:seed": "node --env-file=.env.local scripts/seed-admin.mjs",
     "db:reset": "node --env-file=.env.local scripts/drop-all.mjs && node --env-file=.env.local scripts/migrate.mjs && node --env-file=.env.local scripts/policies.mjs && npm run db:seed",
     "db:studio": "drizzle-kit studio"
   },

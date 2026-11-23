@@ -4,9 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -26,6 +25,62 @@ export const CURRENCIES = [
 export type CurrencyCode = (typeof CURRENCIES)[number]["code"];
 
 const STORAGE_KEY = "mesirve:currency";
+
+function isCurrencyCode(value: string): value is CurrencyCode {
+  return CURRENCIES.some((currency) => currency.code === value);
+}
+
+/**
+ * La moneda vive fuera de React (localStorage) y se expone con
+ * `useSyncExternalStore`: el servidor pinta USD y el cliente hidrata sin
+ * desajustes ni renders en cascada.
+ */
+const listeners = new Set<() => void>();
+let snapshot: CurrencyCode | null = null;
+
+function readStoredCurrency(): CurrencyCode {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored && isCurrencyCode(stored)) return stored;
+  } catch {
+    // Almacenamiento bloqueado: se queda en USD.
+  }
+  return "USD";
+}
+
+function getSnapshot(): CurrencyCode {
+  snapshot ??= readStoredCurrency();
+  return snapshot;
+}
+
+function getServerSnapshot(): CurrencyCode {
+  return "USD";
+}
+
+function subscribe(onChange: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key !== STORAGE_KEY) return;
+    snapshot = readStoredCurrency();
+    listeners.forEach((listener) => listener());
+  }
+
+  listeners.add(onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function writeCurrency(code: CurrencyCode) {
+  snapshot = code;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, code);
+  } catch {
+    // Modo privado: la elección se mantiene en memoria.
+  }
+  listeners.forEach((listener) => listener());
+}
 
 type CurrencyContextValue = {
   currency: CurrencyCode;
@@ -47,18 +102,14 @@ export function CurrencyProvider({
   /** Tasas desde `fx_rates`. Si falta una moneda se usa la de referencia. */
   rates?: Record<string, number>;
 }) {
-  const [currency, setCurrencyState] = useState<CurrencyCode>("USD");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored && CURRENCIES.some((c) => c.code === stored)) {
-      setCurrencyState(stored as CurrencyCode);
-    }
-  }, []);
+  const currency = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
   const setCurrency = useCallback((code: CurrencyCode) => {
-    setCurrencyState(code);
-    window.localStorage.setItem(STORAGE_KEY, code);
+    writeCurrency(code);
   }, []);
 
   const value = useMemo<CurrencyContextValue>(() => {

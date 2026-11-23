@@ -75,10 +75,7 @@ export function MapPicker({
 
   useEffect(() => {
     const term = query.trim();
-    if (term.length < 3) {
-      setResults([]);
-      return;
-    }
+    if (term.length < 3) return;
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
@@ -106,6 +103,15 @@ export function MapPicker({
     };
   }, [query]);
 
+  function handleQueryChange(value: string) {
+    setQuery(value);
+    if (value.trim().length < 3) {
+      setResults([]);
+      setOpen(false);
+      setSearching(false);
+    }
+  }
+
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="relative border-b border-line p-2.5">
@@ -114,7 +120,7 @@ export function MapPicker({
           <input
             type="text"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => handleQueryChange(event.target.value)}
             placeholder={labels.search}
             className="h-10 w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-muted/80"
             aria-label={labels.search}

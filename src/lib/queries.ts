@@ -673,10 +673,17 @@ export type OrderView = {
     comboSelection: unknown;
   }[];
   payment: {
+    id: string;
+    reference: string | null;
+    proofUrl: string | null;
+    txHash: string | null;
+    rejectionReason: string | null;
+    reviewedAt: Date | null;
     amount: string;
     currency: string;
     status: (typeof payments.$inferSelect)["status"];
     requiresProof: boolean;
+    methodCode: string;
     instructionsEs: string | null;
     instructionsEn: string | null;
     labelEs: string;
@@ -741,10 +748,17 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
 
     db
       .select({
+        id: payments.id,
+        reference: payments.reference,
+        proofUrl: payments.proofUrl,
+        txHash: payments.txHash,
+        rejectionReason: payments.rejectionReason,
+        reviewedAt: payments.reviewedAt,
         amount: payments.amount,
         currency: payments.currency,
         status: payments.status,
         requiresProof: paymentMethods.requiresProof,
+        methodCode: paymentMethods.code,
         instructionsEs: paymentMethods.instructionsEs,
         instructionsEn: paymentMethods.instructionsEn,
         labelEs: paymentMethods.labelEs,

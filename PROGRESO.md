@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semanas
+Actualizado: 2026-11-23 · Fase actual: **3 (pagos y conciliación)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -60,13 +60,27 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - [ ] Revisión de pago por el admin (Fase 3)
 - [ ] Actualización de estados desde el backoffice (Fase 5)
 
-## Fase 3 — Pagos y conciliación · 0%
+## Fase 3 — Pagos y conciliación · 70%
+
+- [x] Bucket privado `payment-proofs` con RLS: `anon` solo inserta, `authenticated` lee y borra
+- [x] Subida de comprobante desde `/pedido/[id]`: imagen (JPG/PNG/WebP) o PDF hasta 5 MB, o hash de transacción cripto
+- [x] Validación en cliente y servidor (tipo, tamaño, referencia, hash duplicado) y mensajes traducidos
+- [x] El pedido pasa a `pago_en_revisión` y se registra el evento en `order_events`
+- [x] Login de admin con Supabase Auth + `profiles.is_admin`, fuera de next-intl (backoffice en español)
+- [x] Bandeja `/admin/pedidos`: filtros por estado, búsqueda por código/cliente, contadores
+- [x] Detalle `/admin/pedidos/[id]`: comprobante firmado, pagador, receptor, mapa, ítems, totales e historial
+- [x] Aprobar pago, rechazar con motivo visible, avanzar estados y cancelar
+- [x] El cliente ve el rechazo y puede volver a subir el comprobante
+- [x] Flujo E2E verificado con `MS-2026-000001`: subida → rechazo → re-subida → aprobación → `en_ruta` → `entregado`
+- [ ] Notificaciones por email (Resend) y Telegram al admin
+- [ ] Datos reales de cobro por método
+- [ ] Aviso al cliente cuando cambia el estado (hoy requiere refrescar)
 
 ## Fase 4 — Puntos y referidos · 0%
 
 ## Fase 5 — Backoffice · 0%
 
-- [ ] Login de admin único (rol `is_admin`)
+- [x] Login de admin único (rol `is_admin`)
 - [ ] CRUD de categorías: slug único, nombre es/en, orden, activa
 - [ ] CRUD de productos: categoría, nombre/descripción es/en, precio, imagen, disponibilidad, máximo por pedido, orden
 - [ ] Alta masiva desde CSV/Excel (catálogo de ~200)
@@ -133,6 +147,12 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 | 2026-11-22 | La moneda del pedido es la del método de pago elegido; el importe se congela con la tasa del día |
 | 2026-11-22 | Los precios se recalculan siempre en el servidor; el carrito del cliente es solo una vista previa |
 | 2026-11-22 | Seguimiento por estados en `/pedido/[id]` (uuid no adivinable) con refresco automático cada 45 s |
+| 2026-11-23 | `/admin` queda fuera de next-intl; el backoffice es solo en español y usa su propio layout raíz |
+| 2026-11-23 | La sesión de admin se apoya en Supabase Auth y se valida contra `profiles.is_admin` en cada request |
+| 2026-11-23 | Comprobantes en bucket privado: el cliente sube con la anon key y el admin los ve con URLs firmadas |
+| 2026-11-23 | Sin `SUPABASE_SERVICE_ROLE_KEY`: bucket y políticas se provisionan por SQL con el rol `postgres` |
+| 2026-11-23 | Un rechazo no cancela el pedido: el cliente puede re-subir y vuelve a `pago_en_revisión` |
+| 2026-11-23 | Carrito y moneda usan `useSyncExternalStore` sobre `localStorage` (sin efectos con setState ni renders en cascada) |
 
 ## Notas técnicas
 
@@ -140,4 +160,7 @@ Actualizado: 2026-11-19 · Fase actual: **1 (tienda pública)** · MVP: 3 semana
 - La home y el layout consultan Supabase (`getStorefront`, `getFxRates`), por eso todas las rutas se renderizan dinámicas (`ƒ`). Definir ISR cuando el catálogo esté cerrado.
 - Cliente de base de datos perezoso y único por proceso (`globalThis`) porque Next reevalúa módulos en dev y el pooler cierra las conexiones sobrantes.
 - `Price` formatea en cliente: hay un flash USD → moneda elegida en la primera carga. Se resolverá leyendo la moneda desde cookie en el servidor.
+- El reloj local va ~2 h adelantado respecto a Supabase; `adjustSessionCookie` alarga `expires_at` en dev para que la sesión no caduque al instante. No quitarlo hasta sincronizar el reloj.
+- El pooler de Supabase falla de forma intermitente (`ENOTFOUND`, `ECONNRESET`): una página puede dar 500 y funcionar al reintentar. No es un fallo de código.
+- `npm run lint` limpio: carrito y moneda viven en stores externos leídos con `useSyncExternalStore`; la búsqueda del mapa ya no hace `setState` dentro del efecto.
 - `DishArt` es arte provisional deliberado; se sustituye por fotografía real sin cambiar el layout.
