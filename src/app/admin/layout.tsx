@@ -35,6 +35,7 @@ export default function AdminRootLayout({
   return (
     <html
       lang="es"
+      data-scroll-behavior="smooth"
       className={`${fraunces.variable} ${geist.variable} h-full`}
     >
       <body className="flex min-h-dvh flex-col bg-cream text-ink antialiased">

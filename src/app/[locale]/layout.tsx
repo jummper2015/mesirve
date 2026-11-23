@@ -81,6 +81,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      data-scroll-behavior="smooth"
       className={`${fraunces.variable} ${geist.variable} h-full`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
