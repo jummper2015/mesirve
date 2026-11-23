@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-23 · Fase actual: **3 (pagos y conciliación)** · MVP: 3 semanas
+Actualizado: 2026-11-23 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -17,7 +17,7 @@ Actualizado: 2026-11-23 · Fase actual: **3 (pagos y conciliación)** · MVP: 3 
 - [x] Tipografía: Fraunces (display) + Geist (UI)
 - [x] Inventario de pantallas: 32 tienda / 18 admin
 - [x] Inventario de componentes
-- [ ] Catálogo digitalizado (6/200)
+- [ ] Catálogo digitalizado (5/200)
 - [ ] Fotos reales con guía (0/200)
 - [ ] Zonas y tarifas definitivas (placeholder: 6 municipios de Granma)
 - [ ] Datos de cobro por método (placeholder en seed)
@@ -58,7 +58,7 @@ Actualizado: 2026-11-23 · Fase actual: **3 (pagos y conciliación)** · MVP: 3 
 - [x] Página de seguimiento `/pedido/[id]`: estado, línea de tiempo, mapa, pago e instrucciones
 - [x] Moneda del pedido = moneda del método de pago; importe exacto con la tasa del día
 - [ ] Revisión de pago por el admin (Fase 3)
-- [ ] Actualización de estados desde el backoffice (Fase 5)
+- [x] Actualización de estados desde el backoffice (Fase 5)
 
 ## Fase 3 — Pagos y conciliación · 70%
 
@@ -78,13 +78,16 @@ Actualizado: 2026-11-23 · Fase actual: **3 (pagos y conciliación)** · MVP: 3 
 
 ## Fase 4 — Puntos y referidos · 0%
 
-## Fase 5 — Backoffice · 0%
+## Fase 5 — Backoffice · 60%
 
 - [x] Login de admin único (rol `is_admin`)
-- [ ] CRUD de categorías: slug único, nombre es/en, orden, activa
-- [ ] CRUD de productos: categoría, nombre/descripción es/en, precio, imagen, disponibilidad, máximo por pedido, orden
+- [x] CRUD de categorías: slug único, nombre es/en, orden, activa
+- [x] CRUD de productos: categoría, nombre/descripción es/en, precio, imagen, disponibilidad, máximo por pedido, orden
+- [x] Bandeja `/admin/catalogo` con búsqueda, filtro por categoría y por estado (disponible/agotado/oculto)
+- [x] Alta y edición con validación en servidor: slug duplicado, precio inválido, nombre vacío, números fuera de rango
+- [x] Archivar sin borrar: `isActive` oculta, `isAvailable` marca agotado; una categoría inactiva oculta sus productos
+- [x] Botones rápidos «Agotar/Reponer» y «Activar/Desactivar» en las listas
 - [ ] Alta masiva desde CSV/Excel (catálogo de ~200)
-- [ ] Revalidación del catálogo público al guardar
 
 ## Fase 6 — Endurecimiento y lanzamiento · 0%
 
@@ -153,6 +156,9 @@ Actualizado: 2026-11-23 · Fase actual: **3 (pagos y conciliación)** · MVP: 3 
 | 2026-11-23 | Sin `SUPABASE_SERVICE_ROLE_KEY`: bucket y políticas se provisionan por SQL con el rol `postgres` |
 | 2026-11-23 | Un rechazo no cancela el pedido: el cliente puede re-subir y vuelve a `pago_en_revisión` |
 | 2026-11-23 | Carrito y moneda usan `useSyncExternalStore` sobre `localStorage` (sin efectos con setState ni renders en cascada) |
+| 2026-11-23 | El catálogo se edita en `/admin/catalogo` y `/admin/categorias`; crear redirige a la ficha con aviso y editar confirma «Cambios guardados» |
+| 2026-11-23 | No se borran categorías ni productos (los pedidos los referencian): se archivan con `isActive`; `isAvailable` solo marca agotado |
+| 2026-11-23 | Una categoría inactiva deja de listarse y sus productos se ocultan de la tienda y de su ficha |
 
 ## Notas técnicas
 
@@ -164,3 +170,4 @@ Actualizado: 2026-11-23 · Fase actual: **3 (pagos y conciliación)** · MVP: 3 
 - El pooler de Supabase falla de forma intermitente (`ENOTFOUND`, `ECONNRESET`): una página puede dar 500 y funcionar al reintentar. No es un fallo de código.
 - `npm run lint` limpio: carrito y moneda viven en stores externos leídos con `useSyncExternalStore`; la búsqueda del mapa ya no hace `setState` dentro del efecto.
 - `DishArt` es arte provisional deliberado; se sustituye por fotografía real sin cambiar el layout.
+- Los errores de escritura del catálogo se traducen por SQLSTATE caminando la cadena `cause` (Drizzle envuelve el error de `postgres`); un fallo desconocido se registra como `[admin-catalog] no se pudo guardar`.

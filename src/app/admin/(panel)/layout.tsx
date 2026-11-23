@@ -32,8 +32,23 @@ export default async function AdminPanelLayout({
             </Link>
 
             <nav className="hidden items-center gap-5 text-[13px] font-medium sm:flex">
-              <Link href="/admin/pedidos" className="text-ink">
+              <Link
+                href="/admin/pedidos"
+                className="text-muted transition-colors hover:text-ink"
+              >
                 Pedidos
+              </Link>
+              <Link
+                href="/admin/catalogo"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Catálogo
+              </Link>
+              <Link
+                href="/admin/categorias"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Categorías
               </Link>
               <a
                 href="/"
@@ -62,6 +77,38 @@ export default async function AdminPanelLayout({
             </form>
           </div>
         </div>
+
+        <nav className="border-t border-line sm:hidden">
+          <div className="mx-auto flex w-full max-w-[1180px] items-center gap-5 overflow-x-auto px-4 py-2.5 text-[12.5px] font-medium">
+            <Link
+              href="/admin/pedidos"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Pedidos
+            </Link>
+            <Link
+              href="/admin/catalogo"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Catálogo
+            </Link>
+            <Link
+              href="/admin/categorias"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Categorías
+            </Link>
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0 items-center gap-1 text-muted transition-colors hover:text-ink"
+            >
+              Ver tienda
+              <ExternalLink className="size-3.5" strokeWidth={1.8} />
+            </a>
+          </div>
+        </nav>
       </header>
 
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 py-8 sm:px-6 sm:py-10">

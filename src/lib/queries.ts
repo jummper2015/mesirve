@@ -6,6 +6,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNull,
   notInArray,
   or,
   sql,
@@ -137,6 +138,8 @@ export async function getCatalog(
   const conditions: SQL[] = [
     eq(products.isActive, true),
     eq(products.isAvailable, true),
+    // Una categoría archivada oculta sus productos de la tienda.
+    or(isNull(categories.id), eq(categories.isActive, true))!,
   ];
 
   if (filters.category) {
@@ -205,6 +208,7 @@ export async function getProductBySlug(
         eq(products.slug, slug),
         eq(products.isActive, true),
         eq(products.isAvailable, true),
+        or(isNull(categories.id), eq(categories.isActive, true)),
       ),
     )
     .limit(1);
@@ -387,6 +391,7 @@ export async function getCombosPage(): Promise<CombosPage> {
           productVariants,
           eq(comboSlotOptions.variantId, productVariants.id),
         )
+        .leftJoin(categories, eq(products.categoryId, categories.id))
         .where(
           and(
             inArray(
@@ -395,6 +400,7 @@ export async function getCombosPage(): Promise<CombosPage> {
             ),
             eq(products.isActive, true),
             eq(products.isAvailable, true),
+            or(isNull(categories.id), eq(categories.isActive, true)),
           ),
         )
     : [];
