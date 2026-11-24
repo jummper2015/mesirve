@@ -17,7 +17,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Tipografía: Fraunces (display) + Geist (UI)
 - [x] Inventario de pantallas: 32 tienda / 18 admin
 - [x] Inventario de componentes
-- [ ] Catálogo digitalizado (5/200)
+- [x] Catálogo base de 200 productos en 11 categorías (revisión del cliente pendiente)
 - [ ] Fotos reales con guía (0/200)
 - [ ] Zonas y tarifas definitivas (placeholder: 6 municipios de Granma)
 - [ ] Datos de cobro por método (placeholder en seed)
@@ -94,6 +94,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Archivar sin borrar: `isActive` oculta, `isAvailable` marca agotado; una categoría inactiva oculta sus productos
 - [x] Botones rápidos «Agotar/Reponer» y «Activar/Desactivar» en las listas
 - [x] Importación masiva CSV con plantilla, vista previa, validación por fila y escritura atómica (hasta 500 productos)
+- [x] Catálogo base de 200 productos importado por CSV (195 creados, 5 actualizados)
 
 ## Fase 6 — Endurecimiento y lanzamiento · 0%
 
@@ -126,7 +127,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 
 | Qué | Quién | Desde | Impacto |
 |---|---|---|---|
-| Catálogo + fotos (200) | cliente | Fase 1 | Bloquea contenido real y lanzamiento |
+| Revisión del catálogo base + fotos (200) | cliente | Fase 1 | El catálogo base ya está cargado; faltan fotos y ajustes |
 | Zonas y tarifas reales | cliente | Fase 2 | Bloquea checkout |
 | Datos de cobro por método | cliente | Fase 3 | Bloquea conciliación |
 | WhatsApp real | cliente | Fase 2 | Los pedidos no llegan a nadie (hoy usa `5350000000`) |
@@ -173,6 +174,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 | 2026-11-24 | Importación masiva por CSV (Excel guarda como CSV UTF-8): `nombre_es` y `precio_usd` son obligatorias; el `slug` identifica y actualiza, y si falta se genera del nombre |
 | 2026-11-24 | La importación valida todas las filas antes de escribir y guarda en una sola transacción: una fila mala no deja cambios a medias |
 | 2026-11-24 | Al actualizar solo se tocan las columnas presentes en el CSV; una celda vacía borra el valor nullable o vuelve a «sí» en disponible/activo |
+| 2026-11-24 | Catálogo base de 200 productos en 11 categorías, generado como CSV editable (`data/catalogo-mesirve-200.csv`); las fotos se suben después y el CSV omite `imagen_url` para no borrarlas al reimportar |
 
 ## Notas técnicas
 
@@ -190,3 +192,4 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - La importación CSV comparte parser entre navegador y servidor (`src/lib/product-import.ts`); el servidor revalida siempre. Los productos nuevos se insertan en lote y las actualizaciones van en la misma transacción.
 - La importación acepta coma, punto y coma o tabulador como separador, coma o punto decimal y BOM de Excel; máximo 500 filas y 2 MB.
 - Los errores de escritura del catálogo se traducen por SQLSTATE caminando la cadena `cause` (Drizzle envuelve el error de `postgres`); un fallo desconocido se registra como `[admin-catalog] no se pudo guardar`.
+- El catálogo base vive en `data/catalogo-mesirve-200.csv` (200 filas, 11 categorías, 18 ofertas); `data/categorias-mesirve.sql` crea las categorías en producción. Se importó en dev con el flujo real del admin: 195 creados y 5 actualizados.

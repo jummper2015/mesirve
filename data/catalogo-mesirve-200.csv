@@ -1,0 +1,201 @@
+﻿slug;nombre_es;nombre_en;categoria;precio_usd;precio_anterior_usd;descripcion_es;descripcion_en;disponible;activo;orden;max_por_pedido;prep_minutos
+pollo-asado;"Pollo asado entero";"Whole roast chicken";platos;12.50;14.00;"Adobado 12 horas, horneado lento y servido con su jugo.";"Marinated for 12 hours, slow roasted and served with its juices.";sí;sí;1;;45
+arroz-con-pollo;"Arroz con pollo";"Chicken rice";platos;8.90;10.00;"Porción generosa con pollo, vegetales de temporada y arroz suelto.";"Generous portion with chicken, seasonal vegetables and fluffy rice.";sí;sí;2;;35
+ropa-vieja;"Ropa vieja";"Shredded beef stew";platos;11.50;13.00;"Carne de res deshilachada con sofrito criollo, arroz blanco y plátano maduro.";"Shredded beef with Creole sofrito, white rice and sweet plantain.";sí;sí;3;;40
+picadillo-a-la-cubana;"Picadillo a la cubana";"Cuban picadillo";platos;9.50;;"Carne molida con sofrito, aceitunas y pasas, acompañada de arroz.";"Ground beef with sofrito, olives and raisins, served with rice.";sí;sí;4;;35
+bistec-empanizado;"Bistec empanizado";"Breaded steak";platos;13.00;;"Bistec de res empanizado y frito, con arroz y ensalada.";"Breaded beef steak, fried, with rice and salad.";sí;sí;5;;30
+bistec-de-cerdo;"Bistec de cerdo";"Pork steak";platos;10.50;;"Bistec de cerdo a la plancha con mojo y yuca.";"Grilled pork steak with mojo and cassava.";sí;sí;6;;30
+chuleta-de-cerdo;"Chuleta de cerdo";"Pork chop";platos;10.00;;"Chuleta jugosa a la plancha, con arroz y vegetales.";"Juicy grilled pork chop with rice and vegetables.";sí;sí;7;;30
+pollo-frito;"Pollo frito";"Fried chicken";platos;9.00;;"Pollo crujiente marinado en especias, con papas y ensalada.";"Crispy spiced fried chicken with potatoes and salad.";sí;sí;8;;30
+pollo-al-horno-con-papas;"Pollo al horno con papas";"Roast chicken with potatoes";platos;11.00;;"Pollo horneado con papas doradas y romero.";"Roast chicken with golden potatoes and rosemary.";sí;sí;9;;45
+pechuga-a-la-plancha;"Pechuga a la plancha";"Grilled chicken breast";platos;9.50;;"Pechuga marinada a la plancha, con arroz y vegetales.";"Marinated grilled chicken breast with rice and vegetables.";sí;sí;10;;25
+arroz-frito-especial;"Arroz frito especial";"Special fried rice";platos;8.50;;"Arroz frito con pollo, jamón, huevo y vegetales.";"Fried rice with chicken, ham, egg and vegetables.";sí;sí;11;;25
+arroz-a-la-cubana;"Arroz a la cubana";"Cuban-style rice";platos;7.50;;"Arroz blanco con huevo frito, plátano maduro y salsa de tomate.";"White rice with fried egg, sweet plantain and tomato sauce.";sí;sí;12;;20
+congri-con-cerdo;"Congrí con cerdo";"Congrí with pork";platos;9.00;;"Arroz con frijoles negros y cerdo asado.";"Rice with black beans and roast pork.";sí;sí;13;;35
+moros-y-cristianos;"Moros y cristianos";"Black beans and rice";platos;6.50;;"Arroz con frijoles negros al estilo cubano.";"Cuban-style rice with black beans.";sí;sí;14;;25
+yuca-con-mojo;"Yuca con mojo";"Cassava with mojo";platos;4.50;;"Yuca tierna bañada en mojo de ajo y cítricos.";"Tender cassava with garlic-citrus mojo.";sí;sí;15;;20
+platanos-maduros;"Plátanos maduros";"Sweet fried plantains";platos;3.50;;"Plátanos maduros caramelizados a la sartén.";"Pan-fried caramelized sweet plantains.";sí;sí;16;;15
+tostones;"Tostones";"Fried green plantains";platos;3.50;;"Tostones crujientes con salsa de ajo.";"Crispy green plantains with garlic sauce.";sí;sí;17;;15
+tamal-cubano;"Tamal cubano";"Cuban tamale";platos;5.50;;"Tamal de maíz tierno con carne de cerdo y sofrito.";"Fresh corn tamale with pork and sofrito.";sí;sí;18;;40
+ajiaco-cubano;"Ajiaco cubano";"Cuban stew";platos;10.50;;"Guiso abundante de carnes, viandas y maíz.";"Hearty stew of meats, root vegetables and corn.";sí;sí;19;;60
+caldo-de-pollo;"Caldo de pollo";"Chicken soup";platos;5.00;;"Caldo casero con pollo, fideos y vegetales.";"Homemade chicken broth with noodles and vegetables.";sí;sí;20;;30
+sopa-de-lentejas;"Sopa de lentejas";"Lentil soup";platos;4.50;;"Sopa de lentejas con papas y sofrito.";"Lentil soup with potatoes and sofrito.";sí;sí;21;;30
+spaghetti-bolonesa;"Spaghetti a la boloñesa";"Spaghetti bolognese";platos;8.00;;"Spaghetti con salsa de carne y tomate.";"Spaghetti with beef and tomato sauce.";sí;sí;22;;30
+lasana-de-carne;"Lasaña de carne";"Beef lasagna";platos;10.50;;"Lasaña horneada con carne, queso y tomate.";"Baked lasagna with beef, cheese and tomato.";sí;sí;23;;45
+pizza-margarita;"Pizza margarita";"Margherita pizza";platos;8.00;9.50;"Masa fina, tomate, mozzarella y albahaca.";"Thin crust, tomato, mozzarella and basil.";sí;sí;24;;30
+pizza-de-jamon-y-queso;"Pizza de jamón y queso";"Ham and cheese pizza";platos;9.00;;"Pizza con jamón, queso y salsa de tomate.";"Pizza with ham, cheese and tomato sauce.";sí;sí;25;;30
+hamburguesa-clasica;"Hamburguesa clásica";"Classic burger";platos;7.50;;"Carne de res, queso, lechuga, tomate y papas.";"Beef patty, cheese, lettuce, tomato and fries.";sí;sí;26;;25
+perro-caliente;"Perro caliente";"Hot dog";platos;4.00;;"Salchicha, pan suave, mostaza y papas.";"Sausage, soft bun, mustard and fries.";sí;sí;27;;15
+sandwich-cubano;"Sándwich cubano";"Cuban sandwich";platos;7.00;;"Jamón, cerdo, queso y pepinillos a la plancha.";"Grilled ham, pork, cheese and pickles.";sí;sí;28;;20
+croquetas-de-jamon;"Croquetas de jamón";"Ham croquettes";platos;4.50;;"Croquetas crujientes de jamón, 6 unidades.";"Crispy ham croquettes, 6 pieces.";sí;sí;29;;20
+empanadas-de-carne;"Empanadas de carne";"Beef empanadas";platos;4.00;;"Empanadas horneadas rellenas de carne, 4 unidades.";"Baked beef empanadas, 4 pieces.";sí;sí;30;;25
+ensalada-de-pollo;"Ensalada de pollo";"Chicken salad";platos;6.50;;"Pollo desmenuzado, vegetales frescos y aderezo suave.";"Shredded chicken, fresh vegetables and light dressing.";sí;sí;31;;20
+ensalada-mixta;"Ensalada mixta";"Mixed salad";platos;4.00;;"Lechuga, tomate, pepino y zanahoria.";"Lettuce, tomato, cucumber and carrot.";sí;sí;32;;15
+tortilla-espanola;"Tortilla española";"Spanish omelette";platos;6.00;;"Tortilla de papa y huevo, cuña generosa.";"Potato and egg omelette, generous slice.";sí;sí;33;;25
+huevos-al-horno;"Huevos al horno";"Baked eggs";platos;5.50;;"Huevos horneados con queso y vegetales.";"Baked eggs with cheese and vegetables.";sí;sí;34;;20
+pasta-con-atun;"Pasta con atún";"Tuna pasta";platos;7.00;;"Pasta con atún, tomate y aceitunas.";"Pasta with tuna, tomato and olives.";sí;sí;35;;25
+vaca-frita;"Vaca frita";"Crispy shredded beef";platos;11.00;;"Carne de res deshilachada y dorada, con mojo y arroz.";"Crispy shredded beef with mojo and rice.";sí;sí;36;;40
+pollo-guisado;"Pollo guisado";"Chicken stew";platos;9.00;;"Pollo guisado con papas, zanahoria y sofrito.";"Chicken stew with potatoes, carrots and sofrito.";sí;sí;37;;40
+cerdo-asado;"Cerdo asado";"Roast pork";platos;12.00;;"Pierna de cerdo adobada y horneada lentamente.";"Marinated pork leg, slow roasted.";sí;sí;38;;50
+carne-de-res-1-kg;"Carne de res (1 kg)";"Beef (1 kg)";carnes;18.00;;"Corte fresco de res, ideal para guisos y bistecs.";"Fresh beef cut, ideal for stews and steaks.";sí;sí;39;;
+carne-molida-1-kg;"Carne molida (1 kg)";"Ground beef (1 kg)";carnes;14.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;40;;
+bistec-de-res-1-kg;"Bistec de res (1 kg)";"Beef steak (1 kg)";carnes;20.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;41;;
+costilla-de-res-1-kg;"Costilla de res (1 kg)";"Beef ribs (1 kg)";carnes;16.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;42;;
+lomo-de-cerdo-1-kg;"Lomo de cerdo (1 kg)";"Pork loin (1 kg)";carnes;15.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;43;;
+chuletas-de-cerdo-1-kg;"Chuletas de cerdo (1 kg)";"Pork chops (1 kg)";carnes;14.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;44;;
+costilla-de-cerdo-1-kg;"Costilla de cerdo (1 kg)";"Pork ribs (1 kg)";carnes;13.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;45;;
+pierna-de-cerdo-1-kg;"Pierna de cerdo (1 kg)";"Pork leg (1 kg)";carnes;12.50;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;46;;
+muslos-de-pollo-1-kg;"Muslos de pollo (1 kg)";"Chicken thighs (1 kg)";carnes;7.50;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;47;;
+pechuga-de-pollo-1-kg;"Pechuga de pollo (1 kg)";"Chicken breast (1 kg)";carnes;9.50;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;48;;
+pollo-entero-congelado;"Pollo entero congelado";"Frozen whole chicken";carnes;11.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;49;;
+pavo-1-kg;"Pavo (1 kg)";"Turkey (1 kg)";carnes;12.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;50;;
+carne-de-cordero-1-kg;"Carne de cordero (1 kg)";"Lamb (1 kg)";carnes;22.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;51;;
+higado-de-res-1-kg;"Hígado de res (1 kg)";"Beef liver (1 kg)";carnes;8.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;52;;
+mollejas-de-pollo-1-kg;"Mollejas de pollo (1 kg)";"Chicken gizzards (1 kg)";carnes;6.50;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;53;;
+chorizo-criollo-500-g;"Chorizo criollo (500 g)";"Creole sausage (500 g)";carnes;6.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;54;;
+jamon-cocido-500-g;"Jamón cocido (500 g)";"Cooked ham (500 g)";carnes;7.50;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;55;;
+tocineta-500-g;"Tocineta (500 g)";"Bacon (500 g)";carnes;6.50;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;56;;
+salchichas-500-g;"Salchichas (500 g)";"Sausages (500 g)";carnes;5.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;57;;
+carne-para-desmechar-1-kg;"Carne para desmechar (1 kg)";"Beef for shredding (1 kg)";carnes;15.00;;"Corte fresco, empacado al momento para conservar su sabor.";"Fresh cut, packed to order to preserve its flavor.";sí;sí;58;;
+langosta-entera;"Langosta entera";"Whole lobster";mariscos;25.00;30.00;"Langosta fresca del día, lista para preparar al gusto.";"Fresh lobster of the day, ready to cook your way.";sí;sí;59;2;
+cola-de-langosta;"Cola de langosta";"Lobster tail";mariscos;18.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;60;4;
+camarones-1-kg;"Camarones (1 kg)";"Shrimp (1 kg)";mariscos;16.00;18.00;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;61;;
+camarones-al-ajillo;"Camarones al ajillo";"Garlic shrimp";mariscos;14.00;;"Camarones salteados en aceite de oliva y ajo.";"Shrimp sautéed in olive oil and garlic.";sí;sí;62;;25
+pescado-fresco-1-kg;"Pescado fresco (1 kg)";"Fresh fish (1 kg)";mariscos;9.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;63;;
+filete-de-pargo;"Filete de pargo";"Snapper fillet";mariscos;12.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;64;;
+filete-de-cherna;"Filete de cherna";"Grouper fillet";mariscos;15.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;65;;
+pulpo-1-kg;"Pulpo (1 kg)";"Octopus (1 kg)";mariscos;18.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;66;;
+calamares-1-kg;"Calamares (1 kg)";"Squid (1 kg)";mariscos;12.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;67;;
+cangrejo-de-tierra;"Cangrejo de tierra";"Land crab";mariscos;14.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;68;;
+ostiones-1-kg;"Ostiones (1 kg)";"Oysters (1 kg)";mariscos;13.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;69;;
+mejillones-1-kg;"Mejillones (1 kg)";"Mussels (1 kg)";mariscos;10.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;70;;
+bacalao-500-g;"Bacalao (500 g)";"Cod (500 g)";mariscos;9.50;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;71;;
+atun-fresco-1-kg;"Atún fresco (1 kg)";"Fresh tuna (1 kg)";mariscos;16.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;72;;
+mariscos-mixtos-1-kg;"Mariscos mixtos (1 kg)";"Mixed seafood (1 kg)";mariscos;17.00;;"Producto del mar fresco, limpio y listo para cocinar.";"Fresh seafood, cleaned and ready to cook.";sí;sí;73;;
+refresco-1-5;"Refresco 1.5 L";"Soda 1.5 L";bebidas;2.50;;"Botella de 1.5 L, bien fría.";"1.5 L bottle, served cold.";sí;sí;74;;
+agua-mineral-1-5-l;"Agua mineral 1.5 L";"Mineral water 1.5 L";bebidas;1.50;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;75;;
+agua-de-coco;"Agua de coco";"Coconut water";bebidas;2.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;76;;
+jugo-de-naranja-1-l;"Jugo de naranja 1 L";"Orange juice 1 L";bebidas;3.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;77;;
+jugo-de-mango-1-l;"Jugo de mango 1 L";"Mango juice 1 L";bebidas;3.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;78;;
+jugo-de-guanabana-1-l;"Jugo de guanábana 1 L";"Soursop juice 1 L";bebidas;3.50;;"Pulpa de guanábana fresca, sin conservantes.";"Fresh soursop pulp, no preservatives.";sí;sí;79;;
+malta-330-ml;"Malta (330 ml)";"Malt drink (330 ml)";bebidas;1.80;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;80;;
+cerveza-cristal-330-ml;"Cerveza Cristal (330 ml)";"Cristal beer (330 ml)";bebidas;2.50;3.00;"Cerveza ligera cubana, servida bien fría.";"Light Cuban beer, served ice cold.";sí;sí;81;6;
+cerveza-bucanero-330-ml;"Cerveza Bucanero (330 ml)";"Bucanero beer (330 ml)";bebidas;2.80;;"Cerveza cubana de cuerpo intenso.";"Full-bodied Cuban beer.";sí;sí;82;6;
+vino-tinto-750-ml;"Vino tinto (750 ml)";"Red wine (750 ml)";bebidas;8.00;9.50;"Vino tinto equilibrado para acompañar carnes.";"Balanced red wine to pair with meats.";sí;sí;83;3;
+vino-blanco-750-ml;"Vino blanco (750 ml)";"White wine (750 ml)";bebidas;8.00;;"Vino blanco fresco, ideal con pescados.";"Crisp white wine, ideal with fish.";sí;sí;84;3;
+ron-cubano-700-ml;"Ron cubano (700 ml)";"Cuban rum (700 ml)";bebidas;12.00;;"Ron añejo cubano, ideal para celebrar.";"Aged Cuban rum, perfect for celebrating.";sí;sí;85;2;
+cafe-molido-250-g;"Café molido (250 g)";"Ground coffee (250 g)";bebidas;5.50;6.50;"Café cubano tostado y molido, aroma intenso.";"Cuban coffee, roasted and ground, intense aroma.";sí;sí;86;;
+cafe-en-grano-250-g;"Café en grano (250 g)";"Coffee beans (250 g)";bebidas;6.00;;"Granos seleccionados, tueste medio.";"Selected beans, medium roast.";sí;sí;87;;
+te-de-manzanilla-20-sobres;"Té de manzanilla (20 sobres)";"Chamomile tea (20 bags)";bebidas;3.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;88;;
+leche-evaporada-370-g;"Leche evaporada (370 g)";"Evaporated milk (370 g)";bebidas;2.50;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;89;;
+leche-condensada-397-g;"Leche condensada (397 g)";"Condensed milk (397 g)";bebidas;3.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;90;;
+refresco-de-cola-2-l;"Refresco de cola 2 L";"Cola 2 L";bebidas;3.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;91;;
+refresco-de-limon-2-l;"Refresco de limón 2 L";"Lemon soda 2 L";bebidas;3.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;92;;
+energizante-500-ml;"Energizante (500 ml)";"Energy drink (500 ml)";bebidas;4.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;93;;
+batido-de-chocolate-1-l;"Batido de chocolate 1 L";"Chocolate milkshake 1 L";bebidas;4.50;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;94;;
+batido-de-fresa-1-l;"Batido de fresa 1 L";"Strawberry milkshake 1 L";bebidas;4.50;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;95;;
+champan-para-celebrar;"Champán para celebrar";"Celebration sparkling wine";bebidas;15.00;;"Espumoso para brindar en ocasiones especiales.";"Sparkling wine to toast on special occasions.";sí;sí;96;2;
+coctel-mojito-listo-1-l;"Cóctel mojito listo (1 L)";"Ready-made mojito (1 L)";bebidas;9.00;;"Mojito preparado con limón, menta y ron.";"Mojito made with lime, mint and rum.";sí;sí;97;2;
+agua-pura-5-l;"Agua pura 5 L";"Purified water 5 L";bebidas;4.00;;"Bebida bien fría, lista para servir.";"Served cold and ready to enjoy.";sí;sí;98;;
+limonada-natural-1-l;"Limonada natural 1 L";"Fresh lemonade 1 L";bebidas;3.00;;"Limonada recién preparada, con hielo aparte.";"Freshly made lemonade, ice on the side.";sí;sí;99;;
+desayuno-criollo;"Desayuno criollo";"Creole breakfast";desayunos;6.50;;"Café con leche, pan tostado, huevos y fruta de temporada.";"Coffee with milk, toast, eggs and seasonal fruit.";sí;sí;100;;30
+desayuno-americano;"Desayuno americano";"American breakfast";desayunos;7.50;;"Huevos, tocineta, pan tostado y café.";"Eggs, bacon, toast and coffee.";sí;sí;101;;30
+desayuno-continental;"Desayuno continental";"Continental breakfast";desayunos;5.50;;"Pan, mantequilla, mermelada y café.";"Bread, butter, jam and coffee.";sí;sí;102;;20
+desayuno-familiar;"Desayuno familiar";"Family breakfast";desayunos;12.00;14.00;"Porciones para cuatro: huevos, pan, fruta y café.";"Portions for four: eggs, bread, fruit and coffee.";sí;sí;103;3;40
+pan-con-huevos;"Pan con huevos";"Bread with eggs";desayunos;4.00;;"Pan suave con huevos revueltos.";"Soft bread with scrambled eggs.";sí;sí;104;;20
+tortilla-de-claras;"Tortilla de claras";"Egg white omelette";desayunos;4.50;;"Tortilla ligera de claras con vegetales.";"Light egg white omelette with vegetables.";sí;sí;105;;20
+avena-con-leche;"Avena con leche";"Oatmeal with milk";desayunos;3.00;;"Avena cremosa con leche y canela.";"Creamy oatmeal with milk and cinnamon.";sí;sí;106;;15
+yogurt-con-frutas;"Yogur con frutas";"Yogurt with fruit";desayunos;3.50;;"Yogur natural con frutas de temporada.";"Plain yogurt with seasonal fruit.";sí;sí;107;;10
+frutas-de-temporada;"Frutas de temporada";"Seasonal fruit";desayunos;4.00;;"Selección de frutas frescas del día.";"A selection of fresh seasonal fruit.";sí;sí;108;;10
+tostadas-con-mantequilla;"Tostadas con mantequilla";"Toast with butter";desayunos;2.50;;"Pan tostado con mantequilla.";"Toasted bread with butter.";sí;sí;109;;10
+cafe-con-leche;"Café con leche";"Coffee with milk";desayunos;2.00;;"Café cubano con leche cremosa.";"Cuban coffee with creamy milk.";sí;sí;110;;10
+chocolate-caliente;"Chocolate caliente";"Hot chocolate";desayunos;2.50;;"Chocolate caliente con leche.";"Hot chocolate with milk.";sí;sí;111;;10
+pan-de-casa;"Pan de casa";"Homemade bread";panaderia;2.00;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;112;;
+pan-cubano;"Pan cubano";"Cuban bread";panaderia;2.50;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;113;;
+baguette;"Baguette";"Baguette";panaderia;2.00;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;114;;
+pan-integral;"Pan integral";"Whole wheat bread";panaderia;2.80;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;115;;
+pan-de-molde;"Pan de molde";"Sliced bread";panaderia;3.00;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;116;;
+pan-de-coco;"Pan de coco";"Coconut bread";panaderia;2.50;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;117;;
+pan-de-maiz;"Pan de maíz";"Cornbread";panaderia;2.50;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;118;;
+croissants-4-unidades;"Croissants (4 unidades)";"Croissants (4 pieces)";panaderia;3.50;;"Croissants de mantequilla, 4 unidades.";"Butter croissants, 4 pieces.";sí;sí;119;;
+donas-6-unidades;"Donas (6 unidades)";"Donuts (6 pieces)";panaderia;4.00;;"Donas glaseadas, 6 unidades.";"Glazed donuts, 6 pieces.";sí;sí;120;;
+pan-de-jamon;"Pan de jamón";"Ham bread";panaderia;6.00;;"Pan dulce relleno de jamón y aceitunas.";"Sweet bread filled with ham and olives.";sí;sí;121;;
+galletas-de-mantequilla;"Galletas de mantequilla";"Butter cookies";panaderia;3.50;;"Horneado del día, suave y aromático.";"Baked fresh today, soft and aromatic.";sí;sí;122;;
+bizcocho-de-vainilla;"Bizcocho de vainilla";"Vanilla sponge cake";panaderia;5.00;;"Bizcocho esponjoso de vainilla, para compartir.";"Fluffy vanilla sponge cake to share.";sí;sí;123;;
+flan-de-coco;"Flan de coco";"Coconut flan";dulces;3.80;;"Flan cremoso de coco con caramelo.";"Creamy coconut flan with caramel.";sí;sí;124;;
+arroz-con-leche;"Arroz con leche";"Rice pudding";dulces;3.00;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;125;;
+dulce-de-guayaba;"Dulce de guayaba";"Guava paste";dulces;3.50;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;126;;
+bocaditos-de-guayaba;"Bocaditos de guayaba";"Guava bites";dulces;4.00;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;127;;
+caramelos-de-leche;"Caramelos de leche";"Milk caramels";dulces;2.50;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;128;;
+chocolate-cubano;"Chocolate cubano";"Cuban chocolate";dulces;3.00;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;129;;
+bombones-surtidos;"Bombones surtidos";"Assorted chocolates";dulces;5.00;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;130;;
+galletas-de-coco;"Galletas de coco";"Coconut cookies";dulces;3.00;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;131;;
+merenguitos;"Merenguitos";"Meringues";dulces;2.50;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;132;;
+turron-de-coco;"Turrón de coco";"Coconut nougat";dulces;4.00;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;133;;
+dulce-de-leche-casero;"Dulce de leche casero";"Homemade dulce de leche";dulces;4.50;;"Dulce casero, preparado en pequeñas tandas.";"Homemade sweet, made in small batches.";sí;sí;134;;
+alfajores-6-unidades;"Alfajores (6 unidades)";"Alfajores (6 pieces)";dulces;5.00;;"Alfajores rellenos de dulce de leche, 6 unidades.";"Dulce de leche alfajores, 6 pieces.";sí;sí;135;;
+brownies-4-unidades;"Brownies (4 unidades)";"Brownies (4 pieces)";dulces;5.50;;"Brownies de chocolate, 4 unidades.";"Chocolate brownies, 4 pieces.";sí;sí;136;;
+cheesecake-de-fresa;"Cheesecake de fresa";"Strawberry cheesecake";dulces;7.00;;"Cheesecake cremoso con fresa fresca.";"Creamy cheesecake with fresh strawberry.";sí;sí;137;;
+cocadas;"Cocadas";"Coconut macaroons";dulces;3.50;;"Cocadas de coco rallado, 6 unidades.";"Shredded coconut macaroons, 6 pieces.";sí;sí;138;;
+palanquetas-de-mani;"Palanquetas de maní";"Peanut brittle";dulces;3.00;;"Palanquetas crujientes de maní.";"Crunchy peanut brittle.";sí;sí;139;;
+tarta-de-coco;"Tarta de coco";"Coconut tart";postres;4.75;6.00;"Tarta de coco con base crujiente y relleno cremoso.";"Coconut tart with a crisp base and creamy filling.";sí;sí;140;;
+flan-de-vainilla;"Flan de vainilla";"Vanilla flan";postres;3.50;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;141;;
+flan-de-caramelo;"Flan de caramelo";"Caramel flan";postres;3.80;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;142;;
+pudin-de-pan;"Pudín de pan";"Bread pudding";postres;3.50;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;143;;
+pudin-de-coco;"Pudín de coco";"Coconut pudding";postres;4.00;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;144;;
+tarta-de-queso;"Tarta de queso";"Cheesecake";postres;6.50;;"Cheesecake horneado con base de galleta.";"Baked cheesecake with a cookie base.";sí;sí;145;;
+tarta-de-chocolate;"Tarta de chocolate";"Chocolate tart";postres;6.00;7.00;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;146;;
+tarta-de-fresa;"Tarta de fresa";"Strawberry tart";postres;6.00;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;147;;
+tarta-de-limon;"Tarta de limón";"Lemon tart";postres;5.50;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;148;;
+tarta-de-guayaba;"Tarta de guayaba";"Guava tart";postres;5.50;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;149;;
+tiramisu;"Tiramisú";"Tiramisu";postres;6.50;;"Capas de bizcocho, café y mascarpone.";"Layers of sponge, coffee and mascarpone.";sí;sí;150;;
+mousse-de-chocolate;"Mousse de chocolate";"Chocolate mousse";postres;4.50;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;151;;
+mousse-de-mango;"Mousse de mango";"Mango mousse";postres;4.50;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;152;;
+helado-de-vainilla-1-l;"Helado de vainilla 1 L";"Vanilla ice cream 1 L";postres;6.00;7.00;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;153;;
+helado-de-chocolate-1-l;"Helado de chocolate 1 L";"Chocolate ice cream 1 L";postres;6.00;;"Postre fresco, listo para compartir.";"Fresh dessert, ready to share.";sí;sí;154;;
+parfait-de-frutas;"Parfait de frutas";"Fruit parfait";postres;4.50;;"Capas de yogur, fruta y granola.";"Layers of yogurt, fruit and granola.";sí;sí;155;;
+arroz-5-kg;"Arroz (5 kg)";"Rice (5 kg)";despensa;7.00;8.00;"Arroz de grano largo, saco de 5 kg.";"Long-grain rice, 5 kg bag.";sí;sí;156;;
+frijoles-negros-1-kg;"Frijoles negros (1 kg)";"Black beans (1 kg)";despensa;3.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;157;;
+frijoles-colorados-1-kg;"Frijoles colorados (1 kg)";"Red beans (1 kg)";despensa;3.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;158;;
+azucar-2-kg;"Azúcar (2 kg)";"Sugar (2 kg)";despensa;2.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;159;;
+harina-de-trigo-1-kg;"Harina de trigo (1 kg)";"Wheat flour (1 kg)";despensa;1.80;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;160;;
+aceite-de-girasol-1-l;"Aceite de girasol (1 L)";"Sunflower oil (1 L)";despensa;3.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;161;;
+aceite-de-oliva-500-ml;"Aceite de oliva (500 ml)";"Olive oil (500 ml)";despensa;6.50;7.50;"Aceite de oliva extra virgen, prensado en frío.";"Extra virgin olive oil, cold pressed.";sí;sí;162;;
+sal-1-kg;"Sal (1 kg)";"Salt (1 kg)";despensa;1.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;163;;
+pasta-larga-500-g;"Pasta larga (500 g)";"Spaghetti (500 g)";despensa;1.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;164;;
+pasta-corta-500-g;"Pasta corta (500 g)";"Short pasta (500 g)";despensa;1.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;165;;
+salsa-de-tomate-500-g;"Salsa de tomate (500 g)";"Tomato sauce (500 g)";despensa;2.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;166;;
+atun-en-lata-170-g;"Atún en lata (170 g)";"Canned tuna (170 g)";despensa;2.20;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;167;;
+sardinas-en-lata-125-g;"Sardinas en lata (125 g)";"Canned sardines (125 g)";despensa;1.80;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;168;;
+maiz-dulce-400-g;"Maíz dulce (400 g)";"Sweet corn (400 g)";despensa;1.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;169;;
+garbanzos-500-g;"Garbanzos (500 g)";"Chickpeas (500 g)";despensa;2.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;170;;
+lentejas-500-g;"Lentejas (500 g)";"Lentils (500 g)";despensa;2.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;171;;
+leche-en-polvo-1-kg;"Leche en polvo (1 kg)";"Powdered milk (1 kg)";despensa;8.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;172;;
+huevos-30-unidades;"Huevos (30 unidades)";"Eggs (30 pieces)";despensa;6.00;7.00;"Huevos frescos, 30 unidades.";"Fresh eggs, 30 pieces.";sí;sí;173;2;
+mantequilla-250-g;"Mantequilla (250 g)";"Butter (250 g)";despensa;3.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;174;;
+queso-crema-250-g;"Queso crema (250 g)";"Cream cheese (250 g)";despensa;3.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;175;;
+queso-gouda-500-g;"Queso gouda (500 g)";"Gouda cheese (500 g)";despensa;6.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;176;;
+jamon-de-pavo-250-g;"Jamón de pavo (250 g)";"Turkey ham (250 g)";despensa;4.00;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;177;;
+miel-500-g;"Miel (500 g)";"Honey (500 g)";despensa;5.00;;"Miel pura de abeja, cosecha local.";"Pure local honey.";sí;sí;178;;
+vinagre-500-ml;"Vinagre (500 ml)";"Vinegar (500 ml)";despensa;1.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;179;;
+mayonesa-400-g;"Mayonesa (400 g)";"Mayonnaise (400 g)";despensa;2.50;;"Producto de despensa, sellado y listo para guardar.";"Pantry staple, sealed and ready to store.";sí;sí;180;;
+papas-fritas-150-g;"Papas fritas (150 g)";"Potato chips (150 g)";snacks;2.00;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;181;;
+mani-salado-250-g;"Maní salado (250 g)";"Salted peanuts (250 g)";snacks;2.50;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;182;;
+galletas-saladas-200-g;"Galletas saladas (200 g)";"Crackers (200 g)";snacks;1.80;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;183;;
+palomitas-100-g;"Palomitas (100 g)";"Popcorn (100 g)";snacks;1.50;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;184;;
+chocolate-en-barra-100-g;"Chocolate en barra (100 g)";"Chocolate bar (100 g)";snacks;2.00;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;185;;
+caramelos-surtidos-200-g;"Caramelos surtidos (200 g)";"Assorted candies (200 g)";snacks;2.50;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;186;;
+chicles-10-unidades;"Chicles (10 unidades)";"Chewing gum (10 pieces)";snacks;1.20;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;187;;
+nueces-mixtas-250-g;"Nueces mixtas (250 g)";"Mixed nuts (250 g)";snacks;4.50;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;188;;
+frutas-secas-250-g;"Frutas secas (250 g)";"Dried fruit (250 g)";snacks;3.50;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;189;;
+refresco-en-lata-355-ml;"Refresco en lata (355 ml)";"Canned soda (355 ml)";snacks;1.50;;"Snack para picar a cualquier hora.";"A snack for any time of day.";sí;sí;190;;
+cesta-de-frutas;"Cesta de frutas";"Fruit basket";regalos;18.00;21.00;"Cesta con frutas frescas de temporada y tarjeta.";"Basket of fresh seasonal fruit with a card.";sí;sí;191;3;
+caja-de-chocolates;"Caja de chocolates";"Chocolate box";regalos;12.00;;"Surtido de chocolates finos en caja de regalo.";"Assorted fine chocolates in a gift box.";sí;sí;192;3;
+ramo-de-flores;"Ramo de flores";"Flower bouquet";regalos;15.00;;"Ramo de flores frescas preparado del día.";"Fresh flower bouquet arranged daily.";sí;sí;193;3;
+peluche-con-corazon;"Peluche con corazón";"Teddy bear with heart";regalos;14.00;;"Peluche suave con corazón y dedicatoria.";"Soft teddy bear with heart and message.";sí;sí;194;3;
+canasta-de-desayuno;"Canasta de desayuno";"Breakfast basket";regalos;22.00;25.00;"Desayuno completo para dos, presentado en canasta.";"Complete breakfast for two in a basket.";sí;sí;195;2;
+cesta-de-cafe-y-dulces;"Cesta de café y dulces";"Coffee and sweets basket";regalos;20.00;;"Café cubano, dulces y galletas en cesta.";"Cuban coffee, sweets and cookies in a basket.";sí;sí;196;2;
+cesta-de-cumpleanos;"Cesta de cumpleaños";"Birthday basket";regalos;25.00;;"Globos, dulces y un detalle personalizado.";"Balloons, sweets and a personalized gift.";sí;sí;197;2;
+arreglo-de-rosas;"Arreglo de rosas";"Rose arrangement";regalos;20.00;;"Rosas frescas con follaje y lazo.";"Fresh roses with greenery and ribbon.";sí;sí;198;3;
+caja-de-bombones;"Caja de bombones";"Box of chocolates";regalos;16.00;;"Bombones artesanales en caja de regalo.";"Artisan chocolates in a gift box.";sí;sí;199;3;
+cesta-de-bienvenida;"Cesta de bienvenida";"Welcome basket";regalos;24.00;;"Frutas, café y dulces para dar la bienvenida.";"Fruit, coffee and sweets to welcome someone.";sí;sí;200;2;
