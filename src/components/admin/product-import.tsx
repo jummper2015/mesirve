@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   FileSpreadsheet,
   Upload,
@@ -59,7 +61,11 @@ export function ProductImport() {
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const templateRef = useRef<HTMLTextAreaElement>(null);
 
   const parsed = useMemo(() => parseProductCsv(text), [text]);
   const hasInput = text.trim().length > 0;
@@ -103,18 +109,45 @@ export function ProductImport() {
     if (fileRef.current) fileRef.current.value = "";
   }
 
-  function downloadTemplate() {
-    const blob = new Blob([buildTemplateCsv()], {
-      type: "text/csv;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "mesirve-plantilla-productos.csv";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  async function copyTemplate() {
+    setCopyError(null);
+    const csv = buildTemplateCsv();
+
+    try {
+      await navigator.clipboard.writeText(csv);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+      return;
+    } catch {
+      // El portapapeles puede estar bloqueado (iframe, permisos); probamos
+      // el método clásico antes de pedirle al usuario que copie a mano.
+    }
+
+    try {
+      const area = document.createElement("textarea");
+      area.value = csv;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+
+      if (ok) {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+        return;
+      }
+    } catch {
+      // Sin portapapeles: mostramos la plantilla seleccionada.
+    }
+
+    if (detailsRef.current) detailsRef.current.open = true;
+    templateRef.current?.focus();
+    templateRef.current?.select();
+    setCopyError(
+      "El navegador bloqueó el portapapeles. La plantilla ya está seleccionada: pulsa Ctrl+C (o ⌘C) para copiarla.",
+    );
   }
 
   return (
@@ -175,18 +208,63 @@ export function ProductImport() {
                 Hasta {IMPORT_MAX_ROWS} productos por importación.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={downloadTemplate}
-              className={cn(
-                buttonStyles({ variant: "outline", size: "sm" }),
-                "gap-1.5",
-              )}
-            >
-              <Download className="size-3.5" strokeWidth={2} />
-              Descargar plantilla
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={copyTemplate}
+                className={cn(
+                  buttonStyles({ variant: "outline", size: "sm" }),
+                  "gap-1.5",
+                )}
+              >
+                {copied ? (
+                  <Check className="size-3.5" strokeWidth={2} />
+                ) : (
+                  <Copy className="size-3.5" strokeWidth={2} />
+                )}
+                {copied ? "Copiado" : "Copiar plantilla"}
+              </button>
+              <a
+                href="/admin/catalogo/importar/plantilla"
+                download
+                className={cn(
+                  buttonStyles({ variant: "outline", size: "sm" }),
+                  "gap-1.5",
+                )}
+              >
+                <Download className="size-3.5" strokeWidth={2} />
+                Descargar CSV
+              </a>
+            </div>
           </div>
+
+          {copyError ? (
+            <p
+              role="alert"
+              className="mt-2 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[12px] leading-relaxed text-brand"
+            >
+              {copyError}
+            </p>
+          ) : null}
+
+          <details
+            ref={detailsRef}
+            className="mt-3 rounded-xl border border-line bg-cream/30 px-3.5 py-2.5"
+          >
+            <summary className="cursor-pointer text-[11.5px] font-medium text-muted">
+              Ver plantilla para copiar a mano
+            </summary>
+            <textarea
+              ref={templateRef}
+              readOnly
+              value={buildTemplateCsv()}
+              rows={5}
+              spellCheck={false}
+              aria-label="Contenido de la plantilla CSV"
+              onFocus={(event) => event.currentTarget.select()}
+              className={cn(textareaClass, "mt-2 font-mono text-[11px]")}
+            />
+          </details>
 
           <label
             htmlFor="product-csv"
