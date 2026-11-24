@@ -228,6 +228,7 @@ type ProductValues = {
   descriptionEs: string | null;
   descriptionEn: string | null;
   priceUsdCents: number;
+  compareAtPriceUsdCents: number | null;
   imageUrl: string | null;
   isActive: boolean;
   isAvailable: boolean;
@@ -262,6 +263,18 @@ async function readProduct(
   const priceUsdCents = parsePriceCents(field(formData, "price"));
   if (priceUsdCents === null) return { ok: false, error: "price" };
 
+  const rawCompareAt = field(formData, "compareAt");
+  const compareAtPriceUsdCents = rawCompareAt
+    ? parsePriceCents(rawCompareAt)
+    : null;
+  if (
+    rawCompareAt &&
+    (compareAtPriceUsdCents === null ||
+      compareAtPriceUsdCents <= priceUsdCents)
+  ) {
+    return { ok: false, error: "compare" };
+  }
+
   const descriptionEs = field(formData, "descriptionEs");
   const descriptionEn = field(formData, "descriptionEn");
   if (
@@ -295,6 +308,7 @@ async function readProduct(
       descriptionEs: descriptionEs || null,
       descriptionEn: descriptionEn || null,
       priceUsdCents,
+      compareAtPriceUsdCents,
       imageUrl: imageUrl || null,
       isActive: checked(formData, "isActive"),
       isAvailable: checked(formData, "isAvailable"),

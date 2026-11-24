@@ -29,6 +29,9 @@ export async function SiteHeader() {
           <Link href="/pedidos" className="transition-colors hover:text-ink">
             {t("orders")}
           </Link>
+          <Link href="/favoritos" className="transition-colors hover:text-ink">
+            {t("favorites")}
+          </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">

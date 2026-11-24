@@ -4,6 +4,9 @@ export type CatalogItem = {
   name: { es: string; en: string };
   description: { es: string; en: string };
   priceUsdCents: number;
+  /** Precio anterior si está en oferta; siempre mayor que el actual. */
+  compareAtPriceUsdCents?: number | null;
+  imageUrl: string | null;
   categorySlug: string | null;
   kind: "product" | "combo";
   /** Arte provisional hasta tener fotografía real. */

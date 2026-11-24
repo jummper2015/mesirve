@@ -4,7 +4,7 @@ import { MessageCircle, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { buttonStyles } from "@/components/ui/button";
-import { DishArt } from "@/components/ui/dish-art";
+import { DishImage } from "@/components/ui/dish-image";
 import { Price } from "@/components/ui/price";
 import type { Locale } from "@/i18n/routing";
 import { useCart } from "@/lib/cart";
@@ -45,6 +45,7 @@ export function HouseComboCard({
       unitCents: combo.priceUsdCents,
       tint: combo.tint,
       monogram: combo.monogram,
+      imageUrl: combo.imageUrl,
     });
 
     toast.success(t("added"));
@@ -52,7 +53,9 @@ export function HouseComboCard({
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
-      <DishArt
+      <DishImage
+        imageUrl={combo.imageUrl}
+        alt={combo.name[locale]}
         tint={combo.tint}
         monogram={combo.monogram}
         className="aspect-[16/9] w-full rounded-none"

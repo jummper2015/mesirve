@@ -76,6 +76,7 @@ export function ComboBuilder({
       unitCents: totalCents,
       tint: builder.tint,
       monogram: builder.monogram,
+      imageUrl: builder.imageUrl,
     });
 
     toast.success(tc("added"));

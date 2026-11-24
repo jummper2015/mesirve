@@ -7,6 +7,7 @@ import {
   ilike,
   inArray,
   isNull,
+  ne,
   notInArray,
   or,
   sql,
@@ -70,6 +71,9 @@ const productSelection = {
   descriptionEs: products.descriptionEs,
   descriptionEn: products.descriptionEn,
   priceUsdCents: products.priceUsdCents,
+  compareAtPriceUsdCents: products.compareAtPriceUsdCents,
+  imageUrl: products.imageUrl,
+  categoryId: products.categoryId,
   categorySlug: categories.slug,
 };
 
@@ -81,6 +85,9 @@ type ProductRow = {
   descriptionEs: string | null;
   descriptionEn: string | null;
   priceUsdCents: number;
+  compareAtPriceUsdCents: number | null;
+  imageUrl: string | null;
+  categoryId: string | null;
   categorySlug: string | null;
 };
 
@@ -91,6 +98,8 @@ function toProductItem(row: ProductRow): CatalogItem {
     name: { es: row.nameEs, en: row.nameEn },
     description: { es: row.descriptionEs ?? "", en: row.descriptionEn ?? "" },
     priceUsdCents: row.priceUsdCents,
+    compareAtPriceUsdCents: row.compareAtPriceUsdCents,
+    imageUrl: row.imageUrl,
     categorySlug: row.categorySlug,
     kind: "product",
     tint: tintFor(row.categorySlug ?? row.slug),
@@ -168,8 +177,69 @@ export async function getCatalog(
   return rows.map(toProductItem);
 }
 
+/** Condiciones de visibilidad pública de un producto (incluye su categoría). */
+function visibleProductConditions(): SQL[] {
+  return [
+    eq(products.isActive, true),
+    eq(products.isAvailable, true),
+    or(isNull(categories.id), eq(categories.isActive, true))!,
+  ];
+}
+
+/** Productos de la misma categoría para la ficha; completa con otros si faltan. */
+export async function getRelatedProducts(
+  productId: string,
+  categoryId: string | null,
+  limit = 3,
+): Promise<CatalogItem[]> {
+  const conditions = [
+    ...visibleProductConditions(),
+    ne(products.id, productId),
+  ];
+
+  const sameCategory = categoryId
+    ? await db
+        .select(productSelection)
+        .from(products)
+        .leftJoin(categories, eq(products.categoryId, categories.id))
+        .where(and(...conditions, eq(products.categoryId, categoryId)))
+        .orderBy(asc(products.sortOrder), asc(products.nameEs))
+        .limit(limit)
+    : [];
+
+  if (sameCategory.length >= limit) return sameCategory.map(toProductItem);
+
+  const exclude = [productId, ...sameCategory.map((row) => row.id)];
+  const fill = await db
+    .select(productSelection)
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(...conditions, notInArray(products.id, exclude)))
+    .orderBy(asc(products.sortOrder), asc(products.nameEs))
+    .limit(limit - sameCategory.length);
+
+  return [...sameCategory, ...fill].map(toProductItem);
+}
+
+/** Productos favoritos guardados en el dispositivo, en el orden pedido. */
+export async function getProductsByIds(ids: string[]): Promise<CatalogItem[]> {
+  if (ids.length === 0) return [];
+
+  const rows = await db
+    .select(productSelection)
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(inArray(products.id, ids), ...visibleProductConditions()));
+
+  const position = new Map(ids.map((id, index) => [id, index]));
+  return rows
+    .sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0))
+    .map(toProductItem);
+}
+
 export type ProductDetail = {
   item: CatalogItem;
+  categoryId: string | null;
   category: Category | null;
   variants: {
     id: string;
@@ -270,6 +340,7 @@ export async function getProductBySlug(
 
   return {
     item: toProductItem(row),
+    categoryId: row.categoryId,
     category:
       row.categorySlug && row.categoryNameEs && row.categoryNameEn
         ? {
@@ -306,6 +377,7 @@ export type HouseCombo = {
   name: { es: string; en: string };
   description: { es: string; en: string };
   priceUsdCents: number;
+  imageUrl: string | null;
   tint: string;
   monogram: string;
 };
@@ -328,6 +400,7 @@ export type ComboBuilderData = {
   name: { es: string; en: string };
   description: { es: string; en: string };
   priceUsdCents: number;
+  imageUrl: string | null;
   tint: string;
   monogram: string;
   slots: ComboBuilderSlot[];
@@ -350,6 +423,7 @@ export async function getCombosPage(): Promise<CombosPage> {
       descriptionEs: combos.descriptionEs,
       descriptionEn: combos.descriptionEn,
       priceUsdCents: combos.priceUsdCents,
+      imageUrl: combos.imageUrl,
     })
     .from(combos)
     .where(and(eq(combos.isActive, true), eq(combos.isAvailable, true)))
@@ -417,6 +491,7 @@ export async function getCombosPage(): Promise<CombosPage> {
           en: row.descriptionEn ?? "",
         },
         priceUsdCents: row.priceUsdCents,
+        imageUrl: row.imageUrl,
         tint: tintFor(row.slug),
         monogram: monogram(row.nameEs),
       })),
@@ -431,6 +506,7 @@ export async function getCombosPage(): Promise<CombosPage> {
           en: row.descriptionEn ?? "",
         },
         priceUsdCents: row.priceUsdCents,
+        imageUrl: row.imageUrl,
         tint: tintFor(row.slug),
         monogram: monogram(row.nameEs),
         slots: slotRows
@@ -473,6 +549,7 @@ export async function getStorefront() {
           descriptionEs: combos.descriptionEs,
           descriptionEn: combos.descriptionEn,
           priceUsdCents: combos.priceUsdCents,
+          imageUrl: combos.imageUrl,
         })
         .from(combos)
         .where(
@@ -505,6 +582,7 @@ export async function getStorefront() {
     name: { es: row.nameEs, en: row.nameEn },
     description: { es: row.descriptionEs ?? "", en: row.descriptionEn ?? "" },
     priceUsdCents: row.priceUsdCents,
+    imageUrl: row.imageUrl,
     categorySlug: null,
     kind: "combo",
     tint: tintFor(row.slug),

@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "compare_at_price_usd_cents" integer;

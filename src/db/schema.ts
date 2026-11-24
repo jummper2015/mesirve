@@ -177,6 +177,8 @@ export const products = pgTable(
     descriptionEs: text("description_es"),
     descriptionEn: text("description_en"),
     priceUsdCents: integer("price_usd_cents").notNull(),
+    /** Precio anterior para mostrar una oferta; siempre mayor que el actual. */
+    compareAtPriceUsdCents: integer("compare_at_price_usd_cents"),
     imageUrl: text("image_url"),
     isActive: boolean("is_active").notNull().default(true),
     isAvailable: boolean("is_available").notNull().default(true),

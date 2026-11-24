@@ -26,6 +26,8 @@ export type AdminProductRow = {
   nameEs: string;
   nameEn: string;
   priceUsdCents: number;
+  compareAtPriceUsdCents: number | null;
+  imageUrl: string | null;
   isActive: boolean;
   isAvailable: boolean;
   sortOrder: number;
@@ -37,7 +39,6 @@ export type AdminProductRow = {
 export type AdminProductDetail = AdminProductRow & {
   descriptionEs: string | null;
   descriptionEn: string | null;
-  imageUrl: string | null;
   maxPerOrder: number | null;
   prepMinutes: number | null;
   createdAt: Date;
@@ -143,6 +144,8 @@ export async function getAdminProducts(
       nameEs: products.nameEs,
       nameEn: products.nameEn,
       priceUsdCents: products.priceUsdCents,
+      compareAtPriceUsdCents: products.compareAtPriceUsdCents,
+      imageUrl: products.imageUrl,
       isActive: products.isActive,
       isAvailable: products.isAvailable,
       sortOrder: products.sortOrder,
@@ -168,6 +171,7 @@ export async function getAdminProduct(
       descriptionEs: products.descriptionEs,
       descriptionEn: products.descriptionEn,
       priceUsdCents: products.priceUsdCents,
+      compareAtPriceUsdCents: products.compareAtPriceUsdCents,
       imageUrl: products.imageUrl,
       isActive: products.isActive,
       isAvailable: products.isAvailable,

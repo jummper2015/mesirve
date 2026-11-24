@@ -4,6 +4,7 @@ import { ArrowRight, MessageCircle, Minus, Plus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { buttonStyles } from "@/components/ui/button";
 import { DishArt } from "@/components/ui/dish-art";
+import { DishImage } from "@/components/ui/dish-image";
 import { Price } from "@/components/ui/price";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -99,7 +100,9 @@ export function CartView() {
 
               return (
                 <li key={line.key} className="flex gap-3.5 py-4 sm:gap-4">
-                  <DishArt
+                  <DishImage
+                    imageUrl={line.imageUrl}
+                    alt={line.name[locale]}
                     tint={line.tint}
                     monogram={line.monogram}
                     className="size-[72px] shrink-0 rounded-2xl sm:size-20"

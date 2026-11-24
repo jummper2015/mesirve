@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-23 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
+Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -40,8 +40,12 @@ Actualizado: 2026-11-23 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Ficha de producto `/catalogo/[slug]` con variantes, modificadores, cantidad y CTA a WhatsApp
 - [x] Tarjetas del catálogo y home enlazan a la ficha
 - [x] Página de combos: combos de la casa + constructor por espacios con precio fijo y CTA a WhatsApp
+- [x] Ficha de producto con favorito, precio de oferta y «También te puede gustar» (misma categoría primero)
+- [x] Favoritos por dispositivo (`localStorage`) con corazón en tarjetas y ficha, y página `/favoritos`
+- [x] Ofertas: `compare_at_price_usd_cents` muestra −% y precio anterior; sección «Ofertas» en la home
+- [x] Fotos de producto: carga desde el backoffice a Supabase Storage y `DishImage` con respaldo `DishArt`
 - [ ] PWA (manifest, service worker, instalación)
-- [ ] Imágenes reales (sustituir `DishArt`)
+- [ ] Fotos reales (sustituir `DishArt` en el catálogo)
 
 ## Fase 2 — Carrito y checkout · 85%
 
@@ -78,11 +82,13 @@ Actualizado: 2026-11-23 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 
 ## Fase 4 — Puntos y referidos · 0%
 
-## Fase 5 — Backoffice · 60%
+## Fase 5 — Backoffice · 75%
 
 - [x] Login de admin único (rol `is_admin`)
 - [x] CRUD de categorías: slug único, nombre es/en, orden, activa
 - [x] CRUD de productos: categoría, nombre/descripción es/en, precio, imagen, disponibilidad, máximo por pedido, orden
+- [x] Foto del producto: subida a `product-images` (4 MB, JPG/PNG/WebP/AVIF), vista previa y alternativa por URL
+- [x] Precio anterior para ofertas con validación (debe superar el precio actual)
 - [x] Bandeja `/admin/catalogo` con búsqueda, filtro por categoría y por estado (disponible/agotado/oculto)
 - [x] Alta y edición con validación en servidor: slug duplicado, precio inválido, nombre vacío, números fuera de rango
 - [x] Archivar sin borrar: `isActive` oculta, `isAvailable` marca agotado; una categoría inactiva oculta sus productos
@@ -98,6 +104,7 @@ Actualizado: 2026-11-23 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] 28 tablas definidas en `src/db/schema.ts`
 - [x] Migración `0000_slippery_nightcrawler.sql` generada
 - [x] Migración `0002_dazzling_molten_man.sql`: `orders.delivery_lat/lng` para el pin de entrega
+- [x] Migración `0003_fair_rhino.sql`: `products.compare_at_price_usd_cents` para ofertas
 - [x] Migración aplicada a Supabase (PostgreSQL 17.12, us-east-2)
 - [x] Seed ejecutado: 4 productos, 3 combos, 4 categorías, 6 zonas, 6 métodos de pago, 30 franjas de entrega
 - [x] RLS configurado: 28 tablas con políticas (`supabase/policies.sql`, `npm run db:policies`)
@@ -159,6 +166,10 @@ Actualizado: 2026-11-23 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 | 2026-11-23 | El catálogo se edita en `/admin/catalogo` y `/admin/categorias`; crear redirige a la ficha con aviso y editar confirma «Cambios guardados» |
 | 2026-11-23 | No se borran categorías ni productos (los pedidos los referencian): se archivan con `isActive`; `isAvailable` solo marca agotado |
 | 2026-11-23 | Una categoría inactiva deja de listarse y sus productos se ocultan de la tienda y de su ficha |
+| 2026-11-24 | Fotos en bucket público `product-images`; la URL se guarda en `products.image_url` y se renderiza con `<img>` para aceptar también URLs externas |
+| 2026-11-24 | Los favoritos son del dispositivo (`localStorage`, clave `mesirve.favorites.v1`): no hay cuentas de comprador en el MVP |
+| 2026-11-24 | Una oferta es `compare_at_price_usd_cents` mayor que el precio actual; el descuento se calcula, no se guarda |
+| 2026-11-24 | Similares: misma categoría primero y se completa con otros productos visibles, sin repetir el actual (máximo 3) |
 
 ## Notas técnicas
 
@@ -170,4 +181,7 @@ Actualizado: 2026-11-23 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - El pooler de Supabase falla de forma intermitente (`ENOTFOUND`, `ECONNRESET`): una página puede dar 500 y funcionar al reintentar. No es un fallo de código.
 - `npm run lint` limpio: carrito y moneda viven en stores externos leídos con `useSyncExternalStore`; la búsqueda del mapa ya no hace `setState` dentro del efecto.
 - `DishArt` es arte provisional deliberado; se sustituye por fotografía real sin cambiar el layout.
+- `DishImage` usa `<img>` (no `next/image`) para no tener que autorizar cada dominio de foto; las dos reglas de ESLint están silenciadas con su motivo.
+- Las fotos sustituidas dejan objetos huérfanos en `product-images`; no se borran todavía para no romper filas guardadas. Limpieza pendiente.
+- Los favoritos se hidratan en cliente: `/favoritos` muestra el esqueleto un instante antes de leer `localStorage`.
 - Los errores de escritura del catálogo se traducen por SQLSTATE caminando la cadena `cause` (Drizzle envuelve el error de `postgres`); un fallo desconocido se registra como `[admin-catalog] no se pudo guardar`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, LayoutGrid, Package, Receipt, User } from "lucide-react";
+import { Heart, Home, LayoutGrid, Package, Receipt } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ const items = [
   { href: "/catalogo", key: "catalog", Icon: LayoutGrid },
   { href: "/combos", key: "combos", Icon: Package },
   { href: "/pedidos", key: "orders", Icon: Receipt },
-  { href: "/cuenta", key: "account", Icon: User },
+  { href: "/favoritos", key: "favorites", Icon: Heart },
 ] as const;
 
 export function BottomNav() {

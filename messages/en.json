@@ -8,7 +8,8 @@
     "catalog": "Catalog",
     "combos": "Combos",
     "orders": "Orders",
-    "account": "Account"
+    "account": "Account",
+    "favorites": "Favorites"
   },
   "header": {
     "cart": "Cart",
@@ -44,6 +45,8 @@
     ],
     "availableTitle": "Available today",
     "availableSubtitle": "What we can deliver in the next window.",
+    "offersTitle": "This week's offers",
+    "offersSubtitle": "Limited-time prices, delivered in Granma.",
     "categoriesTitle": "Browse by category",
     "categoriesSubtitle": "Everything available today.",
     "howTitle": "How it works",
@@ -77,6 +80,19 @@
     "clear": "Clear filters",
     "categories": "Categories"
   },
+  "favorites": {
+    "eyebrow": "Favorites",
+    "title": "What you saved",
+    "subtitle": "Your favorite dishes stay on this device, no account needed.",
+    "count": "{count, plural, one {# saved product} other {# saved products}}",
+    "empty": "No favorites yet",
+    "emptyBody": "Tap the heart on a product and you'll find it here next time.",
+    "browse": "Browse the catalog",
+    "added": "Saved to favorites",
+    "removed": "Removed from favorites",
+    "addAria": "Save {name} to favorites",
+    "removeAria": "Remove {name} from favorites"
+  },
   "notFound": {
     "title": "This page doesn't exist",
     "body": "The link may have changed, or the product is no longer available. Let's get you back to the shop.",
@@ -91,7 +107,9 @@
     "order": "Order on WhatsApp",
     "required": "Choose at least {count}",
     "note": "We confirm availability and zone on WhatsApp before charging.",
-    "add": "Add to cart"
+    "add": "Add to cart",
+    "related": "You may also like",
+    "relatedSubtitle": "Other options from the same category, ready for the same delivery."
   },
   "combos": {
     "title": "Combos made for sharing",

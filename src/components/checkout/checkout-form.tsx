@@ -7,7 +7,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createOrder } from "@/app/actions/create-order";
 import { buttonStyles } from "@/components/ui/button";
-import { DishArt } from "@/components/ui/dish-art";
+import { DishImage } from "@/components/ui/dish-image";
 import { Price } from "@/components/ui/price";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -510,7 +510,9 @@ export function CheckoutForm({ options }: { options: CheckoutOptions }) {
           <ul className="mt-4 space-y-3 border-t border-line pt-4">
             {lines.map((line) => (
               <li key={line.key} className="flex items-start gap-2.5">
-                <DishArt
+                <DishImage
+                  imageUrl={line.imageUrl}
+                  alt={line.name[locale]}
                   tint={line.tint}
                   monogram={line.monogram}
                   className="size-9 shrink-0 rounded-lg text-[10px]"

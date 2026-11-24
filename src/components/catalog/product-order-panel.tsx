@@ -33,6 +33,8 @@ export function ProductOrderPanel({
     slug: string;
     name: { es: string; en: string };
     priceUsdCents: number;
+    compareAtPriceUsdCents?: number | null;
+    imageUrl?: string | null;
     tint: string;
     monogram: string;
   };
@@ -65,6 +67,21 @@ export function ProductOrderPanel({
     (variant?.priceDeltaCents ?? 0) +
     chosen.reduce((sum, option) => sum + option.priceDeltaCents, 0);
   const totalCents = unitCents * quantity;
+  const compareAtTotalCents =
+    product.compareAtPriceUsdCents &&
+    product.compareAtPriceUsdCents > product.priceUsdCents
+      ? (product.compareAtPriceUsdCents +
+          (variant?.priceDeltaCents ?? 0) +
+          chosen.reduce((sum, option) => sum + option.priceDeltaCents, 0)) *
+        quantity
+      : null;
+  const discountPercent =
+    product.compareAtPriceUsdCents &&
+    product.compareAtPriceUsdCents > product.priceUsdCents
+      ? Math.round(
+          (1 - product.priceUsdCents / product.compareAtPriceUsdCents) * 100,
+        )
+      : null;
 
   const missing = groups.filter((group) => {
     if (!group.isRequired && group.minSelect === 0) return false;
@@ -96,6 +113,7 @@ export function ProductOrderPanel({
         unitCents,
         tint: product.tint,
         monogram: product.monogram,
+        imageUrl: product.imageUrl ?? null,
       },
       quantity,
     );
@@ -157,6 +175,19 @@ export function ProductOrderPanel({
           usdCents={totalCents}
           className="font-display text-3xl font-semibold tracking-tight text-ink"
         />
+        {compareAtTotalCents !== null ? (
+          <>
+            <Price
+              usdCents={compareAtTotalCents}
+              className="text-[15px] text-muted line-through"
+            />
+            {discountPercent !== null ? (
+              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-brand">
+                −{discountPercent}%
+              </span>
+            ) : null}
+          </>
+        ) : null}
         {quantity > 1 ? (
           <span className="text-[13px] text-muted">
             {quantity} × <Price usdCents={unitCents} />

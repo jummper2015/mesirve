@@ -32,6 +32,7 @@ export type CartLine = {
   qty: number;
   tint: string;
   monogram: string;
+  imageUrl?: string | null;
 };
 
 const STORAGE_KEY = "mesirve.cart.v2";
@@ -87,6 +88,10 @@ function sanitize(value: unknown): CartLine[] {
         qty: clampQty(Number(line.qty) || 1),
         tint: String(line.tint ?? "from-[#F3E3D3] to-[#E8CFB4]"),
         monogram: String(line.monogram ?? "M"),
+        imageUrl:
+          typeof line.imageUrl === "string" && line.imageUrl.length > 0
+            ? line.imageUrl
+            : null,
       },
     ];
   });

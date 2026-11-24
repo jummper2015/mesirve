@@ -12,6 +12,7 @@ import {
   inputClass,
   textareaClass,
 } from "@/components/admin/form-fields";
+import { ImageField } from "@/components/admin/image-field";
 import { buttonStyles } from "@/components/ui/button";
 import {
   INITIAL_CATALOG_STATE,
@@ -28,6 +29,7 @@ export type ProductFormValues = {
   descriptionEs: string;
   descriptionEn: string;
   price: string;
+  compareAt: string;
   imageUrl: string;
   categoryId: string;
   maxPerOrder: string;
@@ -174,7 +176,7 @@ export function ProductForm({
         <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">
           Precio y venta
         </h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field
             label="Precio en USD"
             htmlFor="price"
@@ -187,6 +189,21 @@ export function ProductForm({
               inputMode="decimal"
               defaultValue={values?.price ?? ""}
               placeholder="3,80"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field
+            label="Precio anterior (oferta)"
+            htmlFor="compareAt"
+            hint="Opcional. Si es mayor, se muestra rebajado."
+          >
+            <input
+              id="compareAt"
+              name="compareAt"
+              inputMode="decimal"
+              defaultValue={values?.compareAt ?? ""}
+              placeholder="4,50"
               className={inputClass}
             />
           </Field>
@@ -290,21 +307,12 @@ export function ProductForm({
         <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">
           Imagen
         </h2>
-        <div className="mt-3">
-          <Field
-            label="URL de la foto"
-            htmlFor="imageUrl"
-            hint="Opcional. Se usará cuando activemos la fotografía real; hoy el catálogo muestra arte de reserva."
-          >
-            <input
-              id="imageUrl"
-              name="imageUrl"
-              maxLength={500}
-              defaultValue={values?.imageUrl ?? ""}
-              placeholder="https://…"
-              className={inputClass}
-            />
-          </Field>
+        <p className="mt-1 text-[12px] text-muted">
+          La foto se guarda en el almacenamiento del proyecto y se muestra en el
+          catálogo, la ficha y el carrito.
+        </p>
+        <div className="mt-4">
+          <ImageField initialUrl={values?.imageUrl} />
         </div>
       </section>
 

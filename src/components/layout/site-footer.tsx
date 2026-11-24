@@ -24,6 +24,7 @@ export async function SiteFooter() {
           links={[
             { label: nav("catalog"), href: "/catalogo" },
             { label: nav("combos"), href: "/combos" },
+            { label: nav("favorites"), href: "/favoritos" },
           ]}
         />
         <FooterColumn
@@ -32,6 +33,7 @@ export async function SiteFooter() {
             { label: t("how"), href: "/como-funciona" },
             { label: t("zones"), href: "/zonas" },
             { label: t("contact"), href: "/contacto" },
+            { label: nav("account"), href: "/cuenta" },
           ]}
         />
         <FooterColumn

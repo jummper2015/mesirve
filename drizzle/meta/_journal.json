@@ -22,6 +22,13 @@
       "when": 1795374476683,
       "tag": "0002_dazzling_molten_man",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795472292761,
+      "tag": "0003_fair_rhino",
+      "breakpoints": true
     }
   ]
 }

@@ -17,6 +17,8 @@ export const CATALOG_ERRORS: Record<string, string> = {
   slug: "El enlace debe usar minúsculas, números y guiones.",
   slug_taken: "Ya existe otro registro con ese enlace.",
   price: "El precio no es válido. Usa hasta dos decimales, por ejemplo 3,80.",
+  compare:
+    "El precio anterior debe ser mayor que el precio actual (o dejarse vacío).",
   number: "Revisa los números: deben ser enteros dentro del rango.",
   url: "La imagen debe ser una URL http(s) o una ruta del sitio.",
   category: "La categoría elegida no existe.",

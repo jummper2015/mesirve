@@ -28,6 +28,38 @@ function usd(cents: number) {
   }).format(cents / 100);
 }
 
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+function ProductThumb({ row }: { row: AdminProductRow }) {
+  if (row.imageUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={row.imageUrl}
+        alt=""
+        loading="lazy"
+        className="size-10 shrink-0 rounded-lg border border-line object-cover"
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden
+      className="grid size-10 shrink-0 place-items-center rounded-lg bg-cream font-mono text-[10px] font-semibold text-muted"
+    >
+      {initials(row.nameEs)}
+    </span>
+  );
+}
+
 function readStatus(value: string | undefined): ProductStatusFilter {
   return value === "disponibles" || value === "agotados" || value === "ocultos"
     ? value
@@ -255,15 +287,20 @@ export default async function AdminProductsPage({
                     className="border-b border-line/70 text-[12.5px] last:border-0 hover:bg-cream/40"
                   >
                     <td className="px-4 py-3.5 align-top">
-                      <Link
-                        href={`/admin/catalogo/${row.id}`}
-                        className="font-medium text-ink hover:text-brand"
-                      >
-                        {row.nameEs}
-                      </Link>
-                      <p className="mt-0.5 font-mono text-[11px] text-muted">
-                        {row.slug}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <ProductThumb row={row} />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/admin/catalogo/${row.id}`}
+                            className="font-medium text-ink hover:text-brand"
+                          >
+                            {row.nameEs}
+                          </Link>
+                          <p className="mt-0.5 font-mono text-[11px] text-muted">
+                            {row.slug}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 align-top text-muted">
                       {row.categoryName ?? "Sin categoría"}
@@ -321,16 +358,19 @@ export default async function AdminProductsPage({
                 className="rounded-card border border-line bg-surface p-4"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/admin/catalogo/${row.id}`}
-                      className="block truncate text-[14px] font-semibold text-ink"
-                    >
-                      {row.nameEs}
-                    </Link>
-                    <p className="mt-0.5 truncate text-[11px] text-muted">
-                      {row.categoryName ?? "Sin categoría"}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ProductThumb row={row} />
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/catalogo/${row.id}`}
+                        className="block truncate text-[14px] font-semibold text-ink"
+                      >
+                        {row.nameEs}
+                      </Link>
+                      <p className="mt-0.5 truncate text-[11px] text-muted">
+                        {row.categoryName ?? "Sin categoría"}
+                      </p>
+                    </div>
                   </div>
                   <ProductStatusBadge row={row} />
                 </div>

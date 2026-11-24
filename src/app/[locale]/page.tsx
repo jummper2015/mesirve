@@ -27,6 +27,12 @@ export default async function HomePage() {
   const categories = allCategories.filter((category) =>
     products.some((item) => item.categorySlug === category.slug),
   );
+  const offers = products.filter(
+    (item) =>
+      item.compareAtPriceUsdCents !== null &&
+      item.compareAtPriceUsdCents !== undefined &&
+      item.compareAtPriceUsdCents > item.priceUsdCents,
+  );
   const builderSteps = h.raw("builderSteps") as string[];
   const trust = [h("trustOne"), h("trustTwo"), h("trustThree")];
 
@@ -134,6 +140,37 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Ofertas */}
+      {offers.length > 0 ? (
+        <section className="border-y border-line bg-brand-soft/30">
+          <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">
+            <SectionHead
+              title={h("offersTitle")}
+              subtitle={h("offersSubtitle")}
+              action={
+                <Link
+                  href="/catalogo"
+                  className="group inline-flex items-center gap-1 text-sm font-medium text-brand"
+                >
+                  {h("seeAll")}
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              }
+            />
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {offers.map((item) => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  locale={locale}
+                  href={`/catalogo/${item.slug}`}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* Categories */}
       <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">

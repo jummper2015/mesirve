@@ -8,7 +8,8 @@
     "catalog": "Catálogo",
     "combos": "Combos",
     "orders": "Pedidos",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "favorites": "Favoritos"
   },
   "header": {
     "cart": "Carrito",
@@ -44,6 +45,8 @@
     ],
     "availableTitle": "Disponible hoy",
     "availableSubtitle": "Lo que podemos llevarte en la próxima franja.",
+    "offersTitle": "Ofertas de la semana",
+    "offersSubtitle": "Precios rebajados por tiempo limitado, con entrega en Granma.",
     "categoriesTitle": "Explora por categoría",
     "categoriesSubtitle": "Todo lo que tenemos disponible hoy.",
     "howTitle": "Cómo funciona",
@@ -77,6 +80,19 @@
     "clear": "Limpiar filtros",
     "categories": "Categorías"
   },
+  "favorites": {
+    "eyebrow": "Favoritos",
+    "title": "Lo que guardaste",
+    "subtitle": "Tus platos favoritos quedan en este dispositivo, sin crear cuenta.",
+    "count": "{count, plural, one {# producto guardado} other {# productos guardados}}",
+    "empty": "Aún no tienes favoritos",
+    "emptyBody": "Toca el corazón de un producto y lo encontrarás aquí la próxima vez.",
+    "browse": "Ver el catálogo",
+    "added": "Guardado en favoritos",
+    "removed": "Quitado de favoritos",
+    "addAria": "Guardar {name} en favoritos",
+    "removeAria": "Quitar {name} de favoritos"
+  },
   "notFound": {
     "title": "Esta página no existe",
     "body": "Puede que el enlace haya cambiado o que el producto ya no esté disponible. Te llevamos de vuelta a la tienda.",
@@ -91,7 +107,9 @@
     "order": "Pedir por WhatsApp",
     "required": "Elige al menos {count}",
     "note": "Confirmamos disponibilidad y zona por WhatsApp antes de cobrar.",
-    "add": "Agregar al carrito"
+    "add": "Agregar al carrito",
+    "related": "También te puede gustar",
+    "relatedSubtitle": "Otras opciones de la misma categoría, listas para el mismo envío."
   },
   "combos": {
     "title": "Combos para compartir",

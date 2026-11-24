@@ -96,6 +96,10 @@ export default async function EditProductPage({
             descriptionEs: product.descriptionEs ?? "",
             descriptionEn: product.descriptionEn ?? "",
             price: (product.priceUsdCents / 100).toFixed(2),
+            compareAt:
+              product.compareAtPriceUsdCents === null
+                ? ""
+                : (product.compareAtPriceUsdCents / 100).toFixed(2),
             imageUrl: product.imageUrl ?? "",
             categoryId: product.categoryId ?? "",
             maxPerOrder:

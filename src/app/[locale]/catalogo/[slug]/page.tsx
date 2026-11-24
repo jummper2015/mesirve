@@ -2,11 +2,13 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { FavoriteButton } from "@/components/catalog/favorite-button";
+import { ItemCard } from "@/components/catalog/item-card";
 import { ProductOrderPanel } from "@/components/catalog/product-order-panel";
-import { DishArt } from "@/components/ui/dish-art";
+import { DishImage } from "@/components/ui/dish-image";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getProductBySlug } from "@/lib/queries";
+import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,11 @@ export default async function ProductPage({
 
   if (!product) notFound();
 
+  const related = await getRelatedProducts(
+    product.item.id,
+    product.categoryId,
+  );
+
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("productPage");
   const whatsapp =
@@ -56,11 +63,21 @@ export default async function ProductPage({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
         <div>
-          <DishArt
-            tint={product.item.tint}
-            monogram={product.item.monogram}
-            className="aspect-[4/3] w-full"
-          />
+          <div className="relative">
+            <DishImage
+              imageUrl={product.item.imageUrl}
+              alt={product.item.name[locale]}
+              tint={product.item.tint}
+              monogram={product.item.monogram}
+              priority
+              className="aspect-[4/3] w-full"
+            />
+            <FavoriteButton
+              productId={product.item.id}
+              name={product.item.name[locale]}
+              className="absolute right-4 top-4 size-10"
+            />
+          </div>
           <p className="mt-4 text-[13px] leading-relaxed text-muted">
             {t("note")}
           </p>
@@ -87,6 +104,8 @@ export default async function ProductPage({
               slug: product.item.slug,
               name: product.item.name,
               priceUsdCents: product.item.priceUsdCents,
+              compareAtPriceUsdCents: product.item.compareAtPriceUsdCents,
+              imageUrl: product.item.imageUrl,
               tint: product.item.tint,
               monogram: product.item.monogram,
             }}
@@ -97,6 +116,25 @@ export default async function ProductPage({
           />
         </div>
       </div>
+
+      {related.length > 0 ? (
+        <section className="mt-14 border-t border-line pt-10 lg:mt-20">
+          <h2 className="font-display text-[26px] font-semibold tracking-tight text-ink sm:text-3xl">
+            {t("related")}
+          </h2>
+          <p className="mt-1.5 text-sm text-muted">{t("relatedSubtitle")}</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                locale={locale}
+                href={`/catalogo/${item.slug}`}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }
