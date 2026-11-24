@@ -82,7 +82,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 
 ## Fase 4 — Puntos y referidos · 0%
 
-## Fase 5 — Backoffice · 75%
+## Fase 5 — Backoffice · 95%
 
 - [x] Login de admin único (rol `is_admin`)
 - [x] CRUD de categorías: slug único, nombre es/en, orden, activa
@@ -93,7 +93,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Alta y edición con validación en servidor: slug duplicado, precio inválido, nombre vacío, números fuera de rango
 - [x] Archivar sin borrar: `isActive` oculta, `isAvailable` marca agotado; una categoría inactiva oculta sus productos
 - [x] Botones rápidos «Agotar/Reponer» y «Activar/Desactivar» en las listas
-- [ ] Alta masiva desde CSV/Excel (catálogo de ~200)
+- [x] Importación masiva CSV con plantilla, vista previa, validación por fila y escritura atómica (hasta 500 productos)
 
 ## Fase 6 — Endurecimiento y lanzamiento · 0%
 
@@ -170,6 +170,9 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 | 2026-11-24 | Los favoritos son del dispositivo (`localStorage`, clave `mesirve.favorites.v1`): no hay cuentas de comprador en el MVP |
 | 2026-11-24 | Una oferta es `compare_at_price_usd_cents` mayor que el precio actual; el descuento se calcula, no se guarda |
 | 2026-11-24 | Similares: misma categoría primero y se completa con otros productos visibles, sin repetir el actual (máximo 3) |
+| 2026-11-24 | Importación masiva por CSV (Excel guarda como CSV UTF-8): `nombre_es` y `precio_usd` son obligatorias; el `slug` identifica y actualiza, y si falta se genera del nombre |
+| 2026-11-24 | La importación valida todas las filas antes de escribir y guarda en una sola transacción: una fila mala no deja cambios a medias |
+| 2026-11-24 | Al actualizar solo se tocan las columnas presentes en el CSV; una celda vacía borra el valor nullable o vuelve a «sí» en disponible/activo |
 
 ## Notas técnicas
 
@@ -184,4 +187,6 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - `DishImage` usa `<img>` (no `next/image`) para no tener que autorizar cada dominio de foto; las dos reglas de ESLint están silenciadas con su motivo.
 - Las fotos sustituidas dejan objetos huérfanos en `product-images`; no se borran todavía para no romper filas guardadas. Limpieza pendiente.
 - Los favoritos se hidratan en cliente: `/favoritos` muestra el esqueleto un instante antes de leer `localStorage`.
+- La importación CSV comparte parser entre navegador y servidor (`src/lib/product-import.ts`); el servidor revalida siempre. Los productos nuevos se insertan en lote y las actualizaciones van en la misma transacción.
+- La importación acepta coma, punto y coma o tabulador como separador, coma o punto decimal y BOM de Excel; máximo 500 filas y 2 MB.
 - Los errores de escritura del catálogo se traducen por SQLSTATE caminando la cadena `cause` (Drizzle envuelve el error de `postgres`); un fallo desconocido se registra como `[admin-catalog] no se pudo guardar`.

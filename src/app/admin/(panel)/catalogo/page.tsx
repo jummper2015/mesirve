@@ -1,4 +1,4 @@
-import { ExternalLink, Plus, Search } from "lucide-react";
+import { ExternalLink, Plus, Search, Upload } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { toggleProductAvailability } from "@/app/actions/admin-catalog";
@@ -152,13 +152,25 @@ export default async function AdminProductsPage({
           </p>
         </div>
 
-        <Link
-          href="/admin/catalogo/nuevo"
-          className={cn(buttonStyles({ size: "md" }), "gap-1.5")}
-        >
-          <Plus className="size-4" strokeWidth={2} />
-          Nuevo producto
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/catalogo/importar"
+            className={cn(
+              buttonStyles({ variant: "outline", size: "md" }),
+              "gap-1.5",
+            )}
+          >
+            <Upload className="size-4" strokeWidth={2} />
+            Importar
+          </Link>
+          <Link
+            href="/admin/catalogo/nuevo"
+            className={cn(buttonStyles({ size: "md" }), "gap-1.5")}
+          >
+            <Plus className="size-4" strokeWidth={2} />
+            Nuevo producto
+          </Link>
+        </div>
       </div>
 
       <form
