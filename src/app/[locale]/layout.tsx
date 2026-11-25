@@ -11,6 +11,7 @@ import { CartProvider } from "@/lib/cart";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import "../globals.css";
 
 const fraunces = Fraunces({
@@ -48,6 +49,36 @@ export async function generateMetadata({
     metadataBase: new URL("https://mesirve.com"),
     title: t("title"),
     description: t("description"),
+    applicationName: "MESIRVE",
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      title: "MESIRVE",
+      statusBarStyle: "default",
+    },
+    formatDetection: {
+      email: false,
+      address: false,
+      telephone: false,
+    },
+    other: {
+      // Compatibilidad con iOS anteriores al soporte del manifest.
+      "apple-mobile-web-app-capable": "yes",
+    },
+    icons: {
+      icon: [
+        { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icons/icon.svg", type: "image/svg+xml" },
+      ],
+      apple: [
+        {
+          url: "/icons/apple-touch-icon.png",
+          sizes: "180x180",
+          type: "image/png",
+        },
+      ],
+      shortcut: ["/icons/favicon-32.png"],
+    },
     openGraph: {
       title: t("title"),
       description: t("description"),
@@ -93,6 +124,7 @@ export default async function LocaleLayout({
               <SiteFooter />
               <BottomNav />
               <Toaster position="top-center" richColors closeButton />
+              <RegisterServiceWorker />
             </CurrencyProvider>
           </CartProvider>
         </NextIntlClientProvider>

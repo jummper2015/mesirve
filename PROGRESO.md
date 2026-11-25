@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
+Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -25,7 +25,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [ ] Diseño del panel admin
 - [ ] Prototipo navegable aprobado
 
-## Fase 1 — Tienda pública · 55%
+## Fase 1 — Tienda pública · 60%
 
 - [x] Scaffold Next 16 + TS + Tailwind v4
 - [x] Design system en código (tokens + Button + Price + DishArt + Cloche)
@@ -44,7 +44,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Favoritos por dispositivo (`localStorage`) con corazón en tarjetas y ficha, y página `/favoritos`
 - [x] Ofertas: `compare_at_price_usd_cents` muestra −% y precio anterior; sección «Ofertas» en la home
 - [x] Fotos de producto: carga desde el backoffice a Supabase Storage y `DishImage` con respaldo `DishArt`
-- [ ] PWA (manifest, service worker, instalación)
+- [x] PWA (manifest, iconos, service worker, instalación y modo offline)
 - [ ] Fotos reales (sustituir `DishArt` en el catálogo)
 
 ## Fase 2 — Carrito y checkout · 85%
@@ -175,6 +175,7 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 | 2026-11-24 | La importación valida todas las filas antes de escribir y guarda en una sola transacción: una fila mala no deja cambios a medias |
 | 2026-11-24 | Al actualizar solo se tocan las columnas presentes en el CSV; una celda vacía borra el valor nullable o vuelve a «sí» en disponible/activo |
 | 2026-11-24 | Catálogo base de 200 productos en 11 categorías, generado como CSV editable (`data/catalogo-mesirve-200.csv`); las fotos se suben después y el CSV omite `imagen_url` para no borrarlas al reimportar |
+| 2026-11-25 | PWA: service worker propio en `public/sw.js`, registro solo en producción y navegaciones públicas con red primero y pantalla offline; backoffice, API, checkout, pedidos y cuenta nunca se cachean |
 
 ## Notas técnicas
 
@@ -193,3 +194,5 @@ Actualizado: 2026-11-24 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - La importación acepta coma, punto y coma o tabulador como separador, coma o punto decimal y BOM de Excel; máximo 500 filas y 2 MB.
 - Los errores de escritura del catálogo se traducen por SQLSTATE caminando la cadena `cause` (Drizzle envuelve el error de `postgres`); un fallo desconocido se registra como `[admin-catalog] no se pudo guardar`.
 - El catálogo base vive en `data/catalogo-mesirve-200.csv` (200 filas, 11 categorías, 18 ofertas); `data/categorias-mesirve.sql` crea las categorías en producción. Se importó en dev con el flujo real del admin: 195 creados y 5 actualizados.
+- La PWA usa `public/sw.js` con caché versionada (`mesirve-v1-*`): `/_next/static` e iconos son caché primero, las imágenes usan stale-while-revalidate y las páginas públicas red primero. Un 5xx de navegación se trata como falta de red para mostrar la última página buena o la pantalla offline.
+- El service worker se registra solo con `NODE_ENV=production`; en dev hay que registrarlo a mano desde DevTools. El manifest se sirve en `/manifest.webmanifest` y los iconos se regeneran con `npm run icons`.
