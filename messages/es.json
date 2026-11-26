@@ -295,6 +295,7 @@
     "paymentAmount": "Importe",
     "rateNote": "1 USD = {rate} {currency} · tasa congelada",
     "instructions": "Instrucciones",
+    "paymentDetails": "Datos para pagar",
     "proofNote": "Sube una foto o PDF, o envíalo por WhatsApp con el código {code}.",
     "proofTitle": "Comprobante de pago",
     "proofChoose": "Adjuntar captura o PDF",

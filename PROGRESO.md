@@ -19,10 +19,10 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Inventario de componentes
 - [x] Catálogo base de 200 productos en 11 categorías (revisión del cliente pendiente)
 - [ ] Fotos reales con guía (0/200)
-- [ ] Zonas y tarifas definitivas (placeholder: 6 municipios de Granma)
-- [ ] Datos de cobro por método (placeholder en seed)
-- [ ] Franjas y capacidad
-- [ ] Diseño del panel admin
+- [ ] Zonas y tarifas definitivas (el panel ya permite editarlas; faltan datos del cliente)
+- [x] Datos de cobro por método editables (faltan los datos reales)
+- [x] Franjas y capacidad editables (faltan horarios y capacidad reales)
+- [x] Diseño del panel admin
 - [ ] Prototipo navegable aprobado
 
 ## Fase 1 — Tienda pública · 60%
@@ -61,7 +61,7 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Recálculo de precios en el servidor (no se confía en el cliente) y código `MS-AAAA-NNNNNN`
 - [x] Página de seguimiento `/pedido/[id]`: estado, línea de tiempo, mapa, pago e instrucciones
 - [x] Moneda del pedido = moneda del método de pago; importe exacto con la tasa del día
-- [ ] Revisión de pago por el admin (Fase 3)
+- [x] Revisión de pago por el admin (Fase 3)
 - [x] Actualización de estados desde el backoffice (Fase 5)
 
 ## Fase 3 — Pagos y conciliación · 70%
@@ -82,7 +82,7 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 
 ## Fase 4 — Puntos y referidos · 0%
 
-## Fase 5 — Backoffice · 95%
+## Fase 5 — Backoffice · 100%
 
 - [x] Login de admin único (rol `is_admin`)
 - [x] CRUD de categorías: slug único, nombre es/en, orden, activa
@@ -95,6 +95,12 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Botones rápidos «Agotar/Reponer» y «Activar/Desactivar» en las listas
 - [x] Importación masiva CSV con plantilla, vista previa, validación por fila y escritura atómica (hasta 500 productos)
 - [x] Catálogo base de 200 productos importado por CSV (195 creados, 5 actualizados)
+- [x] Panel de operación `/admin/operacion` con resumen, avisos y accesos a tarifas, zonas, franjas y pagos
+- [x] Tarifas de cambio manuales: alta/actualización por moneda y fecha, historial y tasa vigente
+- [x] Zonas de entrega: tarifa, orden y activar/desactivar; sin borrado destructivo
+- [x] Franjas de entrega: fecha, horario, capacidad, ocupación y activar/desactivar
+- [x] Métodos de pago: etiquetas, proveedor, moneda, país, instrucciones, datos de cobro, comprobante y orden
+- [x] Datos de cobro visibles en el seguimiento del pedido en español e inglés
 
 ## Fase 6 — Endurecimiento y lanzamiento · 0%
 
@@ -107,7 +113,7 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Migración `0002_dazzling_molten_man.sql`: `orders.delivery_lat/lng` para el pin de entrega
 - [x] Migración `0003_fair_rhino.sql`: `products.compare_at_price_usd_cents` para ofertas
 - [x] Migración aplicada a Supabase (PostgreSQL 17.12, us-east-2)
-- [x] Seed ejecutado: 4 productos, 3 combos, 4 categorías, 6 zonas, 6 métodos de pago, 30 franjas de entrega
+- [x] Seed inicial + catálogo base importado: 200 productos, 11 categorías, 6 zonas, 6 métodos de pago y franjas de entrega
 - [x] RLS configurado: 28 tablas con políticas (`supabase/policies.sql`, `npm run db:policies`)
 
 ## Infraestructura
@@ -129,7 +135,8 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 |---|---|---|---|
 | Revisión del catálogo base + fotos (200) | cliente | Fase 1 | El catálogo base ya está cargado; faltan fotos y ajustes |
 | Zonas y tarifas reales | cliente | Fase 2 | Bloquea checkout |
-| Datos de cobro por método | cliente | Fase 3 | Bloquea conciliación |
+| Datos de cobro por método | cliente | Fase 3 | El panel ya permite cargarlos; bloquea conciliación |
+| Horarios y capacidad reales de entrega | cliente | Fase 2 | El panel ya permite editarlos; faltan valores definitivos |
 | WhatsApp real | cliente | Fase 2 | Los pedidos no llegan a nadie (hoy usa `5350000000`) |
 | Rastreo en vivo del courier | cliente | Fase 6 | Requiere que el courier comparta GPS desde su teléfono |
 | `gh auth login` | cliente | Fase 1 | Bloquea repo remoto |
@@ -176,6 +183,8 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 | 2026-11-24 | Al actualizar solo se tocan las columnas presentes en el CSV; una celda vacía borra el valor nullable o vuelve a «sí» en disponible/activo |
 | 2026-11-24 | Catálogo base de 200 productos en 11 categorías, generado como CSV editable (`data/catalogo-mesirve-200.csv`); las fotos se suben después y el CSV omite `imagen_url` para no borrarlas al reimportar |
 | 2026-11-25 | PWA: service worker propio en `public/sw.js`, registro solo en producción y navegaciones públicas con red primero y pantalla offline; backoffice, API, checkout, pedidos y cuenta nunca se cachean |
+| 2026-11-25 | El panel de operación edita tasas, zonas, franjas y métodos de pago sin SQL; no se borran registros referenciados, se activan/desactivan |
+| 2026-11-25 | Las tasas se guardan por moneda y fecha; la tienda usa la más reciente con fecha de hoy o anterior, así se puede programar una tasa futura |
 
 ## Notas técnicas
 
@@ -196,3 +205,8 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - El catálogo base vive en `data/catalogo-mesirve-200.csv` (200 filas, 11 categorías, 18 ofertas); `data/categorias-mesirve.sql` crea las categorías en producción. Se importó en dev con el flujo real del admin: 195 creados y 5 actualizados.
 - La PWA usa `public/sw.js` con caché versionada (`mesirve-v1-*`): `/_next/static` e iconos son caché primero, las imágenes usan stale-while-revalidate y las páginas públicas red primero. Un 5xx de navegación se trata como falta de red para mostrar la última página buena o la pantalla offline.
 - El service worker se registra solo con `NODE_ENV=production`; en dev hay que registrarlo a mano desde DevTools. El manifest se sirve en `/manifest.webmanifest` y los iconos se regeneran con `npm run icons`.
+- Las tasas usan el índice único `base + quote + effective_on`; el formulario hace upsert y `getFxRates` filtra `effective_on <= hoy` en La Habana para que una tasa programada no se aplique antes de tiempo.
+- Los datos de cobro se guardan en `payment_methods.account_data` como `{ detailsEs, detailsEn }`; el admin los edita como texto libre y el seguimiento del pedido los muestra en el idioma del comprador.
+- Zonas, franjas y métodos de pago no se borran desde el panel porque los pedidos los referencian; se activan/desactivan. El checkout filtra zonas activas, franjas activas con cupo y métodos activos.
+- El checkout no ofrece franjas de hoy que ya empezaron; el panel las marca «Finalizada». `cutoff_at` puede mantener una franja abierta más allá del inicio si se define.
+- El panel de operación revalida `/`, `/catalogo`, `/combos`, `/finalizar` y las rutas de operación tras cada cambio; las listas muestran pedidos por zona, ocupación de franjas y pagos por método.

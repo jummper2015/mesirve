@@ -50,6 +50,12 @@ export default async function AdminPanelLayout({
               >
                 Categorías
               </Link>
+              <Link
+                href="/admin/operacion"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Operación
+              </Link>
               <a
                 href="/"
                 target="_blank"
@@ -97,6 +103,12 @@ export default async function AdminPanelLayout({
               className="shrink-0 text-muted transition-colors hover:text-ink"
             >
               Categorías
+            </Link>
+            <Link
+              href="/admin/operacion"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Operación
             </Link>
             <a
               href="/"

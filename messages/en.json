@@ -295,6 +295,7 @@
     "paymentAmount": "Amount",
     "rateNote": "1 USD = {rate} {currency} · locked rate",
     "instructions": "Instructions",
+    "paymentDetails": "Payment details",
     "proofNote": "Upload a photo or PDF, or send it on WhatsApp with code {code}.",
     "proofTitle": "Payment proof",
     "proofChoose": "Attach screenshot or PDF",

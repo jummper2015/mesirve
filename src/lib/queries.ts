@@ -7,6 +7,7 @@ import {
   ilike,
   inArray,
   isNull,
+  lte,
   ne,
   notInArray,
   or,
@@ -34,6 +35,7 @@ import {
   zones,
 } from "@/db/schema";
 import type { CatalogItem, Category, Zone } from "./catalog";
+import { havanaNow, havanaToday } from "./havana";
 
 const TINTS = [
   "from-[#f7d9c4] to-[#eeb892]",
@@ -112,6 +114,7 @@ export const getFxRates = cache(async (): Promise<Record<string, number>> => {
   const rows = await db
     .select({ quote: fxRates.quote, rate: fxRates.rate })
     .from(fxRates)
+    .where(lte(fxRates.effectiveOn, havanaToday()))
     .orderBy(desc(fxRates.effectiveOn));
 
   const rates: Record<string, number> = { USD: 1 };
@@ -633,9 +636,8 @@ export type CheckoutOptions = {
 
 /** Todo lo que necesita el checkout: zonas, franjas con cupo y medios de pago. */
 export async function getCheckoutOptions(): Promise<CheckoutOptions> {
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Havana",
-  }).format(new Date());
+  const now = havanaNow();
+  const nowInstant = new Date();
 
   const [zoneRows, slotRows, methodRows, rates] = await Promise.all([
     db
@@ -655,12 +657,13 @@ export async function getCheckoutOptions(): Promise<CheckoutOptions> {
         start: deliverySlots.startTime,
         end: deliverySlots.endTime,
         capacity: deliverySlots.capacity,
+        cutoffAt: deliverySlots.cutoffAt,
       })
       .from(deliverySlots)
       .where(
         and(
           eq(deliverySlots.isActive, true),
-          gte(deliverySlots.deliveryDate, today),
+          gte(deliverySlots.deliveryDate, now.date),
         ),
       )
       .orderBy(asc(deliverySlots.deliveryDate), asc(deliverySlots.startTime))
@@ -705,6 +708,17 @@ export async function getCheckoutOptions(): Promise<CheckoutOptions> {
   );
 
   const slots: CheckoutSlot[] = slotRows
+    .filter((slot) => {
+      // Una franja de hoy ya empezada o terminada no se ofrece. `cutoffAt`
+      // permite cerrarla antes o mantenerla abierta si el admin lo define.
+      if (slot.date < now.date) return false;
+      if (slot.date === now.date && slot.end.slice(0, 5) <= now.time) {
+        return false;
+      }
+      if (slot.date > now.date) return true;
+      if (slot.cutoffAt && slot.cutoffAt > nowInstant) return true;
+      return slot.start.slice(0, 5) > now.time;
+    })
     .map((slot) => ({
       id: slot.id,
       date: slot.date,
@@ -770,6 +784,7 @@ export type OrderView = {
     methodCode: string;
     instructionsEs: string | null;
     instructionsEn: string | null;
+    accountData: unknown;
     labelEs: string;
     labelEn: string;
   } | null;
@@ -845,6 +860,7 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
         methodCode: paymentMethods.code,
         instructionsEs: paymentMethods.instructionsEs,
         instructionsEn: paymentMethods.instructionsEn,
+        accountData: paymentMethods.accountData,
         labelEs: paymentMethods.labelEs,
         labelEn: paymentMethods.labelEn,
       })

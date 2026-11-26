@@ -8,6 +8,7 @@ import { TrackingRefresh } from "@/components/orders/tracking-refresh";
 import { buttonStyles } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { paymentDetailsForLocale } from "@/lib/payment-details";
 import { getOrderById, type OrderView } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { storeWhatsAppNumber, whatsappUrl } from "@/lib/whatsapp";
@@ -139,6 +140,10 @@ export default async function OrderPage({
     ? activeLocale === "es"
       ? order.payment.instructionsEs
       : order.payment.instructionsEn
+    : null;
+
+  const accountDetails = order.payment
+    ? paymentDetailsForLocale(order.payment.accountData, activeLocale)
     : null;
 
   const amountLabel = order.payment
@@ -438,6 +443,17 @@ export default async function OrderPage({
                     </p>
                     <p className="mt-1 whitespace-pre-line text-[12.5px] leading-relaxed text-ink">
                       {instructions}
+                    </p>
+                  </div>
+                ) : null}
+
+                {accountDetails ? (
+                  <div className="mt-4">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                      {t("paymentDetails")}
+                    </p>
+                    <p className="mt-1 whitespace-pre-line text-[12.5px] leading-relaxed text-ink">
+                      {accountDetails}
                     </p>
                   </div>
                 ) : null}
