@@ -66,6 +66,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
       changeFrequency: "monthly",
     }),
+    ...localizedEntries({
+      path: "/como-funciona",
+      priority: 0.7,
+      changeFrequency: "monthly",
+    }),
+    ...localizedEntries({
+      path: "/contacto",
+      priority: 0.6,
+      changeFrequency: "monthly",
+    }),
   ];
 
   try {
