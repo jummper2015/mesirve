@@ -164,6 +164,25 @@
     "backHome": "Volver al inicio",
     "loading": "Cargando…"
   },
+  "zonesPage": {
+    "eyebrow": "Cobertura",
+    "title": "Entregamos en todo Granma",
+    "subtitle": "Tarifa fija por municipio, sin cargos por distancia ni sorpresas al final.",
+    "feeLabel": "Envío",
+    "feeNote": "Tarifa fija por entrega en el municipio.",
+    "empty": "No hay zonas activas en este momento",
+    "emptyBody": "Escríbenos y coordinamos la entrega.",
+    "howTitle": "Cómo elegir tu zona",
+    "howStep1": "Elige el municipio de quien recibe.",
+    "howStep2": "El envío se suma al total antes de pagar.",
+    "howStep3": "Confirmamos la dirección exacta por WhatsApp.",
+    "noteTitle": "¿No ves tu municipio?",
+    "noteBody": "Trabajamos en toda la provincia. Escríbenos con la dirección y te confirmamos cobertura y horario.",
+    "catalog": "Ver catálogo",
+    "whatsapp": "Preguntar por mi zona",
+    "priceNote": "Precios en USD; el total se cobra en la moneda que elijas.",
+    "count": "{count, plural, one {# municipio activo} other {# municipios activos}}"
+  },
   "errorPage": {
     "title": "No pudimos cargar esta página",
     "body": "Puede ser un problema momentáneo de conexión. Tu carrito y tus favoritos siguen guardados en este dispositivo.",

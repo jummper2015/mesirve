@@ -164,6 +164,25 @@
     "backHome": "Back to home",
     "loading": "Loading…"
   },
+  "zonesPage": {
+    "eyebrow": "Coverage",
+    "title": "We deliver across Granma",
+    "subtitle": "A flat fee per municipality, with no distance surcharges or surprises at the end.",
+    "feeLabel": "Delivery",
+    "feeNote": "Flat fee for delivery in the municipality.",
+    "empty": "There are no active zones right now",
+    "emptyBody": "Message us and we will arrange the delivery.",
+    "howTitle": "How to choose your zone",
+    "howStep1": "Pick the municipality of the person receiving.",
+    "howStep2": "Delivery is added to the total before you pay.",
+    "howStep3": "We confirm the exact address over WhatsApp.",
+    "noteTitle": "Don't see your municipality?",
+    "noteBody": "We work across the whole province. Send us the address and we will confirm coverage and timing.",
+    "catalog": "Browse the catalog",
+    "whatsapp": "Ask about my zone",
+    "priceNote": "Prices in USD; the total is charged in the currency you choose.",
+    "count": "{count, plural, one {# active municipality} other {# active municipalities}}"
+  },
   "errorPage": {
     "title": "We couldn't load this page",
     "body": "This may be a temporary connection problem. Your cart and favorites are still saved on this device.",

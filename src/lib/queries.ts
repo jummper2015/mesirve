@@ -126,6 +126,19 @@ export const getFxRates = cache(async (): Promise<Record<string, number>> => {
   return rates;
 });
 
+/** Zonas activas de entrega, con su tarifa fija en USD. */
+export const getZones = cache(async (): Promise<Zone[]> => {
+  return db
+    .select({
+      id: zones.id,
+      name: zones.name,
+      feeUsdCents: zones.feeUsdCents,
+    })
+    .from(zones)
+    .where(eq(zones.isActive, true))
+    .orderBy(asc(zones.sortOrder), asc(zones.name));
+});
+
 export const getCategories = cache(async (): Promise<Category[]> => {
   const rows = await db
     .select({
@@ -564,7 +577,7 @@ export async function getCombosPage(): Promise<CombosPage> {
 }
 
 export async function getStorefront() {
-  const [productItems, comboRows, categoryList, zoneRows, rates] =
+  const [productItems, comboRows, categoryList, zoneList, rates] =
     await Promise.all([
       getCatalog(),
 
@@ -590,17 +603,7 @@ export async function getStorefront() {
         .orderBy(asc(combos.sortOrder)),
 
       getCategories(),
-
-      db
-        .select({
-          id: zones.id,
-          name: zones.name,
-          feeUsdCents: zones.feeUsdCents,
-        })
-        .from(zones)
-        .where(eq(zones.isActive, true))
-        .orderBy(asc(zones.sortOrder)),
-
+      getZones(),
       getFxRates(),
     ]);
 
@@ -616,8 +619,6 @@ export async function getStorefront() {
     tint: tintFor(row.slug),
     monogram: monogram(row.nameEs),
   }));
-
-  const zoneList: Zone[] = zoneRows;
 
   return {
     products: productItems,

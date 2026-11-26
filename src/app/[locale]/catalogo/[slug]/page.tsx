@@ -37,12 +37,12 @@ export async function generateMetadata({
   return {
     title: `${name} · MESIRVE`,
     description,
-    alternates: localeAlternates(path),
+    alternates: localeAlternates(language, path),
     openGraph: {
       title: `${name} · MESIRVE`,
       description,
       type: "website",
-      url: localeAlternates(path).canonical,
+      url: localeAlternates(language, path).canonical,
       ...(image ? { images: [{ url: image, alt: name }] } : {}),
     },
   };

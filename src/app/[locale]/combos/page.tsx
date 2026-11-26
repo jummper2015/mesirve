@@ -25,11 +25,11 @@ export async function generateMetadata({
   return {
     title: `${t("title")} · MESIRVE`,
     description: t("subtitle"),
-    alternates: localeAlternates("/combos"),
+    alternates: localeAlternates(locale, "/combos"),
     openGraph: {
       title: `${t("title")} · MESIRVE`,
       description: t("subtitle"),
-      url: localeAlternates("/combos").canonical,
+      url: localeAlternates(locale, "/combos").canonical,
     },
   };
 }

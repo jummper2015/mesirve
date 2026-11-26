@@ -44,6 +44,7 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 - [x] Favoritos por dispositivo (`localStorage`) con corazón en tarjetas y ficha, y página `/favoritos`
 - [x] Ofertas: `compare_at_price_usd_cents` muestra −% y precio anterior; sección «Ofertas» en la home
 - [x] Fotos de producto: carga desde el backoffice a Supabase Storage y `DishImage` con respaldo `DishArt`
+- [x] Página `/zonas` con las tarifas activas desde la base y CTA a WhatsApp
 - [x] PWA (manifest, iconos, service worker, instalación y modo offline)
 - [ ] Fotos reales (sustituir `DishArt` en el catálogo)
 
@@ -232,3 +233,5 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 - Los límites de error usan `retry()` (Next 16), no `reset()`. `global-error.tsx` no hereda estilos: usa estilos en línea y un mensaje bilingüe.
 - Las cabeceras de `next.config.ts` pueden no aparecer en dev hasta reiniciar el servidor; en el build de producción se verificaron `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS y `X-Robots-Tag` en admin/API.
 - `/api/health` consulta `select 1` y devuelve latencia y commit de Vercel; no debe cachearse.
+- `/zonas` comparte `getZones` con la home: una zona desactivada desaparece de la página pública y del checkout, pero los pedidos anteriores conservan su tarifa.
+- Los canonical de `/en` son autorreferentes (`/en/...`); `x-default` apunta a la versión española. Así Google no consolida el inglés bajo la URL española.

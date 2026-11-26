@@ -45,10 +45,14 @@ export function localePath(locale: string, path = "/"): string {
   return `/${locale}${normalized === "/" ? "" : normalized}`;
 }
 
-/** Alternates para metadata: canonical + hreflang de las dos versiones. */
-export function localeAlternates(path = "/") {
+/**
+ * Alternates para metadata: canonical autorreferente en el idioma actual y
+ * hreflang de las dos versiones. Un canonical global a español perjudicaría
+ * la indexación de /en.
+ */
+export function localeAlternates(locale: string, path = "/") {
   return {
-    canonical: localePath(routing.defaultLocale, path),
+    canonical: localePath(locale, path),
     languages: {
       es: localePath("es", path),
       en: localePath("en", path),

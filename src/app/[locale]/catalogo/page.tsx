@@ -58,11 +58,11 @@ export async function generateMetadata({
   return {
     title: `${t("title")} · MESIRVE`,
     description: t("subtitle"),
-    alternates: localeAlternates(canonicalPath),
+    alternates: localeAlternates(locale, canonicalPath),
     openGraph: {
       title: `${t("title")} · MESIRVE`,
       description: t("subtitle"),
-      url: localeAlternates(canonicalPath).canonical,
+      url: localeAlternates(locale, canonicalPath).canonical,
     },
     ...(query ? { robots: { index: false, follow: true } } : {}),
   };

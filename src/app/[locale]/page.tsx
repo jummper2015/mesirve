@@ -34,11 +34,11 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("description"),
-    alternates: localeAlternates("/"),
+    alternates: localeAlternates(locale, "/"),
     openGraph: {
       title: t("title"),
       description: t("description"),
-      url: localeAlternates("/").canonical,
+      url: localeAlternates(locale, "/").canonical,
     },
   };
 }
