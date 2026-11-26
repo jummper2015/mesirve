@@ -5,10 +5,12 @@ import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { ItemCard } from "@/components/catalog/item-card";
 import { ProductOrderPanel } from "@/components/catalog/product-order-panel";
+import { JsonLd } from "@/components/seo/json-ld";
 import { DishImage } from "@/components/ui/dish-image";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
+import { absoluteUrl, localeAlternates, localePath } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +27,24 @@ export async function generateMetadata({
   if (!product) return { title: "MESIRVE" };
 
   const language = (locale === "en" ? "en" : "es") as Locale;
+  const name = product.item.name[language];
+  const description = product.item.description[language];
+  const path = `/catalogo/${slug}`;
+  const image = product.item.imageUrl
+    ? absoluteUrl(product.item.imageUrl)
+    : null;
+
   return {
-    title: `${product.item.name[language]} · MESIRVE`,
-    description: product.item.description[language],
+    title: `${name} · MESIRVE`,
+    description,
+    alternates: localeAlternates(path),
+    openGraph: {
+      title: `${name} · MESIRVE`,
+      description,
+      type: "website",
+      url: localeAlternates(path).canonical,
+      ...(image ? { images: [{ url: image, alt: name }] } : {}),
+    },
   };
 }
 
@@ -48,11 +65,67 @@ export default async function ProductPage({
 
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("productPage");
+  const nav = await getTranslations("nav");
   const whatsapp =
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || "5350000000";
 
+  const name = product.item.name[locale];
+  const description = product.item.description[locale];
+  const productPath = `/catalogo/${slug}`;
+  const productUrl = absoluteUrl(localePath(locale, productPath));
+  const image = product.item.imageUrl
+    ? absoluteUrl(product.item.imageUrl)
+    : null;
+
+  const productJsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    sku: product.item.slug,
+    brand: { "@type": "Brand", name: "MESIRVE" },
+    offers: {
+      "@type": "Offer",
+      url: productUrl,
+      priceCurrency: "USD",
+      price: (product.item.priceUsdCents / 100).toFixed(2),
+      availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  };
+
+  if (description) productJsonLd.description = description;
+  if (image) productJsonLd.image = [image];
+  if (product.category) productJsonLd.category = product.category.name[locale];
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: nav("home"),
+        item: absoluteUrl(localePath(locale, "/")),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: nav("catalog"),
+        item: absoluteUrl(localePath(locale, "/catalogo")),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name,
+        item: productUrl,
+      },
+    ],
+  };
+
   return (
     <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-6 sm:px-6 lg:pt-10">
+      <JsonLd data={[productJsonLd, breadcrumbJsonLd]} />
+
       <Link
         href="/catalogo"
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted transition-colors hover:text-ink"

@@ -49,6 +49,7 @@
     "offersSubtitle": "Precios rebajados por tiempo limitado, con entrega en Granma.",
     "categoriesTitle": "Explora por categoría",
     "categoriesSubtitle": "Todo lo que tenemos disponible hoy.",
+    "categoryCount": "{count, plural, one {# producto} other {# productos}}",
     "howTitle": "Cómo funciona",
     "howSubtitle": "Tres pasos, sin fricción y sin sorpresas en el precio final.",
     "howStep1Title": "Elige y arma",
@@ -160,7 +161,15 @@
   "common": {
     "comingSoon": "Estamos construyendo esta sección",
     "comingSoonBody": "Ya está planificada. Vuelve pronto o escríbenos por WhatsApp si necesitas algo ahora.",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "loading": "Cargando…"
+  },
+  "errorPage": {
+    "title": "No pudimos cargar esta página",
+    "body": "Puede ser un problema momentáneo de conexión. Tu carrito y tus favoritos siguen guardados en este dispositivo.",
+    "retry": "Reintentar",
+    "home": "Volver al inicio",
+    "digest": "Referencia del error"
   },
   "footer": {
     "tagline": "De tu país a su mesa.",

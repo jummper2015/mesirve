@@ -49,6 +49,7 @@
     "offersSubtitle": "Limited-time prices, delivered in Granma.",
     "categoriesTitle": "Browse by category",
     "categoriesSubtitle": "Everything available today.",
+    "categoryCount": "{count, plural, one {# product} other {# products}}",
     "howTitle": "How it works",
     "howSubtitle": "Three steps, no friction and no surprises at the final price.",
     "howStep1Title": "Choose and build",
@@ -160,7 +161,15 @@
   "common": {
     "comingSoon": "We are building this section",
     "comingSoonBody": "It is already planned. Check back soon or message us on WhatsApp if you need something now.",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "loading": "Loading…"
+  },
+  "errorPage": {
+    "title": "We couldn't load this page",
+    "body": "This may be a temporary connection problem. Your cart and favorites are still saved on this device.",
+    "retry": "Try again",
+    "home": "Back to home",
+    "digest": "Error reference"
   },
   "footer": {
     "tagline": "From your country to their table.",

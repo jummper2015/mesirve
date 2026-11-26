@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
+Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -102,7 +102,19 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - [x] Métodos de pago: etiquetas, proveedor, moneda, país, instrucciones, datos de cobro, comprobante y orden
 - [x] Datos de cobro visibles en el seguimiento del pedido en español e inglés
 
-## Fase 6 — Endurecimiento y lanzamiento · 0%
+## Fase 6 — Endurecimiento y lanzamiento · 30%
+
+- [x] SEO técnico: `robots.txt`, sitemap bilingüe, canonical/hreflang y JSON-LD de producto, organización y breadcrumbs
+- [x] Metadatos por página: home, catálogo, categoría, producto y combos; búsquedas internas con `noindex`
+- [x] Estados de error con reintento en tienda y admin, más un error global bilingüe
+- [x] Skeletons de carga para tienda, catálogo, ficha de producto y panel
+- [x] Cabeceras de seguridad base y HSTS solo en producción
+- [x] Health check `/api/health` para uptime y smoke test de despliegue
+- [ ] Content Security Policy con nonce
+- [ ] Rate limiting en pedidos, comprobantes y geocoding
+- [ ] Sentry (falta DSN) y alertas
+- [ ] Tests unitarios/E2E y CI
+- [ ] Checklist de despliegue y rollback
 
 ---
 
@@ -185,6 +197,11 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 | 2026-11-25 | PWA: service worker propio en `public/sw.js`, registro solo en producción y navegaciones públicas con red primero y pantalla offline; backoffice, API, checkout, pedidos y cuenta nunca se cachean |
 | 2026-11-25 | El panel de operación edita tasas, zonas, franjas y métodos de pago sin SQL; no se borran registros referenciados, se activan/desactivan |
 | 2026-11-25 | Las tasas se guardan por moneda y fecha; la tienda usa la más reciente con fecha de hoy o anterior, así se puede programar una tasa futura |
+| 2026-11-26 | `NEXT_PUBLIC_SITE_URL` define metadataBase, canonical, sitemap y robots; si falta se usa `https://mesirve.com` |
+| 2026-11-26 | El layout ya no fija un canonical global: cada página declara el suyo para no marcar todo el sitio como la home |
+| 2026-11-26 | El sitemap se genera desde el catálogo con revalidación de 1 h; si Supabase falla conserva home, catálogo y combos |
+| 2026-11-26 | Cabeceras de seguridad base con HSTS solo en producción; la CSP con nonce queda pendiente |
+| 2026-11-26 | `/api/health` responde 200/503 sin exponer credenciales ni el error interno |
 
 ## Notas técnicas
 
@@ -210,3 +227,8 @@ Actualizado: 2026-11-25 · Fase actual: **5 (backoffice)** · MVP: 3 semanas
 - Zonas, franjas y métodos de pago no se borran desde el panel porque los pedidos los referencian; se activan/desactivan. El checkout filtra zonas activas, franjas activas con cupo y métodos activos.
 - El checkout no ofrece franjas de hoy que ya empezaron; el panel las marca «Finalizada». `cutoff_at` puede mantener una franja abierta más allá del inicio si se define.
 - El panel de operación revalida `/`, `/catalogo`, `/combos`, `/finalizar` y las rutas de operación tras cada cambio; las listas muestran pedidos por zona, ocupación de franjas y pagos por método.
+- `NEXT_PUBLIC_SITE_URL` debe apuntar al dominio real en Vercel. En local es `http://localhost:3000`; por eso el canonical y el sitemap del servidor de prueba en `3100` siguen mostrando ese host.
+- El sitemap se prerenderiza con revalidación de 1 h y consulta el catálogo en el build. Si Supabase falla, publica solo home, catálogo y combos en vez de devolver 500.
+- Los límites de error usan `retry()` (Next 16), no `reset()`. `global-error.tsx` no hereda estilos: usa estilos en línea y un mensaje bilingüe.
+- Las cabeceras de `next.config.ts` pueden no aparecer en dev hasta reiniciar el servidor; en el build de producción se verificaron `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS y `X-Robots-Tag` en admin/API.
+- `/api/health` consulta `select 1` y devuelve latencia y commit de Vercel; no debe cachearse.

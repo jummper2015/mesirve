@@ -4,6 +4,7 @@ import { ComboBuilder } from "@/components/combos/combo-builder";
 import { HouseComboCard } from "@/components/combos/house-combo-card";
 import type { Locale } from "@/i18n/routing";
 import { getCombosPage } from "@/lib/queries";
+import { localeAlternates } from "@/lib/site";
 import { storeWhatsAppNumber } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,12 @@ export async function generateMetadata({
   return {
     title: `${t("title")} · MESIRVE`,
     description: t("subtitle"),
+    alternates: localeAlternates("/combos"),
+    openGraph: {
+      title: `${t("title")} · MESIRVE`,
+      description: t("subtitle"),
+      url: localeAlternates("/combos").canonical,
+    },
   };
 }
 

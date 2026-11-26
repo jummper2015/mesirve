@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   ArrowRight,
   Check,
@@ -10,12 +11,37 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { ItemCard } from "@/components/catalog/item-card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Price } from "@/components/ui/price";
 import { getStorefront } from "@/lib/queries";
+import { absoluteUrl, localeAlternates, localePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: (locale === "en" ? "en" : "es") as Locale,
+    namespace: "meta",
+  });
+
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: localeAlternates("/"),
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      url: localeAlternates("/").canonical,
+    },
+  };
+}
 
 export default async function HomePage() {
   const h = await getTranslations("home");
@@ -35,9 +61,35 @@ export default async function HomePage() {
   );
   const builderSteps = h.raw("builderSteps") as string[];
   const trust = [h("trustOne"), h("trustTwo"), h("trustThree")];
+  const siteUrl = absoluteUrl(localePath(locale, "/"));
+  const catalogUrl = absoluteUrl(localePath(locale, "/catalogo"));
+
+  const siteJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "MESIRVE",
+      url: siteUrl,
+      logo: absoluteUrl("/icons/icon-512.png"),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "MESIRVE",
+      url: siteUrl,
+      inLanguage: locale,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${catalogUrl}?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
 
   return (
     <>
+      <JsonLd data={siteJsonLd} />
+
       {/* Hero */}
       <section className="relative">
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pb-14 pt-8 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-20 lg:pt-14">
@@ -186,14 +238,14 @@ export default async function HomePage() {
             return (
               <Link
                 key={category.slug}
-                href="/catalogo"
+                href={`/catalogo?categoria=${category.slug}`}
                 className="group flex flex-col justify-between rounded-card border border-line bg-surface p-4 transition-[border-color,box-shadow] hover:border-ink/15 hover:shadow-soft"
               >
                 <span className="text-[15px] font-semibold text-ink">
                   {category.name[locale]}
                 </span>
                 <span className="mt-6 text-xs text-muted">
-                  {count} {count === 1 ? "producto" : "productos"}
+                  {h("categoryCount", { count })}
                 </span>
               </Link>
             );

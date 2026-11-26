@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ItemCard } from "@/components/catalog/item-card";
@@ -5,6 +6,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCatalog, getCategories } from "@/lib/queries";
+import { localeAlternates } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +34,39 @@ const chipStyles =
   "inline-flex items-center rounded-full border px-4 py-2 text-[13px] font-medium transition-colors";
 const chipIdle = "border-line bg-surface text-muted hover:border-ink/20 hover:text-ink";
 const chipActive = "border-ink bg-ink text-cream";
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<CatalogSearchParams>;
+}): Promise<Metadata> {
+  const [{ locale }, queryParams] = await Promise.all([params, searchParams]);
+  const t = await getTranslations({
+    locale: (locale === "en" ? "en" : "es") as Locale,
+    namespace: "catalog",
+  });
+
+  const query = queryParams.q?.trim() || undefined;
+  const category = queryParams.categoria || undefined;
+  // Las búsquedas internas no compiten en Google; las categorías sí.
+  const canonicalPath = query
+    ? "/catalogo"
+    : catalogHref({ category });
+
+  return {
+    title: `${t("title")} · MESIRVE`,
+    description: t("subtitle"),
+    alternates: localeAlternates(canonicalPath),
+    openGraph: {
+      title: `${t("title")} · MESIRVE`,
+      description: t("subtitle"),
+      url: localeAlternates(canonicalPath).canonical,
+    },
+    ...(query ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default async function CatalogPage({
   searchParams,

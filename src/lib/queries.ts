@@ -189,6 +189,31 @@ function visibleProductConditions(): SQL[] {
   ];
 }
 
+/** Slugs públicos para el sitemap, sin pasar por las cachés de React. */
+export async function getSitemapData(): Promise<{
+  products: { slug: string; imageUrl: string | null }[];
+  categories: string[];
+}> {
+  const [productRows, categoryRows] = await Promise.all([
+    db
+      .select({ slug: products.slug, imageUrl: products.imageUrl })
+      .from(products)
+      .leftJoin(categories, eq(products.categoryId, categories.id))
+      .where(and(...visibleProductConditions()))
+      .orderBy(asc(products.sortOrder), asc(products.nameEs)),
+    db
+      .select({ slug: categories.slug })
+      .from(categories)
+      .where(eq(categories.isActive, true))
+      .orderBy(asc(categories.sortOrder)),
+  ]);
+
+  return {
+    products: productRows,
+    categories: categoryRows.map((row) => row.slug),
+  };
+}
+
 /** Productos de la misma categoría para la ficha; completa con otros si faltan. */
 export async function getRelatedProducts(
   productId: string,

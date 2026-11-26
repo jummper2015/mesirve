@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { getFxRates } from "@/lib/queries";
+import { SITE_NAME, getSiteUrl } from "@/lib/site";
 import { CurrencyProvider } from "@/lib/currency";
 import { CartProvider } from "@/lib/cart";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -46,14 +47,14 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "meta" });
 
   return {
-    metadataBase: new URL("https://mesirve.com"),
+    metadataBase: new URL(getSiteUrl()),
     title: t("title"),
     description: t("description"),
-    applicationName: "MESIRVE",
+    applicationName: SITE_NAME,
     manifest: "/manifest.webmanifest",
     appleWebApp: {
       capable: true,
-      title: "MESIRVE",
+      title: SITE_NAME,
       statusBarStyle: "default",
     },
     formatDetection: {
@@ -84,10 +85,12 @@ export async function generateMetadata({
       description: t("description"),
       type: "website",
       locale: locale === "es" ? "es_ES" : "en_US",
+      siteName: SITE_NAME,
     },
-    alternates: {
-      canonical: locale === "es" ? "/" : "/en",
-      languages: { es: "/", en: "/en" },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
     },
   };
 }
