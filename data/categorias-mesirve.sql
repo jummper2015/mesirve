@@ -5,10 +5,10 @@
 
 insert into categories (slug, name_es, name_en, icon, sort_order, is_active)
 values
-  ('platos',    'Platos',      'Mains',     null,         1, true),
-  ('bebidas',   'Bebidas',     'Drinks',    null,         2, true),
-  ('dulces',    'Dulces',      'Sweets',    null,         3, true),
-  ('despensa',  'Despensa',    'Pantry',    null,         4, true),
+  ('platos',    'Platos',      'Mains',     'utensils',   1, true),
+  ('bebidas',   'Bebidas',     'Drinks',    'cupsoda',    2, true),
+  ('dulces',    'Dulces',      'Sweets',    'candy',      3, true),
+  ('despensa',  'Despensa',    'Pantry',    'package',    4, true),
   ('postres',   'Postres',     'Desserts',  'cake',       5, true),
   ('carnes',    'Carnes',      'Meats',     'beef',       6, true),
   ('mariscos',  'Mariscos',    'Seafood',   'fish',       7, true),

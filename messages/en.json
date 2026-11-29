@@ -14,7 +14,8 @@
   "header": {
     "cart": "Cart",
     "cartAria": "Open cart",
-    "deliverTo": "Delivery in Cuba"
+    "deliverTo": "Delivering to",
+    "deliveryLocation": "Granma, Cuba"
   },
   "currency": {
     "label": "Currency"
@@ -26,6 +27,9 @@
     "eyebrow": "Pay from your country · Delivered in Cuba",
     "title": "From your country to their table.",
     "subtitle": "Pick products and combos, pay in your currency, and we bring the food to their door. No calls, no middlemen.",
+    "searchPlaceholder": "Search chicken, rice, sweets…",
+    "searchLabel": "Search the catalog",
+    "searchButton": "Search",
     "ctaPrimary": "Browse combos",
     "ctaSecondary": "How it works",
     "trustOne": "Pay in your currency",
@@ -45,6 +49,8 @@
     ],
     "availableTitle": "Available today",
     "availableSubtitle": "What we can deliver in the next window.",
+    "popularTitle": "Most ordered",
+    "popularSubtitle": "A selection of what is moving fastest this week.",
     "offersTitle": "This week's offers",
     "offersSubtitle": "Limited-time prices, delivered in Granma.",
     "categoriesTitle": "Browse by category",
@@ -79,12 +85,18 @@
     "empty": "Nothing matches that",
     "emptyBody": "Try another word or remove the category filter.",
     "clear": "Clear filters",
-    "categories": "Categories"
+    "categories": "Categories",
+    "combosEyebrow": "Featured combos",
+    "combosBody": "Fixed price and portions to share. Or build your own.",
+    "combosCta": "See combos",
+    "popularSearches": "Popular searches:",
+    "recentSearches": "Recent:",
+    "popularTerms": ["chicken", "rice", "pork", "fish", "sweets"]
   },
   "favorites": {
     "eyebrow": "Favorites",
     "title": "What you saved",
-    "subtitle": "Your favorite dishes stay on this device, no account needed.",
+    "subtitle": "Your favorite dishes stay on this device and sync when you create your account.",
     "count": "{count, plural, one {# saved product} other {# saved products}}",
     "empty": "No favorites yet",
     "emptyBody": "Tap the heart on a product and you'll find it here next time.",

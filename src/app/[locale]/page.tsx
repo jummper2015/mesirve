@@ -4,12 +4,14 @@ import {
   Check,
   Gift,
   MapPin,
+  Search,
   ShieldCheck,
   Truck,
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonStyles } from "@/components/ui/button";
+import { CategoryIcon } from "@/components/catalog/category-icon";
 import { ItemCard } from "@/components/catalog/item-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Price } from "@/components/ui/price";
@@ -53,12 +55,21 @@ export default async function HomePage() {
   const categories = allCategories.filter((category) =>
     products.some((item) => item.categorySlug === category.slug),
   );
-  const offers = products.filter(
-    (item) =>
-      item.compareAtPriceUsdCents !== null &&
-      item.compareAtPriceUsdCents !== undefined &&
-      item.compareAtPriceUsdCents > item.priceUsdCents,
-  );
+  const offers = products
+    .filter(
+      (item) =>
+        item.compareAtPriceUsdCents !== null &&
+        item.compareAtPriceUsdCents !== undefined &&
+        item.compareAtPriceUsdCents > item.priceUsdCents,
+    )
+    .slice(0, 4);
+  // La home no lista las 200 filas: muestra una selección curada y deriva
+  // el resto al catálogo. Los productos con foto van primero.
+  const popular = [...products]
+    .sort(
+      (a, b) => Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl)),
+    )
+    .slice(0, 8);
   const builderSteps = h.raw("builderSteps") as string[];
   const trust = [h("trustOne"), h("trustTwo"), h("trustThree")];
   const siteUrl = absoluteUrl(localePath(locale, "/"));
@@ -106,6 +117,31 @@ export default async function HomePage() {
             <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
               {h("subtitle")}
             </p>
+
+            <form
+              action={localePath(locale, "/catalogo")}
+              method="get"
+              role="search"
+              className="mt-6 flex w-full max-w-lg items-center gap-2"
+            >
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted"
+                  strokeWidth={2}
+                  aria-hidden
+                />
+                <input
+                  type="search"
+                  name="q"
+                  placeholder={h("searchPlaceholder")}
+                  aria-label={h("searchLabel")}
+                  className="h-12 w-full rounded-full border border-line bg-surface pl-11 pr-4 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
+                />
+              </div>
+              <button type="submit" className={buttonStyles({ size: "lg" })}>
+                {h("searchButton")}
+              </button>
+            </form>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href="/combos" className={buttonStyles({ size: "lg" })}>
@@ -166,11 +202,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Available today */}
+      {/* Populares: selección curada, no el catálogo completo */}
       <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">
         <SectionHead
-          title={h("availableTitle")}
-          subtitle={h("availableSubtitle")}
+          title={h("popularTitle")}
+          subtitle={h("popularSubtitle")}
           action={
             <Link
               href="/catalogo"
@@ -181,15 +217,25 @@ export default async function HomePage() {
             </Link>
           }
         />
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((item) => (
+        <div className="-mx-4 mt-7 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+          {popular.map((item) => (
             <ItemCard
               key={item.id}
               item={item}
               locale={locale}
               href={`/catalogo/${item.slug}`}
+              className="w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none"
             />
           ))}
+        </div>
+        <div className="mt-8 flex justify-center sm:hidden">
+          <Link
+            href="/catalogo"
+            className={cn(buttonStyles({ variant: "outline" }), "w-full max-w-xs")}
+          >
+            {h("seeAll")}
+            <ArrowRight className="size-4" />
+          </Link>
         </div>
       </section>
 
@@ -239,12 +285,15 @@ export default async function HomePage() {
               <Link
                 key={category.slug}
                 href={`/catalogo?categoria=${category.slug}`}
-                className="group flex flex-col justify-between rounded-card border border-line bg-surface p-4 transition-[border-color,box-shadow] hover:border-ink/15 hover:shadow-soft"
+                className="group flex flex-col items-center rounded-card border border-line bg-surface px-3 py-4 text-center transition-[border-color,box-shadow] hover:border-ink/15 hover:shadow-soft"
               >
-                <span className="text-[15px] font-semibold text-ink">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-cream">
+                  <CategoryIcon icon={category.icon} className="size-6" />
+                </span>
+                <span className="mt-3 text-[13px] font-semibold leading-tight text-ink">
                   {category.name[locale]}
                 </span>
-                <span className="mt-6 text-xs text-muted">
+                <span className="mt-1 text-[11px] text-muted">
                   {h("categoryCount", { count })}
                 </span>
               </Link>

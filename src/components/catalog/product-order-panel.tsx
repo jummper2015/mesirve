@@ -169,8 +169,9 @@ export function ProductOrderPanel({
   const waHref = whatsappUrl(whatsapp, buildMessage().split("\n"));
 
   return (
-    <div className="mt-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <>
+      <div className="mt-6">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <Price
           usdCents={totalCents}
           className="font-display text-3xl font-semibold tracking-tight text-ink"
@@ -320,6 +321,30 @@ export function ProductOrderPanel({
           {t("required", { count: 1 })} · {missing[0]?.name[locale]}
         </p>
       ) : null}
-    </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-line bg-cream/95 px-4 py-3 backdrop-blur-md md:hidden">
+        <div className="mx-auto flex max-w-md items-center gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+              {t("total")}
+            </p>
+            <Price
+              usdCents={totalCents}
+              className="text-lg font-semibold text-ink"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={addToCart}
+            disabled={!ready || !cartReady}
+            className={cn(buttonStyles({ size: "md" }), "ml-auto flex-1")}
+          >
+            <ShoppingBag className="size-4" strokeWidth={2} />
+            {t("add")}
+          </button>
+        </div>
+      </div>
+    </>
   );
 }

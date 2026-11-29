@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { Search } from "lucide-react";
+import { ArrowRight, LayoutGrid } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { CatalogSearchForm } from "@/components/catalog/catalog-search-form";
+import { CategoryIcon } from "@/components/catalog/category-icon";
 import { ItemCard } from "@/components/catalog/item-card";
+import { RecentSearches } from "@/components/catalog/recent-searches";
 import { buttonStyles } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCatalog, getCategories } from "@/lib/queries";
-import { localeAlternates } from "@/lib/site";
+import { localeAlternates, localePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +82,7 @@ export default async function CatalogPage({
 
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("catalog");
+  const popularTerms = t.raw("popularTerms") as string[];
 
   const [items, categories] = await Promise.all([
     getCatalog({ query, category }),
@@ -100,42 +104,61 @@ export default async function CatalogPage({
         {t("subtitle")}
       </p>
 
-      <form
-        method="get"
-        role="search"
-        className="mt-8 flex w-full max-w-xl items-center gap-2"
+      <Link
+        href="/combos"
+        className="mt-6 flex items-center justify-between gap-4 rounded-card bg-ink px-5 py-4 text-cream transition-colors hover:bg-ink/90"
       >
-        {category ? (
-          <input type="hidden" name="categoria" value={category} />
-        ) : null}
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted"
-            strokeWidth={2}
-            aria-hidden
-          />
-          <input
-            type="search"
-            name="q"
-            defaultValue={query ?? ""}
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchLabel")}
-            className="h-12 w-full rounded-full border border-line bg-surface pl-11 pr-4 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
-          />
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-brand">
+            {t("combosEyebrow")}
+          </p>
+          <p className="mt-1 text-[13px] font-medium text-cream/85">
+            {t("combosBody")}
+          </p>
         </div>
-        <button type="submit" className={buttonStyles({ size: "lg" })}>
-          {t("searchButton")}
-        </button>
-      </form>
+        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-brand">
+          {t("combosCta")}
+          <ArrowRight className="size-3.5" />
+        </span>
+      </Link>
+
+      <CatalogSearchForm
+        action={localePath(locale, "/catalogo")}
+        query={query}
+        category={category}
+        placeholder={t("searchPlaceholder")}
+        label={t("searchLabel")}
+        buttonLabel={t("searchButton")}
+      />
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted">
+        <span className="font-medium">{t("popularSearches")}</span>
+        {popularTerms.map((term) => (
+          <Link
+            key={term}
+            href={catalogHref({ query: term })}
+            className="rounded-full border border-line bg-surface px-2.5 py-1 transition-colors hover:text-ink"
+          >
+            {term}
+          </Link>
+        ))}
+      </div>
+
+      <RecentSearches label={t("recentSearches")} />
 
       <nav
         aria-label={t("categories")}
-        className="mt-6 flex flex-wrap gap-2"
+        className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
         <Link
           href={catalogHref({ query })}
-          className={cn(chipStyles, category ? chipIdle : chipActive)}
+          className={cn(
+            chipStyles,
+            "shrink-0 gap-1.5",
+            category ? chipIdle : chipActive,
+          )}
         >
+          <LayoutGrid className="size-4" strokeWidth={1.8} />
           {t("all")}
         </Link>
         {categories.map((item) => (
@@ -144,9 +167,11 @@ export default async function CatalogPage({
             href={catalogHref({ category: item.slug, query })}
             className={cn(
               chipStyles,
+              "shrink-0 gap-1.5",
               category === item.slug ? chipActive : chipIdle,
             )}
           >
+            <CategoryIcon icon={item.icon} className="size-4" />
             {item.name[locale]}
           </Link>
         ))}

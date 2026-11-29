@@ -67,7 +67,7 @@ export function CartView() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
+    <main className="mx-auto w-full max-w-[1200px] px-4 pb-36 pt-10 sm:px-6 md:pb-20 lg:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
@@ -230,6 +230,27 @@ export function CartView() {
             {t("keepShopping")}
           </Link>
         </aside>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-line bg-cream/95 px-4 py-3 backdrop-blur-md md:hidden">
+        <div className="mx-auto flex max-w-md items-center gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+              {t("total")}
+            </p>
+            <Price
+              usdCents={subtotalCents}
+              className="text-lg font-semibold text-ink"
+            />
+          </div>
+          <Link
+            href="/finalizar"
+            className={cn(buttonStyles({ size: "md" }), "ml-auto flex-1")}
+          >
+            {t("checkout")}
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
       </div>
     </main>
   );

@@ -145,6 +145,7 @@ export const getCategories = cache(async (): Promise<Category[]> => {
       slug: categories.slug,
       nameEs: categories.nameEs,
       nameEn: categories.nameEn,
+      icon: categories.icon,
     })
     .from(categories)
     .where(eq(categories.isActive, true))
@@ -153,6 +154,7 @@ export const getCategories = cache(async (): Promise<Category[]> => {
   return rows.map((row) => ({
     slug: row.slug,
     name: { es: row.nameEs, en: row.nameEn },
+    icon: row.icon,
   }));
 });
 
@@ -311,6 +313,7 @@ export async function getProductBySlug(
       ...productSelection,
       categoryNameEs: categories.nameEs,
       categoryNameEn: categories.nameEn,
+      categoryIcon: categories.icon,
     })
     .from(products)
     .leftJoin(categories, eq(products.categoryId, categories.id))
@@ -387,6 +390,7 @@ export async function getProductBySlug(
         ? {
             slug: row.categorySlug,
             name: { es: row.categoryNameEs, en: row.categoryNameEn },
+            icon: row.categoryIcon,
           }
         : null,
     variants: variantRows.map((variant) => ({

@@ -14,7 +14,8 @@
   "header": {
     "cart": "Carrito",
     "cartAria": "Abrir carrito",
-    "deliverTo": "Entrega en Cuba"
+    "deliverTo": "Entrega en",
+    "deliveryLocation": "Granma, Cuba"
   },
   "currency": {
     "label": "Moneda"
@@ -26,6 +27,9 @@
     "eyebrow": "Pagas desde tu país · Entregamos en Cuba",
     "title": "De tu país a su mesa.",
     "subtitle": "Elige productos y combos, paga en tu moneda y nosotros llevamos la comida hasta su puerta. Sin llamadas, sin intermediarios.",
+    "searchPlaceholder": "Busca pollo, arroz, dulces…",
+    "searchLabel": "Buscar en el catálogo",
+    "searchButton": "Buscar",
     "ctaPrimary": "Ver combos",
     "ctaSecondary": "Cómo funciona",
     "trustOne": "Pago en tu moneda",
@@ -45,6 +49,8 @@
     ],
     "availableTitle": "Disponible hoy",
     "availableSubtitle": "Lo que podemos llevarte en la próxima franja.",
+    "popularTitle": "Los más pedidos",
+    "popularSubtitle": "Una selección de lo que más sale esta semana.",
     "offersTitle": "Ofertas de la semana",
     "offersSubtitle": "Precios rebajados por tiempo limitado, con entrega en Granma.",
     "categoriesTitle": "Explora por categoría",
@@ -79,12 +85,18 @@
     "empty": "No encontramos nada con eso",
     "emptyBody": "Prueba con otra palabra o quita el filtro de categoría.",
     "clear": "Limpiar filtros",
-    "categories": "Categorías"
+    "categories": "Categorías",
+    "combosEyebrow": "Combos destacados",
+    "combosBody": "Precio fijo y porciones para compartir. O arma el tuyo.",
+    "combosCta": "Ver combos",
+    "popularSearches": "Búsquedas populares:",
+    "recentSearches": "Recientes:",
+    "popularTerms": ["pollo", "arroz", "cerdo", "pescado", "dulces"]
   },
   "favorites": {
     "eyebrow": "Favoritos",
     "title": "Lo que guardaste",
-    "subtitle": "Tus platos favoritos quedan en este dispositivo, sin crear cuenta.",
+    "subtitle": "Tus platos favoritos quedan en este dispositivo y se sincronizan cuando creas tu cuenta.",
     "count": "{count, plural, one {# producto guardado} other {# productos guardados}}",
     "empty": "Aún no tienes favoritos",
     "emptyBody": "Toca el corazón de un producto y lo encontrarás aquí la próxima vez.",

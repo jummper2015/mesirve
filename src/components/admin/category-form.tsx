@@ -155,17 +155,35 @@ export function CategoryForm({
         <Field
           label="Icono"
           htmlFor="icon"
-          hint="Opcional. Reservado para la navegación del catálogo."
+          hint="Opcional. Usa un nombre de Lucide: utensils, cake, beef, fish, coffee, cookie, gift…"
           className="sm:col-span-2"
         >
           <input
             id="icon"
             name="icon"
+            list="category-icons"
             maxLength={40}
             defaultValue={values?.icon ?? ""}
             placeholder="utensils"
             className={inputClass}
           />
+          <datalist id="category-icons">
+            {[
+              "utensils",
+              "cupsoda",
+              "candy",
+              "package",
+              "cake",
+              "beef",
+              "fish",
+              "coffee",
+              "croissant",
+              "cookie",
+              "gift",
+            ].map((icon) => (
+              <option key={icon} value={icon} />
+            ))}
+          </datalist>
         </Field>
       </div>
 

@@ -1,3 +1,4 @@
+import { MapPin, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ClocheMark } from "@/components/ui/cloche-mark";
@@ -19,6 +20,15 @@ export async function SiteHeader() {
           </span>
         </Link>
 
+        <Link
+          href="/zonas"
+          className="ml-3 hidden items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-medium text-muted transition-colors hover:text-ink lg:flex"
+        >
+          <MapPin className="size-3.5 text-brand" strokeWidth={2} />
+          {h("deliverTo")}{" "}
+          <span className="font-semibold text-ink">{h("deliveryLocation")}</span>
+        </Link>
+
         <nav className="ml-6 hidden items-center gap-7 text-sm font-medium text-muted md:flex">
           <Link href="/catalogo" className="transition-colors hover:text-ink">
             {t("catalog")}
@@ -35,9 +45,36 @@ export async function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <Link
+            href="/cuenta"
+            aria-label={t("account")}
+            className="hidden size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink sm:flex"
+          >
+            <UserRound className="size-5" strokeWidth={1.8} />
+          </Link>
           <CurrencySelect />
           <LanguageToggle />
           <CartLink label={h("cartAria")} />
+        </div>
+      </div>
+
+      <div className="border-t border-line/60 md:hidden">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-2">
+          <Link
+            href="/zonas"
+            className="flex items-center gap-1.5 text-[11px] font-medium text-muted"
+          >
+            <MapPin className="size-3.5 text-brand" strokeWidth={2} />
+            {h("deliverTo")}{" "}
+            <span className="text-ink">{h("deliveryLocation")}</span>
+          </Link>
+          <Link
+            href="/cuenta"
+            className="ml-auto flex items-center gap-1.5 text-[11px] font-medium text-muted"
+          >
+            <UserRound className="size-3.5" strokeWidth={1.9} />
+            {t("account")}
+          </Link>
         </div>
       </div>
     </header>

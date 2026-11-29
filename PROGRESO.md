@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
+Actualizado: 2026-11-29 · Fase actual: **7B (cuentas de cliente)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -32,7 +32,7 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 - [x] i18n es/en con detección por ruta
 - [x] Layout: header sticky, footer, bottom nav de 5 tabs
 - [x] Selector de moneda funcional (5 monedas, tasas desde `fx_rates`)
-- [x] Home: hero, combos, builder, disponibles, categorías, cómo funciona, zonas, puntos
+- [x] Home: hero, combos, builder, disponibles, categorías, cómo funciona, zonas, puntos (Fase 7A la convierte en home curado)
 - [x] Home conectada a Supabase (productos, combos, categorías, zonas y tasas reales)
 - [x] Metadatos, Open Graph, theme color
 - [x] 10 rutas placeholder sin enlaces muertos
@@ -41,7 +41,7 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 - [x] Tarjetas del catálogo y home enlazan a la ficha
 - [x] Página de combos: combos de la casa + constructor por espacios con precio fijo y CTA a WhatsApp
 - [x] Ficha de producto con favorito, precio de oferta y «También te puede gustar» (misma categoría primero)
-- [x] Favoritos por dispositivo (`localStorage`) con corazón en tarjetas y ficha, y página `/favoritos`
+- [x] Favoritos por dispositivo (`localStorage`) con corazón en tarjetas y ficha, y página `/favoritos` (Fase 7B añade sincronización con la cuenta)
 - [x] Ofertas: `compare_at_price_usd_cents` muestra −% y precio anterior; sección «Ofertas» en la home
 - [x] Fotos de producto: carga desde el backoffice a Supabase Storage y `DishImage` con respaldo `DishArt`
 - [x] Página `/zonas` con las tarifas activas desde la base y CTA a WhatsApp
@@ -119,6 +119,79 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 - [ ] Tests unitarios/E2E y CI
 - [ ] Checklist de despliegue y rollback
 
+## Fase 7 — Experiencia de app, cuentas y compra autenticada
+
+Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery móvil) sin perder la identidad editorial de la marca. La referencia se adapta; no se copia.
+
+### Fase 7A — Diseño de app y home curado · 90%
+
+- [x] Home curado: 8 productos populares con foto primero; el catálogo completo queda en `/catalogo`.
+- [x] Combos como sección destacada del home y banner de acceso en el catálogo.
+- [x] Categorías con iconos (`categories.icon`) en home y chips del catálogo; iconos cargados en dev.
+- [x] Header móvil con ubicación (Granma), cuenta y carrito; pill de ubicación también en desktop.
+- [x] Bottom nav: Inicio, Catálogo, Pedidos, Favoritos, Cuenta.
+- [x] Buscador visible en home; búsquedas populares y recientes en catálogo (`localStorage`).
+- [x] Tarjetas image-first y CTA fijo en ficha de producto y carrito en móvil.
+- [x] Estados vacíos/carga existentes, revisados con el nuevo shell móvil.
+- [ ] Fotos reales de producto y combos (0/200) — bloqueo del cliente.
+- [x] Responsive móvil y safe-area verificados con el nuevo bottom nav y las barras fijas.
+
+### Fase 7B — Cuentas de cliente y compra autenticada · 0%
+
+- [ ] Registro con email/contraseña y verificación por código de 6 dígitos.
+- [ ] Login social solo con Google.
+- [ ] Recuperación de contraseña.
+- [ ] Perfil de cliente creado automáticamente al registrarse (`profiles`).
+- [ ] `/cuenta`: perfil, direcciones, favoritos y cerrar sesión.
+- [ ] `/pedidos`: historial con tabs (todos, en curso, entregados, cancelados), detalle y repetir pedido.
+- [ ] Checkout exige sesión: se puede navegar como invitado, pero no comprar.
+- [ ] `orders.profile_id` se asigna al crear el pedido autenticado.
+- [ ] Favoritos locales (`mesirve.favorites.v1`) se sincronizan al iniciar sesión.
+- [ ] Políticas RLS para que cada cliente solo vea sus pedidos, direcciones y favoritos.
+- [ ] Términos y privacidad reales para el consentimiento del registro.
+- [ ] Plantillas de email: verificación, recuperación y confirmación de pedido.
+- [ ] Configurar Google OAuth y SMTP/Resend en Supabase.
+
+### Fase 7C — Pulido de conversión y lanzamiento · 0%
+
+- [ ] Checkout con datos precargados y direcciones guardadas.
+- [ ] Notificaciones reales (email/WhatsApp) si se aprueban.
+- [ ] Valoraciones/reviews: fuera del MVP, evaluar Fase 4.
+- [ ] Revisión de rendimiento del home con fotos reales.
+- [ ] Pruebas E2E del flujo invitado → registro → compra → seguimiento.
+
+### Revisión de las imágenes de referencia — 2026-11-27
+
+Las imágenes son una app de delivery móvil con home photo-first, chips de categorías, búsqueda, ficha de producto, favoritos, carrito, checkout, pago, auth, pedidos, detalle, valoraciones y mapa.
+
+| Pantalla | Estado actual | Brecha |
+|---|---|---|
+| Home | Hero editorial + 200 productos + ofertas | Falta ubicación, buscador, chips con iconos, carrusel curado y no renderizar 200 |
+| Categorías | Chips de texto | Falta grid de iconos/imágenes y banner de ofertas |
+| Buscar | Input simple | Faltan recientes/populares, filtros y resultados con foto/tiempo |
+| Producto | Ficha completa con favorito/oferta/relacionados | Faltan fotos reales y CTA fijo en móvil |
+| Favoritos | `localStorage`, grid | Faltan tabs, cuenta y sincronización |
+| Carrito | Funcional | Faltan fotos reales, resumen tipo app y CTA fijo |
+| Checkout | Completo con mapa/zona/franja/comprobante | Faltan precarga de cuenta, direcciones guardadas y gate de sesión |
+| Auth | Solo admin | Faltan registro, Google, código, recuperar contraseña |
+| Cuenta | Placeholder | Falta toda la pantalla |
+| Pedidos | Placeholder | Faltan lista con tabs, detalle y repetir pedido |
+| Pago | Transferencia + comprobante | No se copian tarjetas, Apple Pay ni PayPal |
+| Valoraciones | No existe | Fuera del MVP; Fase 4 |
+
+**No aplica a MESIRVE:** pago con tarjeta/Apple Pay/PayPal, ratings de restaurantes, permiso GPS obligatorio y campana de notificaciones sin notificaciones reales.
+
+### Dependencias externas de la Fase 7
+
+| Qué | Para qué | Estado |
+|---|---|---|
+| Google Cloud OAuth (Client ID/Secret) | Login con Google | Pendiente del cliente |
+| SMTP/Resend | Código de verificación y recuperación | `RESEND_API_KEY` vacía |
+| Fotos reales (200 productos + combos) | Home y catálogo photo-first | Pendiente del cliente |
+| Revisión legal | Términos y privacidad para el registro | Pendiente |
+| Supabase producción | Crear admin y tablas en prod | No conectado |
+| Dominio HTTPS | Google OAuth, PWA y emails | Pendiente |
+
 ---
 
 ## Base de datos
@@ -142,6 +215,14 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 - [ ] Vercel + dominio
 - [ ] Sentry DSN
 
+## Acceso de administrador
+
+- Admin real creado en desarrollo: `jummper2015@gmail.com`.
+- Contraseña fuerte de 24 caracteres generada y guardada en `.env.local`; no se documenta en este archivo ni se commitea.
+- `scripts/seed-admin.mjs` crea/actualiza el usuario de Auth y marca `profiles.is_admin`.
+- `admin@mesirve.com` quedó con `is_admin=false`; su usuario de Auth se conserva, pero ya no entra al panel.
+- En producción hay que repetir el seed contra el Supabase de producción cuando esté conectado.
+
 ---
 
 ## Bloqueos
@@ -155,6 +236,9 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 | WhatsApp real | cliente | Fase 2 | Los pedidos no llegan a nadie (hoy usa `5350000000`) |
 | Rastreo en vivo del courier | cliente | Fase 6 | Requiere que el courier comparta GPS desde su teléfono |
 | `gh auth login` | cliente | Fase 1 | Bloquea repo remoto |
+| Google OAuth (Client ID/Secret) | cliente | Fase 7B | Sin credenciales no se puede probar el login con Google |
+| SMTP/Resend | cliente | Fase 7B | Sin proveedor no se envían códigos de verificación |
+| Revisión legal de términos y privacidad | cliente | Fase 7B | Bloquea el consentimiento del registro |
 
 ## Decisiones registradas
 
@@ -167,7 +251,7 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 | 2026-11-18 | Email verificado; teléfono validado en la entrega |
 | 2026-11-18 | MVP sin puntos; puntos y referidos en Fase 4 |
 | 2026-11-18 | Fraunces + Geist; arco de plato como elemento firma |
-| 2026-11-18 | Navegación de 5 tabs con Combos destacado |
+| 2026-11-18 | Navegación de 5 tabs con Combos destacado (superada 2026-11-27: Combos pasa a sección y Cuenta entra al nav) |
 | 2026-11-18 | Admin se diseña en Fase 0 |
 | 2026-11-19 | `DATABASE_URL` usa el pooler de **sesión** (puerto 5432) en local; el de transacción (6543) daba `statement timeout` intermitente |
 | 2026-11-19 | `postgres` fijado en 3.4.9: la 4.x se cuelga con Drizzle 0.45 |
@@ -190,7 +274,7 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 | 2026-11-23 | No se borran categorías ni productos (los pedidos los referencian): se archivan con `isActive`; `isAvailable` solo marca agotado |
 | 2026-11-23 | Una categoría inactiva deja de listarse y sus productos se ocultan de la tienda y de su ficha |
 | 2026-11-24 | Fotos en bucket público `product-images`; la URL se guarda en `products.image_url` y se renderiza con `<img>` para aceptar también URLs externas |
-| 2026-11-24 | Los favoritos son del dispositivo (`localStorage`, clave `mesirve.favorites.v1`): no hay cuentas de comprador en el MVP |
+| 2026-11-24 | Los favoritos son del dispositivo (`localStorage`, clave `mesirve.favorites.v1`): no hay cuentas de comprador en el MVP (superada 2026-11-27: habrá cuentas de cliente y los favoritos se sincronizan al iniciar sesión) |
 | 2026-11-24 | Una oferta es `compare_at_price_usd_cents` mayor que el precio actual; el descuento se calcula, no se guarda |
 | 2026-11-24 | Similares: misma categoría primero y se completa con otros productos visibles, sin repetir el actual (máximo 3) |
 | 2026-11-24 | Importación masiva por CSV (Excel guarda como CSV UTF-8): `nombre_es` y `precio_usd` son obligatorias; el `slug` identifica y actualiza, y si falta se genera del nombre |
@@ -205,6 +289,17 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 | 2026-11-26 | El sitemap se genera desde el catálogo con revalidación de 1 h; si Supabase falla conserva home, catálogo y combos |
 | 2026-11-26 | Cabeceras de seguridad base con HSTS solo en producción; la CSP con nonce queda pendiente |
 | 2026-11-26 | `/api/health` responde 200/503 sin exponer credenciales ni el error interno |
+| 2026-11-27 | Se mantiene la identidad editorial MESIRVE con Fraunces; las imágenes de referencia se adaptan, no se copian |
+| 2026-11-27 | Bottom nav: Inicio, Catálogo, Pedidos, Favoritos, Cuenta. Combos pasa a sección destacada del home y del catálogo |
+| 2026-11-27 | Navegación como invitado permitida; compra y checkout requieren cuenta registrada |
+| 2026-11-27 | Los favoritos locales se sincronizan con la cuenta al iniciar sesión |
+| 2026-11-27 | Login social solo con Google; Apple queda fuera |
+| 2026-11-27 | Registro de clientes con email/contraseña y verificación por código de 6 dígitos |
+| 2026-11-27 | Admin real: `jummper2015@gmail.com`; la contraseña se genera y queda en `.env.local`, nunca en el repo |
+| 2026-11-27 | Home curado: no renderizar los 200 productos; mostrar 8–12 destacados/populares y derivar el resto a `/catalogo` |
+| 2026-11-27 | Categorías con iconos usando `categories.icon`; el catálogo mantiene chips con icono |
+| 2026-11-27 | La referencia de pago con tarjeta/Apple Pay/PayPal no aplica: se mantiene transferencia + comprobante |
+| 2026-11-27 | Valoraciones/reviews y permiso GPS obligatorio quedan fuera del MVP; el mapa del checkout es suficiente |
 
 ## Notas técnicas
 
@@ -239,3 +334,23 @@ Actualizado: 2026-11-26 · Fase actual: **6 (endurecimiento)** · MVP: 3 semanas
 - `/como-funciona` lee los métodos activos de `getCheckoutOptions`; si el admin desactiva uno, desaparece de la página sin tocar código.
 - `/contacto` usa `NEXT_PUBLIC_WHATSAPP_NUMBER`; mientras siga vacío, el enlace cae al número de respaldo.
 - Los canonical de `/en` son autorreferentes (`/en/...`); `x-default` apunta a la versión española. Así Google no consolida el inglés bajo la URL española.
+- `categories.icon` se renderiza en el grid del home y en los chips del catálogo con `CategoryIcon`; los 11 iconos de dev están cargados y el formulario de admin ofrece sugerencias de Lucide.
+- `getStorefront()` sigue cargando el catálogo para calcular ofertas y conteos, pero la home solo pinta 8 populares y deriva el resto a `/catalogo`. Si el catálogo crece mucho, conviene añadir una consulta específica de destacados.
+- `createOrder()` no asigna `orders.profile_id`; la Fase 7B lo vincula al perfil autenticado y exige sesión para comprar.
+- No existe tabla de favoritos: hoy son `localStorage`; la Fase 7B define la sincronización al iniciar sesión.
+- El único acceso actual es el admin; el registro de clientes, Google OAuth y el código de verificación son Fase 7B.
+- El admin real es `jummper2015@gmail.com`; la contraseña vive en `.env.local` y no debe commitearse ni documentarse en `PROGRESO.md`.
+- `admin@mesirve.com` quedó desactivado como admin; se conserva el usuario de Auth para no romper referencias históricas.
+- Las imágenes de referencia incluyen tarjetas/Apple Pay/PayPal y ratings que no aplican al negocio; se adaptan a transferencia + comprobante y a una tienda única.
+- La Fase 7A no cambia el esquema de la base: usa `categories.icon`, `products.sort_order` y los datos ya existentes. La tabla de favoritos y el vínculo de pedidos con la cuenta son Fase 7B.
+
+## Bitácora — 2026-11-27
+
+- Revisadas las 7 imágenes de referencia (`img/*.jpg`): app de delivery móvil con home photo-first, categorías, búsqueda, producto, favoritos, carrito, checkout, auth, pedidos, detalle, valoraciones y mapa.
+- Documentada la Fase 7 en tres bloques: 7A diseño de app/home curado, 7B cuentas de cliente y compra autenticada, 7C pulido y lanzamiento.
+- Registradas las decisiones: Fraunces/identidad editorial, nuevo bottom nav, compra solo con cuenta, favoritos sincronizados, solo Google y admin real.
+- Creado el admin real en desarrollo: `jummper2015@gmail.com`. Contraseña de 24 caracteres guardada en `.env.local`, fuera del repositorio.
+- `admin@mesirve.com` quedó desactivado como admin; su usuario de Auth se conserva.
+- Fase 7A implementada: home curado con 8 populares, iconos de categoría, header con ubicación/cuenta, bottom nav de 5 tabs, buscador con populares/recientes, banner de combos en catálogo y CTAs fijos en producto/carrito.
+- Verificado en navegador a 1440 px y 390 px en español e inglés: home, catálogo, búsqueda, ficha de producto y carrito. `npm run typecheck`, `npm run lint` y `npm run build` pasan.
+- Pendiente inmediato: fotos reales del cliente y Fase 7B (auth, cuenta, pedidos, checkout autenticado y favoritos sincronizados).

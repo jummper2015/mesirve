@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { CategoryIcon } from "@/components/catalog/category-icon";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { ItemCard } from "@/components/catalog/item-card";
 import { ProductOrderPanel } from "@/components/catalog/product-order-panel";
@@ -123,7 +124,7 @@ export default async function ProductPage({
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-6 sm:px-6 lg:pt-10">
+    <main className="mx-auto w-full max-w-[1200px] px-4 pb-36 pt-6 sm:px-6 md:pb-20 lg:pt-10">
       <JsonLd data={[productJsonLd, breadcrumbJsonLd]} />
 
       <Link
@@ -158,7 +159,11 @@ export default async function ProductPage({
 
         <div>
           {product.category ? (
-            <span className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <CategoryIcon
+                icon={product.category.icon}
+                className="size-3.5 text-brand"
+              />
               {product.category.name[locale]}
             </span>
           ) : null}
