@@ -115,6 +115,7 @@ Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente conf
 - [x] Health check `/api/health` para uptime y smoke test de despliegue
 - [x] Content Security Policy base con Supabase, mapas y PWA
 - [ ] CSP con nonce estricto (hoy usa `unsafe-inline` para la hidratación de Next)
+- [x] Geocoding de direcciones requiere sesión de cliente (anti-abuso de Nominatim)
 - [ ] Rate limiting en pedidos, comprobantes y geocoding
 - [ ] Sentry (falta DSN) y alertas
 - [x] CI de typecheck, lint, tests y build en GitHub Actions (`.github/workflows/ci.yml`)
@@ -336,6 +337,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - La CSP se emite desde `next.config.ts`: permite Supabase, tiles de OpenStreetMap, imágenes externas del catálogo y el service worker; `upgrade-insecure-requests` solo se activa con `NEXT_PUBLIC_SITE_URL` HTTPS. El nonce estricto sigue pendiente.
 - La CI de GitHub Actions compila con una base ficticia: el sitemap registra el fallo y cae a las rutas base, así el pipeline no depende de secretos. Los E2E necesitarán un entorno de staging aparte.
 - Vitest corre en Node con alias `@` y cubre slugs, redirecciones seguras, códigos de auth, WhatsApp, datos de pago, fechas de La Habana, estados de pedido y el parser CSV. `npm test` también se ejecuta en CI.
+- `/api/geocode` exige sesión de cliente y responde `401` sin cookie; el checkout ya exige cuenta, así que no rompe el flujo público y evita que un anónimo consuma la cuota de Nominatim.
 - Los límites de error usan `retry()` (Next 16), no `reset()`. `global-error.tsx` no hereda estilos: usa estilos en línea y un mensaje bilingüe.
 - Las cabeceras de `next.config.ts` pueden no aparecer en dev hasta reiniciar el servidor; en el build de producción se verificaron `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS y `X-Robots-Tag` en admin/API.
 - `/api/health` consulta `select 1` y devuelve latencia y commit de Vercel; no debe cachearse.
@@ -384,3 +386,4 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Añadido `docs/despliegue.md` con variables de Vercel, configuración de Supabase Auth/Google/SMTP, migraciones, prueba de humo y rollback.
 - Añadida CSP base con `unsafe-inline` (nonce pendiente), validada en build de producción con home, catálogo, producto, seguimiento, admin, login de cliente y service worker.
 - Añadido Vitest con 24 tests unitarios de lógica pura; `npm test` se ejecuta en CI antes del build.
+- Cerrado el geocoding anónimo: `/api/geocode` ahora requiere sesión de cliente y devuelve `401` con `Cache-Control: private, no-store` cuando no la hay.
