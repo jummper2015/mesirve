@@ -426,6 +426,7 @@
       "slot": "Esa franja ya no tiene cupo. Elige otra.",
       "payment": "Elige un método de pago.",
       "rate": "No hay tasa de cambio para esa moneda. Elige otro método.",
+      "throttle": "Espera unos minutos antes de crear otro pedido.",
       "auth": "Inicia sesión para completar tu pedido.",
       "server": "No pudimos crear el pedido. Inténtalo de nuevo.",
       "empty": "Tu carrito está vacío."

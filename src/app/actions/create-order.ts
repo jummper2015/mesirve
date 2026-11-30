@@ -37,6 +37,7 @@ export type CreateOrderResult =
         | "slot"
         | "payment"
         | "rate"
+        | "throttle"
         | "server";
     };
 
@@ -356,6 +357,22 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
   if (!customer) return { ok: false, error: "auth" };
 
   try {
+    // Freno anti-spam: un mismo cliente no puede inundar la cola de pedidos.
+    const [recentOrders] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.profileId, customer.userId),
+          notInArray(orders.status, ["cancelled", "rejected"]),
+          sql`${orders.createdAt} >= now() - interval '10 minutes'`,
+        ),
+      );
+
+    if (Number(recentOrders?.count ?? 0) >= 5) {
+      return { ok: false, error: "throttle" };
+    }
+
     const priced = await priceLines(input.lines);
     if (!priced) return { ok: false, error: "unavailable" };
 

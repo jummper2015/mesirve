@@ -426,6 +426,7 @@
       "slot": "That window is full. Please choose another.",
       "payment": "Choose a payment method.",
       "rate": "No exchange rate for that currency. Choose another method.",
+      "throttle": "Please wait a few minutes before placing another order.",
       "auth": "Sign in to complete your order.",
       "server": "We could not create the order. Please try again.",
       "empty": "Your cart is empty."

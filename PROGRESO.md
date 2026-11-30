@@ -105,7 +105,7 @@ Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente conf
 - [x] Métodos de pago: etiquetas, proveedor, moneda, país, instrucciones, datos de cobro, comprobante y orden
 - [x] Datos de cobro visibles en el seguimiento del pedido en español e inglés
 
-## Fase 6 — Endurecimiento y lanzamiento · 65%
+## Fase 6 — Endurecimiento y lanzamiento · 70%
 
 - [x] SEO técnico: `robots.txt`, sitemap bilingüe, canonical/hreflang y JSON-LD de producto, organización y breadcrumbs
 - [x] Metadatos por página: home, catálogo, categoría, producto y combos; búsquedas internas con `noindex`
@@ -116,7 +116,8 @@ Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente conf
 - [x] Content Security Policy base con Supabase, mapas y PWA
 - [ ] CSP con nonce estricto (hoy usa `unsafe-inline` para la hidratación de Next)
 - [x] Geocoding de direcciones requiere sesión de cliente (anti-abuso de Nominatim)
-- [ ] Rate limiting en pedidos, comprobantes y geocoding
+- [x] Freno anti-spam en creación de pedidos (5 pedidos activos por cuenta cada 10 min)
+- [ ] Rate limiting en comprobantes y geocoding por IP/cuenta
 - [ ] Sentry (falta DSN) y alertas
 - [x] CI de typecheck, lint, tests y build en GitHub Actions (`.github/workflows/ci.yml`)
 - [x] Tests unitarios de lógica pura con Vitest (24 casos)
@@ -338,6 +339,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - La CI de GitHub Actions compila con una base ficticia: el sitemap registra el fallo y cae a las rutas base, así el pipeline no depende de secretos. Los E2E necesitarán un entorno de staging aparte.
 - Vitest corre en Node con alias `@` y cubre slugs, redirecciones seguras, códigos de auth, WhatsApp, datos de pago, fechas de La Habana, estados de pedido y el parser CSV. `npm test` también se ejecuta en CI.
 - `/api/geocode` exige sesión de cliente y responde `401` sin cookie; el checkout ya exige cuenta, así que no rompe el flujo público y evita que un anónimo consuma la cuota de Nominatim.
+- `createOrder` cuenta los pedidos activos de la cuenta en los últimos 10 minutos y devuelve `throttle` al llegar a 5; el checkout muestra un mensaje bilingüe. No sustituye a un rate limit distribuido, pero frena el spam básico.
 - Los límites de error usan `retry()` (Next 16), no `reset()`. `global-error.tsx` no hereda estilos: usa estilos en línea y un mensaje bilingüe.
 - Las cabeceras de `next.config.ts` pueden no aparecer en dev hasta reiniciar el servidor; en el build de producción se verificaron `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS y `X-Robots-Tag` en admin/API.
 - `/api/health` consulta `select 1` y devuelve latencia y commit de Vercel; no debe cachearse.
@@ -387,3 +389,4 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Añadida CSP base con `unsafe-inline` (nonce pendiente), validada en build de producción con home, catálogo, producto, seguimiento, admin, login de cliente y service worker.
 - Añadido Vitest con 24 tests unitarios de lógica pura; `npm test` se ejecuta en CI antes del build.
 - Cerrado el geocoding anónimo: `/api/geocode` ahora requiere sesión de cliente y devuelve `401` con `Cache-Control: private, no-store` cuando no la hay.
+- Añadido freno anti-spam a `createOrder`: máximo 5 pedidos activos por cuenta en 10 minutos, con error `throttle` traducido en español e inglés.
