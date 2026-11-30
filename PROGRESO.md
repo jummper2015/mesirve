@@ -105,7 +105,7 @@ Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente conf
 - [x] Métodos de pago: etiquetas, proveedor, moneda, país, instrucciones, datos de cobro, comprobante y orden
 - [x] Datos de cobro visibles en el seguimiento del pedido en español e inglés
 
-## Fase 6 — Endurecimiento y lanzamiento · 45%
+## Fase 6 — Endurecimiento y lanzamiento · 55%
 
 - [x] SEO técnico: `robots.txt`, sitemap bilingüe, canonical/hreflang y JSON-LD de producto, organización y breadcrumbs
 - [x] Metadatos por página: home, catálogo, categoría, producto y combos; búsquedas internas con `noindex`
@@ -113,7 +113,8 @@ Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente conf
 - [x] Skeletons de carga para tienda, catálogo, ficha de producto y panel
 - [x] Cabeceras de seguridad base y HSTS solo en producción
 - [x] Health check `/api/health` para uptime y smoke test de despliegue
-- [ ] Content Security Policy con nonce
+- [x] Content Security Policy base con Supabase, mapas y PWA
+- [ ] CSP con nonce estricto (hoy usa `unsafe-inline` para la hidratación de Next)
 - [ ] Rate limiting en pedidos, comprobantes y geocoding
 - [ ] Sentry (falta DSN) y alertas
 - [x] CI de typecheck, lint y build en GitHub Actions (`.github/workflows/ci.yml`)
@@ -331,6 +332,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - `NEXT_PUBLIC_SITE_URL` debe apuntar al dominio real en Vercel. En local es `http://localhost:3000`; por eso el canonical y el sitemap del servidor de prueba en `3100` siguen mostrando ese host.
 - El sitemap se prerenderiza con revalidación de 1 h y consulta el catálogo en el build. Si Supabase falla, publica solo home, catálogo y combos en vez de devolver 500.
 - `docs/despliegue.md` reúne variables de Vercel, configuración de Supabase Auth/Google/SMTP, migraciones, prueba de humo y rollback.
+- La CSP se emite desde `next.config.ts`: permite Supabase, tiles de OpenStreetMap, imágenes externas del catálogo y el service worker; `upgrade-insecure-requests` solo se activa con `NEXT_PUBLIC_SITE_URL` HTTPS. El nonce estricto sigue pendiente.
 - La CI de GitHub Actions compila con una base ficticia: el sitemap registra el fallo y cae a las rutas base, así el pipeline no depende de secretos. Los E2E necesitarán un entorno de staging aparte.
 - Los límites de error usan `retry()` (Next 16), no `reset()`. `global-error.tsx` no hereda estilos: usa estilos en línea y un mensaje bilingüe.
 - Las cabeceras de `next.config.ts` pueden no aparecer en dev hasta reiniciar el servidor; en el build de producción se verificaron `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS y `X-Robots-Tag` en admin/API.
@@ -378,3 +380,4 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Pendiente para cerrar 7B: SMTP/Resend, Google OAuth, plantillas de email, revisión legal y direcciones guardadas (7C).
 - Añadida CI de GitHub Actions con `npm ci`, typecheck, lint y build usando una base ficticia; el build no depende de secretos.
 - Añadido `docs/despliegue.md` con variables de Vercel, configuración de Supabase Auth/Google/SMTP, migraciones, prueba de humo y rollback.
+- Añadida CSP base con `unsafe-inline` (nonce pendiente), validada en build de producción con home, catálogo, producto, seguimiento, admin, login de cliente y service worker.

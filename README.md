@@ -75,7 +75,7 @@ En desarrollo el pooler de transacción (6543) dio `statement timeout` intermite
 - Define `NEXT_PUBLIC_SITE_URL` con el dominio real (`https://mesirve.com`): alimenta canonical, hreflang, sitemap y robots.
 - `GET /api/health` responde `200` con `{ ok: true }` si la base responde y `503` si no. Úsalo en el monitor de uptime.
 - `robots.txt` y `sitemap.xml` se generan solos; el sitemap revalida cada hora y excluye admin, API, carrito, checkout y seguimiento.
-- Las cabeceras de seguridad se aplican desde `next.config.ts`; HSTS solo se envía en producción.
+- Las cabeceras de seguridad y la CSP base se aplican desde `next.config.ts`; HSTS y `upgrade-insecure-requests` solo se envían en producción con dominio HTTPS.
 - Checklist de despliegue, prueba de humo y rollback: [`docs/despliegue.md`](docs/despliegue.md).
 
 ## Estructura

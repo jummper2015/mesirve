@@ -1,7 +1,34 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+const isProd = process.env.NODE_ENV === "production";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mesirve.com";
+const upgradeInsecure = isProd && siteUrl.startsWith("https://");
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // Next hidrata con scripts inline; el nonce estricto queda pendiente.
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline'",
+  // El admin puede pegar fotos externas; los tiles del mapa son HTTPS.
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${
+    isProd ? "" : " ws://localhost:* http://localhost:*"
+  }`,
+  "frame-src 'self' https://*.supabase.co",
+  "media-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://*.supabase.co",
+  "frame-ancestors 'none'",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  ...(upgradeInsecure ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -11,7 +38,7 @@ const securityHeaders = [
       "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-write=(self)",
   },
   // HSTS solo tiene sentido sobre HTTPS; en localhost no se envía.
-  ...(process.env.NODE_ENV === "production"
+  ...(isProd
     ? [
         {
           key: "Strict-Transport-Security",

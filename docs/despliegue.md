@@ -78,7 +78,7 @@ npm run admin:seed
 - [ ] `/terminos` y `/privacidad` en español e inglés.
 - [ ] Manifest, service worker e instalación PWA en un teléfono real.
 - [ ] Cabeceras de seguridad en producción (`nosniff`, `DENY`,
-      `Referrer-Policy`, HSTS).
+      `Referrer-Policy`, HSTS, CSP y `upgrade-insecure-requests`).
 
 ## 5. Rollback
 
