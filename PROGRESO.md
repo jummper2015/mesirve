@@ -105,7 +105,7 @@ Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente conf
 - [x] Métodos de pago: etiquetas, proveedor, moneda, país, instrucciones, datos de cobro, comprobante y orden
 - [x] Datos de cobro visibles en el seguimiento del pedido en español e inglés
 
-## Fase 6 — Endurecimiento y lanzamiento · 55%
+## Fase 6 — Endurecimiento y lanzamiento · 65%
 
 - [x] SEO técnico: `robots.txt`, sitemap bilingüe, canonical/hreflang y JSON-LD de producto, organización y breadcrumbs
 - [x] Metadatos por página: home, catálogo, categoría, producto y combos; búsquedas internas con `noindex`
@@ -117,8 +117,9 @@ Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente conf
 - [ ] CSP con nonce estricto (hoy usa `unsafe-inline` para la hidratación de Next)
 - [ ] Rate limiting en pedidos, comprobantes y geocoding
 - [ ] Sentry (falta DSN) y alertas
-- [x] CI de typecheck, lint y build en GitHub Actions (`.github/workflows/ci.yml`)
-- [ ] Tests unitarios/E2E con Vitest y Playwright
+- [x] CI de typecheck, lint, tests y build en GitHub Actions (`.github/workflows/ci.yml`)
+- [x] Tests unitarios de lógica pura con Vitest (24 casos)
+- [ ] Tests E2E con Playwright (requiere entorno de staging)
 - [x] Checklist de despliegue y rollback en `docs/despliegue.md`
 
 ## Fase 7 — Experiencia de app, cuentas y compra autenticada
@@ -334,6 +335,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - `docs/despliegue.md` reúne variables de Vercel, configuración de Supabase Auth/Google/SMTP, migraciones, prueba de humo y rollback.
 - La CSP se emite desde `next.config.ts`: permite Supabase, tiles de OpenStreetMap, imágenes externas del catálogo y el service worker; `upgrade-insecure-requests` solo se activa con `NEXT_PUBLIC_SITE_URL` HTTPS. El nonce estricto sigue pendiente.
 - La CI de GitHub Actions compila con una base ficticia: el sitemap registra el fallo y cae a las rutas base, así el pipeline no depende de secretos. Los E2E necesitarán un entorno de staging aparte.
+- Vitest corre en Node con alias `@` y cubre slugs, redirecciones seguras, códigos de auth, WhatsApp, datos de pago, fechas de La Habana, estados de pedido y el parser CSV. `npm test` también se ejecuta en CI.
 - Los límites de error usan `retry()` (Next 16), no `reset()`. `global-error.tsx` no hereda estilos: usa estilos en línea y un mensaje bilingüe.
 - Las cabeceras de `next.config.ts` pueden no aparecer en dev hasta reiniciar el servidor; en el build de producción se verificaron `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS y `X-Robots-Tag` en admin/API.
 - `/api/health` consulta `select 1` y devuelve latencia y commit de Vercel; no debe cachearse.
@@ -381,3 +383,4 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Añadida CI de GitHub Actions con `npm ci`, typecheck, lint y build usando una base ficticia; el build no depende de secretos.
 - Añadido `docs/despliegue.md` con variables de Vercel, configuración de Supabase Auth/Google/SMTP, migraciones, prueba de humo y rollback.
 - Añadida CSP base con `unsafe-inline` (nonce pendiente), validada en build de producción con home, catálogo, producto, seguimiento, admin, login de cliente y service worker.
+- Añadido Vitest con 24 tests unitarios de lógica pura; `npm test` se ejecuta en CI antes del build.

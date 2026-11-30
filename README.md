@@ -61,6 +61,7 @@ En desarrollo el pooler de transacción (6543) dio `statement timeout` intermite
 | `npm run build` | Build de producción |
 | `npm run typecheck` | TypeScript sin emitir |
 | `npm run lint` | ESLint |
+| `npm test` | Tests unitarios con Vitest |
 | `npm run db:generate` | Genera migración desde `src/db/schema.ts` |
 | `npm run db:migrate` | Aplica migraciones |
 | `npm run db:push` | Sincroniza esquema sin migración (solo dev) |

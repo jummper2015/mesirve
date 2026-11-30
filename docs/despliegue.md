@@ -56,7 +56,7 @@ npm run admin:seed
 
 ## 3. Despliegue
 
-1. Verificar en local: `npm run typecheck`, `npm run lint`, `npm run build`.
+1. Verificar en local: `npm run typecheck`, `npm run lint`, `npm test` y `npm run build`.
 2. Conectar el repo a Vercel y definir las variables de producción.
 3. Desplegar primero un **Preview** y probar el flujo completo con un pedido
    real pequeño.
