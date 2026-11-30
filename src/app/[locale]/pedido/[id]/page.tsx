@@ -4,10 +4,12 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { OrderMapClient } from "@/components/orders/order-map-loader";
 import { ProofUpload } from "@/components/orders/proof-upload";
+import { RepeatOrderButton } from "@/components/orders/repeat-order-button";
 import { TrackingRefresh } from "@/components/orders/tracking-refresh";
 import { buttonStyles } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import type { CartLine } from "@/lib/cart";
 import { paymentDetailsForLocale } from "@/lib/payment-details";
 import { getOrderById, type OrderView } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -84,6 +86,114 @@ function initials(name: string) {
     .map((word) => word[0])
     .join("")
     .toUpperCase();
+}
+
+function repeatLine(item: OrderView["items"][number]): CartLine | null {
+  const kind = item.comboId ? "combo" : "product";
+  const refId = item.comboId ?? item.productId;
+  if (!refId) return null;
+
+  const modifiers = Array.isArray(item.modifiers)
+    ? (item.modifiers as {
+        id?: string;
+        nameEs?: string;
+        nameEn?: string;
+      }[]).flatMap((modifier) =>
+        modifier.id && modifier.nameEs
+          ? [
+              {
+                id: modifier.id,
+                name: {
+                  es: modifier.nameEs,
+                  en: modifier.nameEn ?? modifier.nameEs,
+                },
+              },
+            ]
+          : [],
+      )
+    : undefined;
+
+  const comboSelection = Array.isArray(item.comboSelection)
+    ? (item.comboSelection as {
+        slotId?: string;
+        labelEs?: string;
+        labelEn?: string;
+        options?: { id?: string; nameEs?: string; nameEn?: string }[];
+      }[]).flatMap((slot) => {
+        if (!slot.slotId) return [];
+
+        const options = (slot.options ?? []).flatMap((option) =>
+          option.id && option.nameEs
+            ? [
+                {
+                  id: option.id,
+                  name: {
+                    es: option.nameEs,
+                    en: option.nameEn ?? option.nameEs,
+                  },
+                },
+              ]
+            : [],
+        );
+
+        return [
+          {
+            slotId: slot.slotId,
+            slot: {
+              es: slot.labelEs ?? "",
+              en: slot.labelEn ?? slot.labelEs ?? "",
+            },
+            options,
+          },
+        ];
+      })
+    : undefined;
+
+  const name = {
+    es:
+      item.comboNameEs ??
+      item.productNameEs ??
+      item.nameSnapshot,
+    en:
+      item.comboNameEn ??
+      item.productNameEn ??
+      item.comboNameEs ??
+      item.productNameEs ??
+      item.nameSnapshot,
+  };
+
+  const key =
+    kind === "combo"
+      ? `c:${refId}:${(comboSelection ?? [])
+          .map(
+            (slot) =>
+              `${slot.slotId}:${slot.options
+                .map((option) => option.id)
+                .sort()
+                .join("+")}`,
+          )
+          .join("|")}`
+      : `p:${refId}:${item.variantId ?? ""}:${(modifiers ?? [])
+          .map((modifier) => modifier.id)
+          .sort()
+          .join(",")}`;
+
+  return {
+    key,
+    kind,
+    refId,
+    slug: item.comboSlug ?? item.productSlug ?? "",
+    variantId: item.variantId,
+    name,
+    nameSnapshot: item.nameSnapshot,
+    modifiers: modifiers?.length ? modifiers : undefined,
+    comboSelection: comboSelection?.length ? comboSelection : undefined,
+    unitCents: item.unitPriceUsdCents,
+    qty: item.quantity,
+    tint: "from-[#f7d9c4] to-[#eeb892]",
+    monogram: initials(item.nameSnapshot),
+    imageUrl: item.comboImageUrl ?? item.productImageUrl ?? null,
+  };
 }
 
 export default async function OrderPage({
@@ -168,6 +278,10 @@ export default async function OrderPage({
   const showTxHash = order.payment
     ? /crypto|usdt|btc/i.test(order.payment.methodCode)
     : false;
+
+  const repeatLines = order.items
+    .map(repeatLine)
+    .filter((line): line is CartLine => line !== null);
 
   return (
     <main className="mx-auto w-full max-w-[1120px] px-4 pb-24 pt-10 sm:px-6 lg:pt-14">
@@ -517,6 +631,10 @@ export default async function OrderPage({
               <p className="mt-3 text-[12.5px] text-muted">{t("noPayment")}</p>
             )}
           </section>
+
+          {repeatLines.length > 0 ? (
+            <RepeatOrderButton lines={repeatLines} />
+          ) : null}
 
           <Link
             href="/"

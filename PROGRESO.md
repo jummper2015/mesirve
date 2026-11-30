@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-29 · Fase actual: **7B (cuentas de cliente)** · MVP: 3 semanas
+Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente configuración externa)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -136,25 +136,27 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 - [ ] Fotos reales de producto y combos (0/200) — bloqueo del cliente.
 - [x] Responsive móvil y safe-area verificados con el nuevo bottom nav y las barras fijas.
 
-### Fase 7B — Cuentas de cliente y compra autenticada · 0%
+### Fase 7B — Cuentas de cliente y compra autenticada · 80%
 
-- [ ] Registro con email/contraseña y verificación por código de 6 dígitos.
-- [ ] Login social solo con Google.
-- [ ] Recuperación de contraseña.
-- [ ] Perfil de cliente creado automáticamente al registrarse (`profiles`).
-- [ ] `/cuenta`: perfil, direcciones, favoritos y cerrar sesión.
-- [ ] `/pedidos`: historial con tabs (todos, en curso, entregados, cancelados), detalle y repetir pedido.
-- [ ] Checkout exige sesión: se puede navegar como invitado, pero no comprar.
-- [ ] `orders.profile_id` se asigna al crear el pedido autenticado.
-- [ ] Favoritos locales (`mesirve.favorites.v1`) se sincronizan al iniciar sesión.
-- [ ] Políticas RLS para que cada cliente solo vea sus pedidos, direcciones y favoritos.
-- [ ] Términos y privacidad reales para el consentimiento del registro.
+- [x] Registro con email/contraseña y verificación por código de 6 dígitos (UI y acciones listas; falta SMTP para probar el envío).
+- [x] Login social solo con Google (flujo OAuth listo; botón desactivado con `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=false` hasta configurar credenciales).
+- [x] Recuperación de contraseña con enlace por email y formulario de nueva contraseña.
+- [x] Perfil de cliente creado automáticamente al registrarse (`profiles` + trigger).
+- [x] `/cuenta`: perfil editable, favoritos y cerrar sesión.
+- [x] `/pedidos`: historial con tabs (todos, en curso, entregados, cerrados), detalle y repetir pedido (rellena el carrito y el checkout revalida precios).
+- [x] Checkout exige sesión: se puede navegar como invitado, pero no comprar.
+- [x] `orders.profile_id` se asigna al crear el pedido autenticado.
+- [x] Favoritos locales (`mesirve.favorites.v1`) se sincronizan al iniciar sesión.
+- [x] Políticas RLS para que cada cliente solo vea sus pedidos, direcciones y favoritos.
+- [x] Términos y privacidad bilingües en borrador; falta revisión legal.
 - [ ] Plantillas de email: verificación, recuperación y confirmación de pedido.
 - [ ] Configurar Google OAuth y SMTP/Resend en Supabase.
+- [ ] Direcciones guardadas y precarga de checkout desde ellas (la tabla y RLS existen; la UI pasa a 7C).
 
 ### Fase 7C — Pulido de conversión y lanzamiento · 0%
 
-- [ ] Checkout con datos precargados y direcciones guardadas.
+- [x] Checkout con nombre, email, teléfono y país precargados desde el perfil.
+- [ ] Direcciones guardadas y selección de dirección en el checkout.
 - [ ] Notificaciones reales (email/WhatsApp) si se aprueban.
 - [ ] Valoraciones/reviews: fuera del MVP, evaluar Fase 4.
 - [ ] Revisión de rendimiento del home con fotos reales.
@@ -336,9 +338,14 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Los canonical de `/en` son autorreferentes (`/en/...`); `x-default` apunta a la versión española. Así Google no consolida el inglés bajo la URL española.
 - `categories.icon` se renderiza en el grid del home y en los chips del catálogo con `CategoryIcon`; los 11 iconos de dev están cargados y el formulario de admin ofrece sugerencias de Lucide.
 - `getStorefront()` sigue cargando el catálogo para calcular ofertas y conteos, pero la home solo pinta 8 populares y deriva el resto a `/catalogo`. Si el catálogo crece mucho, conviene añadir una consulta específica de destacados.
-- `createOrder()` no asigna `orders.profile_id`; la Fase 7B lo vincula al perfil autenticado y exige sesión para comprar.
-- No existe tabla de favoritos: hoy son `localStorage`; la Fase 7B define la sincronización al iniciar sesión.
-- El único acceso actual es el admin; el registro de clientes, Google OAuth y el código de verificación son Fase 7B.
+- `createOrder()` exige sesión y asigna `orders.profile_id`; el checkout precarga nombre, email, teléfono y país desde `profiles`.
+- La tabla `favorites` y sus políticas RLS existen; `/favoritos` y `/cuenta` sincronizan el `localStorage` con la cuenta al entrar. No se sincroniza en cada página para no consultar la base en cada navegación.
+- El proxy refresca la sesión de Supabase tanto en tienda como en admin; los Server Components no pueden escribir cookies.
+- El registro bloquea usuarios ya autenticados para no cerrar la sesión al llamar `signUp`.
+- Google OAuth está detrás de `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED`; sin credenciales el botón se muestra desactivado con un aviso, en vez de redirigir a un error crudo de Supabase. Activar solo cuando Supabase tenga Google configurado.
+- La recuperación de contraseña responde siempre igual para no revelar si el email existe; el enlace vuelve por `/auth/callback` a `/cuenta/restablecer`.
+- El detalle de pedido sigue siendo accesible por UUID para compartir el seguimiento con el receptor; el historial de `/pedidos` solo lista pedidos de la cuenta.
+- Repetir pedido recupera la intención (producto/combo, variante y modificadores) desde `order_items`; el carrito guarda el precio histórico, pero `createOrder()` vuelve a calcular precios y disponibilidad.
 - El admin real es `jummper2015@gmail.com`; la contraseña vive en `.env.local` y no debe commitearse ni documentarse en `PROGRESO.md`.
 - `admin@mesirve.com` quedó desactivado como admin; se conserva el usuario de Auth para no romper referencias históricas.
 - Las imágenes de referencia incluyen tarjetas/Apple Pay/PayPal y ratings que no aplican al negocio; se adaptan a transferencia + comprobante y a una tienda única.
@@ -354,3 +361,15 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Fase 7A implementada: home curado con 8 populares, iconos de categoría, header con ubicación/cuenta, bottom nav de 5 tabs, buscador con populares/recientes, banner de combos en catálogo y CTAs fijos en producto/carrito.
 - Verificado en navegador a 1440 px y 390 px en español e inglés: home, catálogo, búsqueda, ficha de producto y carrito. `npm run typecheck`, `npm run lint` y `npm run build` pasan.
 - Pendiente inmediato: fotos reales del cliente y Fase 7B (auth, cuenta, pedidos, checkout autenticado y favoritos sincronizados).
+
+## Bitácora — 2026-11-30
+
+- Fase 7B implementada: Supabase Auth para clientes, registro con código de 6 dígitos, Google OAuth detrás de flag, recuperación de contraseña, perfil automático, `/cuenta`, `/pedidos`, favoritos sincronizados y checkout autenticado.
+- Añadida la tabla `favorites` (migración `0004`) y las políticas RLS de favoritos, perfiles, direcciones y pedidos (`npm run db:policies`, 35 políticas).
+- `createOrder()` exige sesión y guarda `orders.profile_id`; los pedidos antiguos sin perfil siguen visibles por UUID.
+- `/pedidos` incluye tabs, detalle y repetir pedido; el botón reconstruye las líneas desde `order_items` y el checkout revalida precios y disponibilidad.
+- Términos y privacidad bilingües añadidos como borradores reales; requieren revisión legal antes de lanzar.
+- Verificado en desarrollo: registro/login/logout, perfil, pedido autenticado `MS-2026-000004`, historial, favoritos, recuperación (formulario y error de contraseñas), repetir pedido y páginas en inglés. `npm run typecheck`, `npm run lint` y `npm run build` pasan.
+- El registro devolvió `rate_limit` al probar el envío de código: Supabase no tiene SMTP/Resend configurado. El manejo de error se verificó, pero el email real queda pendiente.
+- Google OAuth devuelve «provider is not enabled» al intentar autorizar; por eso el botón queda desactivado hasta configurar las credenciales.
+- Pendiente para cerrar 7B: SMTP/Resend, Google OAuth, plantillas de email, revisión legal y direcciones guardadas (7C).

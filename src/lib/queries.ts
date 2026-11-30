@@ -793,6 +793,17 @@ export type OrderView = {
   slotEnd: string | null;
   items: {
     id: string;
+    productId: string | null;
+    comboId: string | null;
+    variantId: string | null;
+    productSlug: string | null;
+    productNameEs: string | null;
+    productNameEn: string | null;
+    productImageUrl: string | null;
+    comboSlug: string | null;
+    comboNameEs: string | null;
+    comboNameEn: string | null;
+    comboImageUrl: string | null;
     nameSnapshot: string;
     unitPriceUsdCents: number;
     quantity: number;
@@ -819,6 +830,49 @@ export type OrderView = {
     labelEn: string;
   } | null;
 };
+
+export type CustomerOrderSummary = {
+  id: string;
+  code: string;
+  status: (typeof orders.$inferSelect)["status"];
+  recipientName: string;
+  totalUsdCents: number;
+  createdAt: Date;
+  itemCount: number;
+};
+
+/** Historial de pedidos de una cuenta, del más reciente al más antiguo. */
+export async function getCustomerOrders(
+  profileId: string,
+): Promise<CustomerOrderSummary[]> {
+  const rows = await db
+    .select({
+      id: orders.id,
+      code: orders.code,
+      status: orders.status,
+      recipientName: orders.recipientName,
+      totalUsdCents: orders.totalUsdCents,
+      createdAt: orders.createdAt,
+      itemCount: sql<number>`count(${orderItems.id})::int`,
+    })
+    .from(orders)
+    .leftJoin(orderItems, eq(orderItems.orderId, orders.id))
+    .where(eq(orders.profileId, profileId))
+    .groupBy(
+      orders.id,
+      orders.code,
+      orders.status,
+      orders.recipientName,
+      orders.totalUsdCents,
+      orders.createdAt,
+    )
+    .orderBy(desc(orders.createdAt));
+
+  return rows.map((row) => ({
+    ...row,
+    itemCount: Number(row.itemCount),
+  }));
+}
 
 /** Pedido por id (uuid no adivinable) con los datos que ve el cliente. */
 export async function getOrderById(id: string): Promise<OrderView | null> {
@@ -865,6 +919,17 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
     db
       .select({
         id: orderItems.id,
+        productId: orderItems.productId,
+        comboId: orderItems.comboId,
+        variantId: orderItems.variantId,
+        productSlug: products.slug,
+        productNameEs: products.nameEs,
+        productNameEn: products.nameEn,
+        productImageUrl: products.imageUrl,
+        comboSlug: combos.slug,
+        comboNameEs: combos.nameEs,
+        comboNameEn: combos.nameEn,
+        comboImageUrl: combos.imageUrl,
         nameSnapshot: orderItems.nameSnapshot,
         unitPriceUsdCents: orderItems.unitPriceUsdCents,
         quantity: orderItems.quantity,
@@ -873,6 +938,8 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
         comboSelection: orderItems.comboSelection,
       })
       .from(orderItems)
+      .leftJoin(products, eq(products.id, orderItems.productId))
+      .leftJoin(combos, eq(combos.id, orderItems.comboId))
       .where(eq(orderItems.orderId, id)),
 
     db

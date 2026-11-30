@@ -19,6 +19,7 @@ import {
   productVariants,
   zones,
 } from "@/db/schema";
+import { getCustomerUser } from "@/lib/auth";
 import {
   checkoutSchema,
   type CheckoutLineInput,
@@ -29,6 +30,7 @@ export type CreateOrderResult =
   | {
       ok: false;
       error:
+        | "auth"
         | "invalid"
         | "unavailable"
         | "zone"
@@ -349,6 +351,9 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
   if (!parsed.success) return { ok: false, error: "invalid" };
 
   const input = parsed.data;
+  const customer = await getCustomerUser();
+
+  if (!customer) return { ok: false, error: "auth" };
 
   try {
     const priced = await priceLines(input.lines);
@@ -454,6 +459,7 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
             .insert(orders)
             .values({
               code,
+              profileId: customer.userId,
               buyerName: input.payer.name,
               buyerEmail: input.payer.email,
               buyerPhone: input.payer.phone || null,

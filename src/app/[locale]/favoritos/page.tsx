@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { FavoritesSync } from "@/components/catalog/favorites-sync";
 import { FavoritesView } from "@/components/catalog/favorites-view";
 import type { Locale } from "@/i18n/routing";
+import { getCustomerUser } from "@/lib/auth";
 import { getCatalog } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +21,11 @@ export default async function FavoritesPage() {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("favorites");
   const items = await getCatalog();
+  const user = await getCustomerUser();
 
   return (
     <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
+      {user ? <FavoritesSync /> : null}
       <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
         <span className="size-1.5 rounded-full bg-brand" />
         {t("eyebrow")}

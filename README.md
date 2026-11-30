@@ -44,6 +44,15 @@ DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-1-<region>.pooler.supaba
 
 En desarrollo el pooler de transacción (6543) dio `statement timeout` intermitente; el de sesión (5432) es estable con un cliente persistente.
 
+## Autenticación de clientes
+
+- Supabase Auth con email/contraseña; el perfil se crea solo con el trigger de `supabase/policies.sql`.
+- El registro verifica con un código de 6 dígitos: la plantilla **Confirm signup** de Supabase debe incluir `{{ .Token }}` (no solo el enlace).
+- La recuperación de contraseña usa **Reset password** con `{{ .ConfirmationURL }}` y vuelve por `/auth/callback`.
+- Google OAuth queda desactivado por defecto. Configura el proveedor en Supabase y define `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`.
+- `NEXT_PUBLIC_SITE_URL` debe ser el dominio HTTPS final: Supabase lo usa para los callbacks de Google y recuperación.
+- Aplica las políticas RLS con `npm run db:policies` después de migrar.
+
 ## Scripts
 
 | Comando | Qué hace |

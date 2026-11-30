@@ -114,6 +114,25 @@ export const addresses = pgTable(
   (table) => [index("addresses_profile_idx").on(table.profileId)],
 );
 
+export const favorites = pgTable(
+  "favorites",
+  {
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.profileId, table.productId] }),
+    index("favorites_profile_idx").on(table.profileId),
+  ],
+);
+
 /* -------------------------------------------------------------------------- */
 /* Money                                                                      */
 /* -------------------------------------------------------------------------- */

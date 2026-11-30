@@ -76,6 +76,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
       changeFrequency: "monthly",
     }),
+    ...localizedEntries({
+      path: "/terminos",
+      priority: 0.3,
+      changeFrequency: "yearly",
+    }),
+    ...localizedEntries({
+      path: "/privacidad",
+      priority: 0.3,
+      changeFrequency: "yearly",
+    }),
   ];
 
   try {

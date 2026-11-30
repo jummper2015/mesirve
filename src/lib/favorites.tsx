@@ -74,9 +74,14 @@ function update(updater: (ids: string[]) => string[]) {
   listeners.forEach((listener) => listener());
 }
 
+/** Reemplaza los favoritos locales tras sincronizar con la cuenta. */
+export function setFavoriteIds(ids: string[]) {
+  update(() => sanitize(ids));
+}
+
 /**
- * Favoritos locales: no hay cuentas de comprador en el MVP, así que el corazón
- * vive en el dispositivo. Store externo para leerlo sin efectos ni cascadas.
+ * Favoritos del dispositivo. La cuenta los sincroniza al iniciar sesión, pero
+ * el corazón sigue funcionando sin conexión y sin bloquear la interacción.
  */
 export function useFavorites() {
   const { ids, ready } = useSyncExternalStore(

@@ -114,7 +114,18 @@ function Section({
   );
 }
 
-export function CheckoutForm({ options }: { options: CheckoutOptions }) {
+export function CheckoutForm({
+  options,
+  customer,
+}: {
+  options: CheckoutOptions;
+  customer: {
+    fullName: string | null;
+    email: string;
+    phone: string | null;
+    countryCode: string | null;
+  };
+}) {
   const t = useTranslations("checkout");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -217,6 +228,9 @@ export function CheckoutForm({ options }: { options: CheckoutOptions }) {
 
       if (!result.ok) {
         toast.error(t(`errors.${result.error}`));
+        if (result.error === "auth") {
+          router.push(`/cuenta?next=${encodeURIComponent("/finalizar")}`);
+        }
         return;
       }
 
@@ -274,6 +288,7 @@ export function CheckoutForm({ options }: { options: CheckoutOptions }) {
                   minLength={2}
                   maxLength={120}
                   autoComplete="name"
+                  defaultValue={customer.fullName ?? ""}
                   placeholder={t("payerNamePh")}
                   className={inputClass}
                 />
@@ -286,6 +301,7 @@ export function CheckoutForm({ options }: { options: CheckoutOptions }) {
                   required
                   maxLength={160}
                   autoComplete="email"
+                  defaultValue={customer.email}
                   placeholder={t("payerEmailPh")}
                   className={inputClass}
                 />
@@ -297,6 +313,7 @@ export function CheckoutForm({ options }: { options: CheckoutOptions }) {
                   type="tel"
                   maxLength={40}
                   autoComplete="tel"
+                  defaultValue={customer.phone ?? ""}
                   placeholder={t("payerPhonePh")}
                   className={inputClass}
                 />
@@ -306,7 +323,7 @@ export function CheckoutForm({ options }: { options: CheckoutOptions }) {
                 <select
                   name="payerCountry"
                   required
-                  defaultValue=""
+                  defaultValue={customer.countryCode ?? ""}
                   className={inputClass}
                 >
                   <option value="" disabled>

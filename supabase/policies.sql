@@ -42,6 +42,7 @@ from anon, authenticated;
 
 revoke all on public.profiles,
   public.addresses,
+  public.favorites,
   public.carts,
   public.cart_items
 from anon;
@@ -81,6 +82,7 @@ to authenticated;
 
 grant select, insert, update, delete on public.profiles,
   public.addresses,
+  public.favorites,
   public.carts,
   public.cart_items
 to authenticated;
@@ -192,6 +194,31 @@ create trigger profiles_no_escalation
   before update on public.profiles
   for each row execute function public.prevent_role_escalation();
 
+-- Crea el perfil público cuando Supabase Auth da de alta un cliente.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, full_name, preferred_locale)
+  values (
+    new.id,
+    new.email,
+    nullif(new.raw_user_meta_data->>'full_name', ''),
+    coalesce(nullif(new.raw_user_meta_data->>'locale', ''), 'es')
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
 -- ---------------------------------------------------------------------------
 -- Direcciones
 -- ---------------------------------------------------------------------------
@@ -213,6 +240,23 @@ create policy addresses_update_own on public.addresses
 
 drop policy if exists addresses_delete_own on public.addresses;
 create policy addresses_delete_own on public.addresses
+  for delete to authenticated using (profile_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Favoritos
+-- ---------------------------------------------------------------------------
+alter table public.favorites enable row level security;
+
+drop policy if exists favorites_select_own on public.favorites;
+create policy favorites_select_own on public.favorites
+  for select to authenticated using (profile_id = auth.uid());
+
+drop policy if exists favorites_insert_own on public.favorites;
+create policy favorites_insert_own on public.favorites
+  for insert to authenticated with check (profile_id = auth.uid());
+
+drop policy if exists favorites_delete_own on public.favorites;
+create policy favorites_delete_own on public.favorites
   for delete to authenticated using (profile_id = auth.uid());
 
 -- ---------------------------------------------------------------------------
