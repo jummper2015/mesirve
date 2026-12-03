@@ -2,7 +2,9 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { deleteCategory } from "@/app/actions/admin-catalog";
 import { CategoryForm } from "@/components/admin/category-form";
+import { DeleteEntityButton } from "@/components/admin/delete-entity-button";
 import { getAdminCategory } from "@/lib/admin-catalog";
 import { requireAdmin } from "@/lib/auth";
 
@@ -18,19 +20,29 @@ export default async function EditCategoryPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
   await requireAdmin();
 
   const { id } = await params;
   if (!UUID.test(id)) notFound();
 
-  const [category, { ok }] = await Promise.all([
+  const [category, { ok, error }] = await Promise.all([
     getAdminCategory(id),
     searchParams,
   ]);
 
   if (!category) notFound();
+
+  const errors: Record<string, string> = {
+    not_found: "No encontramos esta categoría. Puede que ya se haya eliminado.",
+    category_in_use:
+      "Esta categoría tiene productos o combos asociados. En lugar de borrarla, se desactivó para no romper el catálogo.",
+    name: "Revisa los nombres y descripciones.",
+    number: "Revisa el orden. Debe ser un número dentro del rango.",
+    url: "La URL de la portada no es válida.",
+    unknown: "No se pudo eliminar la categoría. Inténtalo de nuevo.",
+  };
 
   return (
     <div className="mx-auto max-w-[860px]">
@@ -54,16 +66,34 @@ export default async function EditCategoryPage({
           </p>
         </div>
 
-        <a
-          href={`/catalogo?categoria=${category.slug}`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-[12px] font-medium text-muted transition-colors hover:border-ink/20 hover:text-ink"
-        >
-          Ver en el catálogo
-          <ExternalLink className="size-3.5" strokeWidth={1.8} />
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/catalogo?categoria=${category.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-[12px] font-medium text-muted transition-colors hover:border-ink/20 hover:text-ink"
+          >
+            Ver en el catálogo
+            <ExternalLink className="size-3.5" strokeWidth={1.8} />
+          </a>
+          <DeleteEntityButton
+            action={deleteCategory}
+            id={category.id}
+            returnTo={`/admin/categorias/${category.id}`}
+            title={`¿Eliminar ${category.nameEs}?`}
+            description="Si la categoría tiene productos o combos, no se borrará: se desactivará para conservar el catálogo. Si está vacía, se elimina de forma permanente."
+          />
+        </div>
       </div>
+
+      {error && errors[error] ? (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand"
+        >
+          {errors[error]}
+        </p>
+      ) : null}
 
       {ok === "created" ? (
         <p
@@ -82,6 +112,9 @@ export default async function EditCategoryPage({
             nameEs: category.nameEs,
             nameEn: category.nameEn,
             slug: category.slug,
+            descriptionEs: category.descriptionEs ?? "",
+            descriptionEn: category.descriptionEn ?? "",
+            coverImageUrl: category.coverImageUrl ?? "",
             icon: category.icon ?? "",
             sortOrder: String(category.sortOrder),
             isActive: category.isActive,

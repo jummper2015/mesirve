@@ -18,10 +18,22 @@ const UPLOAD_ERRORS: Record<string, string> = {
 };
 
 /**
- * Foto del producto: subida real al Storage (con sesión de admin) o URL externa.
- * El valor final viaja en el campo oculto `imageUrl` del formulario del producto.
+ * Foto del producto o portada de categoría: subida real al Storage (con sesión
+ * de admin) o URL externa. El valor final viaja en el campo oculto indicado.
  */
-export function ImageField({ initialUrl }: { initialUrl?: string | null }) {
+export function ImageField({
+  initialUrl,
+  name = "imageUrl",
+  alt = "Vista previa de la foto",
+  emptyLabel = "Sin foto: se usa el arte de la casa.",
+  hint = "JPG, PNG, WebP o AVIF hasta 4 MB. Si no hay foto, el catálogo muestra el arte de la casa con las iniciales del producto.",
+}: {
+  initialUrl?: string | null;
+  name?: string;
+  alt?: string;
+  emptyLabel?: string;
+  hint?: string;
+}) {
   const [url, setUrl] = useState(initialUrl ?? "");
   const [broken, setBroken] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -70,14 +82,14 @@ export function ImageField({ initialUrl }: { initialUrl?: string | null }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={url}
-            alt="Vista previa de la foto"
+            alt={alt}
             onError={() => setBroken(true)}
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
           <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-[12px] leading-relaxed text-muted">
             <ImagePlus className="size-6 text-brand" strokeWidth={1.7} />
-            {broken ? "La URL no carga una imagen." : "Sin foto: se usa el arte de la casa."}
+            {broken ? "La URL no carga una imagen." : emptyLabel}
           </span>
         )}
 
@@ -88,7 +100,7 @@ export function ImageField({ initialUrl }: { initialUrl?: string | null }) {
         ) : null}
       </div>
 
-      <input type="hidden" name="imageUrl" value={url} />
+      <input type="hidden" name={name} value={url} />
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -138,10 +150,7 @@ export function ImageField({ initialUrl }: { initialUrl?: string | null }) {
           />
         </label>
 
-        <p className="text-[11.5px] leading-relaxed text-muted">
-          JPG, PNG, WebP o AVIF hasta 4 MB. Si no hay foto, el catálogo muestra
-          el arte de la casa con las iniciales del producto.
-        </p>
+        <p className="text-[11.5px] leading-relaxed text-muted">{hint}</p>
       </div>
     </div>
   );

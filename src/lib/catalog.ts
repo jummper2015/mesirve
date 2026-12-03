@@ -12,6 +12,8 @@ export type CatalogItem = {
   /** Arte provisional hasta tener fotografía real. */
   tint: string;
   monogram: string;
+  ratingAverage?: number | null;
+  reviewCount?: number;
 };
 
 export type Category = {
@@ -19,6 +21,14 @@ export type Category = {
   name: { es: string; en: string };
   /** Nombre del icono de Lucide; la tienda cae a un icono genérico si falta. */
   icon: string | null;
+};
+
+export type CategoryDetail = Category & {
+  description: { es: string; en: string };
+  coverImageUrl: string | null;
+  productCount: number;
+  ratingAverage: number | null;
+  reviewCount: number;
 };
 
 export type Zone = {

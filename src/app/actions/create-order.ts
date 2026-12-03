@@ -15,6 +15,7 @@ import {
   paymentMethods,
   payments,
   productModifierGroups,
+  productPackaging,
   products,
   productVariants,
   zones,
@@ -66,6 +67,9 @@ type PricedItem = {
   productId: string | null;
   comboId: string | null;
   variantId: string | null;
+  packagingId: string | null;
+  packagingNameSnapshot: string | null;
+  packagingUnits: number | null;
   nameSnapshot: string;
   unitPriceUsdCents: number;
   quantity: number;
@@ -99,9 +103,21 @@ async function priceLines(
         .filter((id): id is string => Boolean(id)),
     ),
   ];
+  const packagingIds = [
+    ...new Set(
+      productLines
+        .map((line) => line.packagingId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
 
-  const [productRows, variantRows, allowedModifierRows, comboRows] =
-    await Promise.all([
+  const [
+    productRows,
+    variantRows,
+    packagingRows,
+    allowedModifierRows,
+    comboRows,
+  ] = await Promise.all([
       productIds.length
         ? db
             .select({
@@ -126,6 +142,22 @@ async function priceLines(
             })
             .from(productVariants)
             .where(inArray(productVariants.id, variantIds))
+        : Promise.resolve([]),
+
+      packagingIds.length
+        ? db
+            .select({
+              id: productPackaging.id,
+              productId: productPackaging.productId,
+              kind: productPackaging.kind,
+              nameEs: productPackaging.nameEs,
+              nameEn: productPackaging.nameEn,
+              unitsPerPack: productPackaging.unitsPerPack,
+              priceUsdCents: productPackaging.priceUsdCents,
+              isActive: productPackaging.isActive,
+            })
+            .from(productPackaging)
+            .where(inArray(productPackaging.id, packagingIds))
         : Promise.resolve([]),
 
       productIds.length
@@ -203,6 +235,7 @@ async function priceLines(
 
   const productMap = new Map(productRows.map((row) => [row.id, row]));
   const variantMap = new Map(variantRows.map((row) => [row.id, row]));
+  const packagingMap = new Map(packagingRows.map((row) => [row.id, row]));
   const comboMap = new Map(comboRows.map((row) => [row.id, row]));
   const optionMap = new Map(optionRows.map((row) => [row.id, row]));
 
@@ -229,6 +262,26 @@ async function priceLines(
 
       let unitPrice = product.priceUsdCents;
       let snapshotName = product.nameEs;
+      let packagingId: string | null = null;
+      let packagingNameSnapshot: string | null = null;
+      let packagingUnits: number | null = null;
+
+      if (line.packagingId) {
+        const packaging = packagingMap.get(line.packagingId);
+        if (
+          !packaging ||
+          packaging.productId !== product.id ||
+          !packaging.isActive
+        ) {
+          return null;
+        }
+
+        unitPrice = packaging.priceUsdCents;
+        snapshotName += ` · ${packaging.nameEs}`;
+        packagingId = packaging.id;
+        packagingNameSnapshot = packaging.nameEs;
+        packagingUnits = packaging.unitsPerPack;
+      }
 
       if (line.variantId) {
         const variant = variantMap.get(line.variantId);
@@ -254,6 +307,9 @@ async function priceLines(
         productId: product.id,
         comboId: null,
         variantId: line.variantId ?? null,
+        packagingId,
+        packagingNameSnapshot,
+        packagingUnits,
         nameSnapshot: snapshotName,
         unitPriceUsdCents: unitPrice,
         quantity: line.qty,
@@ -333,6 +389,9 @@ async function priceLines(
       productId: null,
       comboId: combo.id,
       variantId: null,
+      packagingId: null,
+      packagingNameSnapshot: null,
+      packagingUnits: null,
       nameSnapshot: combo.nameEs,
       unitPriceUsdCents: unitPrice,
       quantity: line.qty,
@@ -510,6 +569,9 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               productId: item.productId,
               comboId: item.comboId,
               variantId: item.variantId,
+              packagingId: item.packagingId,
+              packagingNameSnapshot: item.packagingNameSnapshot,
+              packagingUnits: item.packagingUnits,
               nameSnapshot: item.nameSnapshot,
               unitPriceUsdCents: item.unitPriceUsdCents,
               quantity: item.quantity,

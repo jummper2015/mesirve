@@ -49,8 +49,13 @@ export default async function HomePage() {
   const h = await getTranslations("home");
   const locale = (await getLocale()) as Locale;
 
-  const { products, combos, categories: allCategories, zones } =
-    await getStorefront();
+  const {
+    products,
+    combos,
+    categories: allCategories,
+    zones,
+    rateCards,
+  } = await getStorefront();
 
   const categories = allCategories.filter((category) =>
     products.some((item) => item.categorySlug === category.slug),
@@ -74,6 +79,19 @@ export default async function HomePage() {
   const trust = [h("trustOne"), h("trustTwo"), h("trustThree")];
   const siteUrl = absoluteUrl(localePath(locale, "/"));
   const catalogUrl = absoluteUrl(localePath(locale, "/catalogo"));
+  const rateDateFmt = new Intl.DateTimeFormat(
+    locale === "en" ? "en-US" : "es-CU",
+    { day: "numeric", month: "long", year: "numeric" },
+  );
+  const latestRateDate = rateCards
+    .map((card) => card.effectiveOn)
+    .sort()
+    .at(-1);
+  const numberFmt = (decimals: number) =>
+    new Intl.NumberFormat(locale === "en" ? "en-US" : "es", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
 
   const siteJsonLd = [
     {
@@ -172,6 +190,62 @@ export default async function HomePage() {
           <HeroArt />
         </div>
       </section>
+
+      {/* Tasas del día, justo debajo del hero */}
+      {rateCards.length > 0 ? (
+        <section className="mx-auto max-w-[1200px] px-4 pb-2 sm:px-6">
+          <div className="rounded-card border border-line bg-surface p-4 sm:p-5">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-brand">
+                  {h("fxEyebrow")}
+                </p>
+                <h2 className="mt-1 font-display text-[23px] font-semibold tracking-tight text-ink sm:text-[27px]">
+                  {h("fxTitle")}
+                </h2>
+              </div>
+              {latestRateDate ? (
+                <p className="text-[11px] text-muted">
+                  {h("fxUpdated", {
+                    date: rateDateFmt.format(
+                      new Date(`${latestRateDate}T12:00:00`),
+                    ),
+                  })}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              {rateCards.map((card) => (
+                <div
+                  key={card.code}
+                  className="rounded-xl border border-line bg-cream/45 px-3 py-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                      {card.code}
+                    </span>
+                    <span className="text-[10.5px] text-muted">
+                      {card.symbol}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[15px] font-semibold tabular-nums text-ink">
+                    {numberFmt(card.decimals).format(card.rate)}
+                  </p>
+                  <p className="text-[10.5px] leading-tight text-muted">
+                    1 USD = {numberFmt(card.decimals).format(card.rate)}{" "}
+                    {card.code}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-3 text-[11px] leading-relaxed text-muted">
+              {h("fxNote")}
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       {/* Combos */}
       <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:py-16">

@@ -1,7 +1,11 @@
 import { ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { toggleCategoryActive } from "@/app/actions/admin-catalog";
+import {
+  deleteCategory,
+  toggleCategoryActive,
+} from "@/app/actions/admin-catalog";
+import { DeleteEntityButton } from "@/components/admin/delete-entity-button";
 import { buttonStyles } from "@/components/ui/button";
 import { getAdminCategories } from "@/lib/admin-catalog";
 import { requireAdmin } from "@/lib/auth";
@@ -26,9 +30,16 @@ function ActiveBadge({ isActive }: { isActive: boolean }) {
   );
 }
 
-export default async function AdminCategoriesPage() {
+export default async function AdminCategoriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string }>;
+}) {
   await requireAdmin();
-  const categories = await getAdminCategories();
+  const [{ ok, error }, categories] = await Promise.all([
+    searchParams,
+    getAdminCategories(),
+  ]);
   const activeCount = categories.filter((category) => category.isActive).length;
 
   return (
@@ -55,6 +66,30 @@ export default async function AdminCategoriesPage() {
           Nueva categoría
         </Link>
       </div>
+
+      {error === "category_in_use" ? (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand"
+        >
+          La categoría tiene productos o combos asociados. Se desactivó para no
+          romper el catálogo.
+        </p>
+      ) : error === "not_found" ? (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand"
+        >
+          No encontramos esa categoría. Puede que ya se haya eliminado.
+        </p>
+      ) : ok === "category_deleted" ? (
+        <p
+          role="status"
+          className="mt-5 rounded-xl bg-leaf/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-leaf"
+        >
+          Categoría eliminada.
+        </p>
+      ) : null}
 
       {categories.length === 0 ? (
         <div className="mt-6 rounded-card border border-line bg-surface px-6 py-16 text-center">
@@ -122,6 +157,15 @@ export default async function AdminCategoriesPage() {
                             {category.isActive ? "Desactivar" : "Activar"}
                           </button>
                         </form>
+                        <DeleteEntityButton
+                          action={deleteCategory}
+                          id={category.id}
+                          returnTo={returnTo}
+                          label=""
+                          title={`¿Eliminar ${category.nameEs}?`}
+                          description="Si tiene productos o combos, se desactivará. Si está vacía, se borra de forma permanente."
+                          className="size-8 px-0"
+                        />
                         <Link
                           href={`/admin/categorias/${category.id}`}
                           aria-label={`Editar ${category.nameEs}`}
@@ -164,16 +208,26 @@ export default async function AdminCategoriesPage() {
                     {category.productCount === 1 ? "" : "s"} · orden{" "}
                     {category.sortOrder}
                   </p>
-                  <form action={toggleCategoryActive}>
-                    <input type="hidden" name="id" value={category.id} />
-                    <input type="hidden" name="returnTo" value={returnTo} />
-                    <button
-                      type="submit"
-                      className="text-[11.5px] font-semibold text-brand"
-                    >
-                      {category.isActive ? "Desactivar" : "Activar"}
-                    </button>
-                  </form>
+                  <div className="flex items-center gap-3">
+                    <form action={toggleCategoryActive}>
+                      <input type="hidden" name="id" value={category.id} />
+                      <input type="hidden" name="returnTo" value={returnTo} />
+                      <button
+                        type="submit"
+                        className="text-[11.5px] font-semibold text-brand"
+                      >
+                        {category.isActive ? "Desactivar" : "Activar"}
+                      </button>
+                    </form>
+                    <DeleteEntityButton
+                      action={deleteCategory}
+                      id={category.id}
+                      returnTo={returnTo}
+                      label="Eliminar"
+                      title={`¿Eliminar ${category.nameEs}?`}
+                      description="Si tiene productos o combos, se desactivará. Si está vacía, se borra de forma permanente."
+                    />
+                  </div>
                 </div>
               </div>
             ))}

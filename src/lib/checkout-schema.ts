@@ -4,6 +4,7 @@ export const checkoutLineSchema = z.object({
   kind: z.enum(["product", "combo"]),
   refId: z.uuid(),
   variantId: z.uuid().nullish(),
+  packagingId: z.uuid().nullish(),
   modifierIds: z.array(z.uuid()).max(20).default([]),
   comboSlots: z
     .array(

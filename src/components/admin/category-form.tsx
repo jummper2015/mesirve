@@ -10,7 +10,9 @@ import {
   Field,
   CheckboxField,
   inputClass,
+  textareaClass,
 } from "@/components/admin/form-fields";
+import { ImageField } from "@/components/admin/image-field";
 import { buttonStyles } from "@/components/ui/button";
 import {
   INITIAL_CATALOG_STATE,
@@ -24,6 +26,9 @@ export type CategoryFormValues = {
   nameEs: string;
   nameEn: string;
   slug: string;
+  descriptionEs: string;
+  descriptionEn: string;
+  coverImageUrl: string;
   icon: string;
   sortOrder: string;
   isActive: boolean;
@@ -81,6 +86,23 @@ export function CategoryForm({
         </p>
       ) : null}
 
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          Portada de la categoría
+        </p>
+        <p className="mb-2 mt-1 text-[11.5px] leading-relaxed text-muted">
+          Se muestra como fondo del hero en la pantalla de esta categoría. Usa
+          una foto horizontal (16:9 o similar).
+        </p>
+        <ImageField
+          initialUrl={values?.coverImageUrl}
+          name="coverImageUrl"
+          alt="Portada de la categoría"
+          emptyLabel="Sin portada: se usa la primera foto de un producto de la categoría."
+          hint="JPG, PNG, WebP o AVIF hasta 4 MB. Si no hay portada, el hero usa la primera foto visible de la categoría; si tampoco hay fotos, el arte de la casa."
+        />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nombre en español" htmlFor="nameEs">
           <input
@@ -107,6 +129,38 @@ export function CategoryForm({
             defaultValue={values?.nameEn ?? ""}
             placeholder="Dishes"
             className={inputClass}
+          />
+        </Field>
+
+        <Field
+          label="Descripción en español"
+          htmlFor="descriptionEs"
+          hint="Texto corto que aparece en el hero de la categoría."
+          className="sm:col-span-2"
+        >
+          <textarea
+            id="descriptionEs"
+            name="descriptionEs"
+            maxLength={600}
+            defaultValue={values?.descriptionEs ?? ""}
+            placeholder="Productos frescos y listos para compartir."
+            className={textareaClass}
+          />
+        </Field>
+
+        <Field
+          label="Descripción en inglés"
+          htmlFor="descriptionEn"
+          hint="Si lo dejas vacío se usa el español."
+          className="sm:col-span-2"
+        >
+          <textarea
+            id="descriptionEn"
+            name="descriptionEn"
+            maxLength={600}
+            defaultValue={values?.descriptionEn ?? ""}
+            placeholder="Fresh products ready to share."
+            className={textareaClass}
           />
         </Field>
 

@@ -1,10 +1,17 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { categories, products } from "@/db/schema";
+import {
+  cartItems,
+  categories,
+  comboSlots,
+  orderItems,
+  productPackaging,
+  products,
+} from "@/db/schema";
 import type { CatalogFormState } from "@/lib/admin-catalog-form";
 import { requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/slug";
@@ -99,6 +106,11 @@ function safeReturn(formData: FormData, fallback: string) {
   return value.startsWith("/admin/") ? value : fallback;
 }
 
+function withParam(path: string, key: string, value: string) {
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}${key}=${value}`;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Categorías                                                                 */
 /* -------------------------------------------------------------------------- */
@@ -107,6 +119,9 @@ type CategoryValues = {
   slug: string;
   nameEs: string;
   nameEn: string;
+  descriptionEs: string | null;
+  descriptionEn: string | null;
+  coverImageUrl: string | null;
   icon: string | null;
   sortOrder: number;
   isActive: boolean;
@@ -122,6 +137,23 @@ function readCategory(formData: FormData): Result<CategoryValues> {
   const slug = slugify(field(formData, "slug") || nameEs);
   if (!slug) return { ok: false, error: "slug" };
 
+  const descriptionEs = field(formData, "descriptionEs");
+  const descriptionEn = field(formData, "descriptionEn");
+  if (
+    descriptionEs.length > LIMITS.description ||
+    descriptionEn.length > LIMITS.description
+  ) {
+    return { ok: false, error: "name" };
+  }
+
+  const coverImageUrl = field(formData, "coverImageUrl");
+  if (
+    coverImageUrl &&
+    (coverImageUrl.length > LIMITS.url || !isHttpUrl(coverImageUrl))
+  ) {
+    return { ok: false, error: "url" };
+  }
+
   const icon = field(formData, "icon");
   if (icon.length > LIMITS.icon) return { ok: false, error: "name" };
 
@@ -134,6 +166,9 @@ function readCategory(formData: FormData): Result<CategoryValues> {
       slug,
       nameEs,
       nameEn,
+      descriptionEs: descriptionEs || null,
+      descriptionEn: descriptionEn || null,
+      coverImageUrl: coverImageUrl || null,
       icon: icon || null,
       sortOrder: sortOrder ?? 0,
       isActive: checked(formData, "isActive"),
@@ -214,6 +249,51 @@ export async function toggleCategoryActive(formData: FormData) {
   }
 
   redirect(safeReturn(formData, "/admin/categorias"));
+}
+
+export async function deleteCategory(formData: FormData) {
+  await requireAdmin();
+
+  const id = field(formData, "id");
+  const returnTo = safeReturn(formData, "/admin/categorias");
+
+  if (!UUID.test(id)) {
+    redirect(withParam(returnTo, "error", "not_found"));
+  }
+
+  const [category] = await db
+    .select({ id: categories.id })
+    .from(categories)
+    .where(eq(categories.id, id))
+    .limit(1);
+
+  if (!category) redirect(withParam(returnTo, "error", "not_found"));
+
+  const [[productCount], [slotCount]] = await Promise.all([
+    db
+      .select({ value: count() })
+      .from(products)
+      .where(eq(products.categoryId, id)),
+    db
+      .select({ value: count() })
+      .from(comboSlots)
+      .where(eq(comboSlots.categoryId, id)),
+  ]);
+
+  // Si tiene productos o slots de combo, no se borra: se archiva para no romper
+  // pedidos ni combos existentes.
+  if (Number(productCount?.value ?? 0) > 0 || Number(slotCount?.value ?? 0) > 0) {
+    await db
+      .update(categories)
+      .set({ isActive: false })
+      .where(eq(categories.id, id));
+    revalidateCatalog();
+    redirect(withParam(returnTo, "error", "category_in_use"));
+  }
+
+  await db.delete(categories).where(eq(categories.id, id));
+  revalidateCatalog();
+  redirect(withParam(returnTo, "ok", "category_deleted"));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -394,6 +474,48 @@ export async function toggleProductAvailability(formData: FormData) {
   redirect(safeReturn(formData, "/admin/catalogo"));
 }
 
+export async function deleteProduct(formData: FormData) {
+  await requireAdmin();
+
+  const id = field(formData, "id");
+  const returnTo = safeReturn(formData, "/admin/catalogo");
+
+  if (!UUID.test(id)) {
+    redirect(withParam(returnTo, "error", "not_found"));
+  }
+
+  const [product] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(eq(products.id, id))
+    .limit(1);
+
+  if (!product) redirect(withParam(returnTo, "error", "not_found"));
+
+  const [orders] = await db
+    .select({ value: count() })
+    .from(orderItems)
+    .where(eq(orderItems.productId, id));
+
+  // Un producto con historial de pedidos no se borra: se oculta y se marca
+  // agotado. Así el detalle de pedidos antiguos sigue siendo coherente.
+  if (Number(orders?.value ?? 0) > 0) {
+    await db
+      .update(products)
+      .set({ isActive: false, isAvailable: false, updatedAt: new Date() })
+      .where(eq(products.id, id));
+    revalidateCatalog();
+    redirect(withParam(returnTo, "error", "product_has_orders"));
+  }
+
+  // Carritos legacy pueden apuntar al producto o a sus variantes; se limpian
+  // antes del borrado para no chocar con FKs sin acción.
+  await db.delete(cartItems).where(eq(cartItems.productId, id));
+  await db.delete(products).where(eq(products.id, id));
+  revalidateCatalog();
+  redirect(withParam(returnTo, "ok", "product_deleted"));
+}
+
 export async function toggleProductActive(formData: FormData) {
   await requireAdmin();
 
@@ -415,4 +537,156 @@ export async function toggleProductActive(formData: FormData) {
   }
 
   redirect(safeReturn(formData, "/admin/catalogo"));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Empaques (caja / cesto)                                                     */
+/* -------------------------------------------------------------------------- */
+
+type PackagingValues = {
+  kind: "box" | "basket";
+  nameEs: string;
+  nameEn: string;
+  unitsPerPack: number;
+  priceUsdCents: number;
+  isActive: boolean;
+  sortOrder: number;
+};
+
+function readPackaging(formData: FormData): Result<PackagingValues> {
+  const kind = field(formData, "kind");
+  if (kind !== "box" && kind !== "basket") {
+    return { ok: false, error: "packaging_kind" };
+  }
+
+  const nameEs = field(formData, "nameEs");
+  if (!nameEs || nameEs.length > LIMITS.name) {
+    return { ok: false, error: "name" };
+  }
+
+  const nameEn = field(formData, "nameEn") || nameEs;
+  const unitsPerPack = optionalInt(field(formData, "unitsPerPack"), 1, 99);
+  if (unitsPerPack === undefined || unitsPerPack === null) {
+    return { ok: false, error: "number" };
+  }
+
+  const priceUsdCents = parsePriceCents(field(formData, "price"));
+  if (priceUsdCents === null) return { ok: false, error: "price" };
+
+  const sortOrder = optionalInt(field(formData, "sortOrder"), 0, 9999);
+  if (sortOrder === undefined) return { ok: false, error: "number" };
+
+  return {
+    ok: true,
+    values: {
+      kind,
+      nameEs,
+      nameEn,
+      unitsPerPack,
+      priceUsdCents,
+      isActive: checked(formData, "isActive"),
+      sortOrder: sortOrder ?? 0,
+    },
+  };
+}
+
+export async function createPackaging(formData: FormData) {
+  await requireAdmin();
+
+  const productId = field(formData, "productId");
+  const returnTo = safeReturn(formData, `/admin/catalogo/${productId}`);
+
+  if (!UUID.test(productId)) {
+    redirect(withParam(returnTo, "error", "not_found"));
+  }
+
+  const [product] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(eq(products.id, productId))
+    .limit(1);
+
+  if (!product) redirect(withParam(returnTo, "error", "not_found"));
+
+  const parsed = readPackaging(formData);
+  if (!parsed.ok) {
+    redirect(withParam(returnTo, "error", parsed.error));
+  }
+
+  try {
+    await db.insert(productPackaging).values({
+      productId,
+      ...parsed.values,
+    });
+  } catch (error) {
+    redirect(withParam(returnTo, "error", saveError(error)));
+  }
+
+  revalidateCatalog();
+  redirect(withParam(returnTo, "ok", "packaging_created"));
+}
+
+export async function updatePackaging(formData: FormData) {
+  await requireAdmin();
+
+  const id = field(formData, "id");
+  const productId = field(formData, "productId");
+  const returnTo = safeReturn(formData, `/admin/catalogo/${productId}`);
+
+  if (!UUID.test(id) || !UUID.test(productId)) {
+    redirect(withParam(returnTo, "error", "not_found"));
+  }
+
+  const parsed = readPackaging(formData);
+  if (!parsed.ok) {
+    redirect(withParam(returnTo, "error", parsed.error));
+  }
+
+  let updatedCount = 0;
+  try {
+    const updated = await db
+      .update(productPackaging)
+      .set(parsed.values)
+      .where(
+        and(
+          eq(productPackaging.id, id),
+          eq(productPackaging.productId, productId),
+        ),
+      )
+      .returning({ id: productPackaging.id });
+    updatedCount = updated.length;
+  } catch (error) {
+    redirect(withParam(returnTo, "error", saveError(error)));
+  }
+
+  if (updatedCount === 0) {
+    redirect(withParam(returnTo, "error", "not_found"));
+  }
+
+  revalidateCatalog();
+  redirect(withParam(returnTo, "ok", "packaging_updated"));
+}
+
+export async function deletePackaging(formData: FormData) {
+  await requireAdmin();
+
+  const id = field(formData, "id");
+  const productId = field(formData, "productId");
+  const returnTo = safeReturn(formData, `/admin/catalogo/${productId}`);
+
+  if (!UUID.test(id) || !UUID.test(productId)) {
+    redirect(withParam(returnTo, "error", "not_found"));
+  }
+
+  await db
+    .delete(productPackaging)
+    .where(
+      and(
+        eq(productPackaging.id, id),
+        eq(productPackaging.productId, productId),
+      ),
+    );
+
+  revalidateCatalog();
+  redirect(withParam(returnTo, "ok", "packaging_deleted"));
 }

@@ -194,6 +194,7 @@ export function CheckoutForm({
         kind: line.kind,
         refId: line.refId,
         variantId: line.variantId ?? null,
+        packagingId: line.packagingId ?? null,
         modifierIds: line.modifiers?.map((modifier) => modifier.id) ?? [],
         comboSlots: (line.comboSelection ?? []).map((selection) => ({
           slotId: selection.slotId,

@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-11-30 · Fase actual: **7B (cuentas de cliente, pendiente configuración externa)** · MVP: 3 semanas
+Actualizado: 2026-12-03 · Fase actual: **7C (catálogo operado, empaques y reseñas)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -156,14 +156,28 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 - [x] Términos y privacidad bilingües en borrador; falta revisión legal.
 - [ ] Plantillas de email: verificación, recuperación y confirmación de pedido.
 - [ ] Configurar Google OAuth y SMTP/Resend en Supabase.
-- [ ] Direcciones guardadas y precarga de checkout desde ellas (la tabla y RLS existen; la UI pasa a 7C).
+- [ ] Direcciones guardadas y precarga de checkout desde ellas (la tabla y RLS existen; la UI pasa a 7D).
 
-### Fase 7C — Pulido de conversión y lanzamiento · 0%
+### Fase 7C — Catálogo operado, empaques y reseñas · 85%
+
+- [x] Bebidas comprables por unidad, caja o cesto; la unidad usa el precio base y cada caja/cesto guarda un precio total especial y sus unidades.
+- [x] El pedido guarda `packaging_id` y una copia del nombre/unidades para que el detalle histórico no dependa del catálogo actual.
+- [x] Admin de cajas/cestos por producto: crear, editar, activar/desactivar, ordenar y eliminar.
+- [x] Categorías con descripción bilingüe y portada administrable; hero de categoría en `/catalogo?categoria=slug`.
+- [x] Portada de categoría con respaldo automático en la primera foto visible de la categoría; si no hay foto, arte de la casa.
+- [x] Catálogo móvil en dos columnas y tarjetas con precio, oferta y reseñas reales.
+- [x] Home muestra las tasas del día debajo del hero, solo con monedas activas y la última tasa vigente.
+- [x] Reseñas solo de compradores con pedido entregado que incluya el producto; una por cuenta/pedido/producto y publicación automática.
+- [x] Borrado seguro: productos/categorías sin referencias se eliminan; con pedidos/productos/combos se archivan y se explica el motivo.
+- [ ] Portadas y descripciones reales de cada categoría (las escribe/elige el cliente).
+- [ ] Tamaños y precios reales de cajas/cestos (los define el cliente).
+- [x] Typecheck, lint, tests, build y QA móvil a 390 px.
+
+### Fase 7D — Pulido de conversión y lanzamiento · 0%
 
 - [x] Checkout con nombre, email, teléfono y país precargados desde el perfil.
 - [ ] Direcciones guardadas y selección de dirección en el checkout.
 - [ ] Notificaciones reales (email/WhatsApp) si se aprueban.
-- [ ] Valoraciones/reviews: fuera del MVP, evaluar Fase 4.
 - [ ] Revisión de rendimiento del home con fotos reales.
 - [ ] Pruebas E2E del flujo invitado → registro → compra → seguimiento.
 
@@ -361,11 +375,18 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - `admin@mesirve.com` quedó desactivado como admin; se conserva el usuario de Auth para no romper referencias históricas.
 - Las imágenes de referencia incluyen tarjetas/Apple Pay/PayPal y ratings que no aplican al negocio; se adaptan a transferencia + comprobante y a una tienda única.
 - La Fase 7A no cambia el esquema de la base: usa `categories.icon`, `products.sort_order` y los datos ya existentes. La tabla de favoritos y el vínculo de pedidos con la cuenta son Fase 7B.
+- Los empaques viven en `product_packaging` (`unit`, `box`, `basket`). La unidad sigue usando `products.price_usd_cents`; caja/cesto guardan un precio total propio y `units_per_pack`. No se calcula un descuento automático.
+- `order_items.packaging_id` usa `ON DELETE SET NULL`; el nombre y las unidades se copian al pedido para conservar el historial aunque el empaque se elimine.
+- Las reseñas no se inventan: solo puede escribir quien tiene un pedido `delivered` con ese producto. Se publican automáticamente y son únicas por `(profile_id, order_id, product_id)`.
+- El borrado de productos/categorías es seguro: si hay pedidos, productos o combos referenciados, se archiva/desactiva; solo se borra de verdad cuando no queda ninguna referencia.
+- La portada de categoría es opcional; si falta, el hero usa la primera foto visible de esa categoría y, si tampoco hay, el arte de la casa.
+- La URL de categoría se mantiene en `/catalogo?categoria=slug`; no se crea una ruta nueva para no romper enlaces ni SEO.
+- La tarjeta de tasas del home se coloca bajo el hero, excluye USD y solo lista monedas activas con la última tasa `effective_on <= hoy` en La Habana.
 
 ## Bitácora — 2026-11-27
 
 - Revisadas las 7 imágenes de referencia (`img/*.jpg`): app de delivery móvil con home photo-first, categorías, búsqueda, producto, favoritos, carrito, checkout, auth, pedidos, detalle, valoraciones y mapa.
-- Documentada la Fase 7 en tres bloques: 7A diseño de app/home curado, 7B cuentas de cliente y compra autenticada, 7C pulido y lanzamiento.
+- Documentada la Fase 7 en bloques: 7A diseño de app/home curado, 7B cuentas de cliente y compra autenticada, 7C catálogo operado/empaques/reseñas y 7D pulido y lanzamiento.
 - Registradas las decisiones: Fraunces/identidad editorial, nuevo bottom nav, compra solo con cuenta, favoritos sincronizados, solo Google y admin real.
 - Creado el admin real en desarrollo: `jummper2015@gmail.com`. Contraseña de 24 caracteres guardada en `.env.local`, fuera del repositorio.
 - `admin@mesirve.com` quedó desactivado como admin; su usuario de Auth se conserva.
@@ -383,10 +404,24 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Verificado en desarrollo: registro/login/logout, perfil, pedido autenticado `MS-2026-000004`, historial, favoritos, recuperación (formulario y error de contraseñas), repetir pedido y páginas en inglés. `npm run typecheck`, `npm run lint` y `npm run build` pasan.
 - El registro devolvió `rate_limit` al probar el envío de código: Supabase no tiene SMTP/Resend configurado. El manejo de error se verificó, pero el email real queda pendiente.
 - Google OAuth devuelve «provider is not enabled» al intentar autorizar; por eso el botón queda desactivado hasta configurar las credenciales.
-- Pendiente para cerrar 7B: SMTP/Resend, Google OAuth, plantillas de email, revisión legal y direcciones guardadas (7C).
+- Pendiente para cerrar 7B: SMTP/Resend, Google OAuth, plantillas de email, revisión legal y direcciones guardadas (7D).
 - Añadida CI de GitHub Actions con `npm ci`, typecheck, lint y build usando una base ficticia; el build no depende de secretos.
 - Añadido `docs/despliegue.md` con variables de Vercel, configuración de Supabase Auth/Google/SMTP, migraciones, prueba de humo y rollback.
 - Añadida CSP base con `unsafe-inline` (nonce pendiente), validada en build de producción con home, catálogo, producto, seguimiento, admin, login de cliente y service worker.
 - Añadido Vitest con 24 tests unitarios de lógica pura; `npm test` se ejecuta en CI antes del build.
 - Cerrado el geocoding anónimo: `/api/geocode` ahora requiere sesión de cliente y devuelve `401` con `Cache-Control: private, no-store` cuando no la hay.
 - Añadido freno anti-spam a `createOrder`: máximo 5 pedidos activos por cuenta en 10 minutos, con error `throttle` traducido en español e inglés.
+
+## Bitácora — 2026-12-03
+
+- Migración `0005` aplicada: `product_packaging`, columnas de empaque en `order_items`, descripción/portada de categoría y tabla `reviews` (31 tablas en dev).
+- Bebidas con presentaciones reales: unidad al precio base, caja y cesto con precio total especial y unidades. El selector de la ficha, el carrito, el checkout y el detalle de pedido conservan la presentación.
+- `createOrder()` revalida que el empaque pertenezca al producto, esté activo y use el precio guardado del empaque; no confía en el precio del navegador.
+- Admin: editor de cajas/cestos, portada y descripción de categoría, y borrado seguro en productos/categorías con confirmación.
+- Catálogo: hero de categoría con portada (o primera foto de la categoría), conteo de productos y reseñas; rejilla móvil de dos columnas; tarjetas con estrellas reales.
+- Home: tarjeta de tasas del día debajo del hero, con fecha de actualización y nota de referencia.
+- Reseñas verificadas: formulario solo para compradores con pedido entregado; media y conteo reales; sin reseñas inventadas.
+- QA en navegador a 390 px: home, categoría Bebidas, ficha de refresco con caja/cesto, carrito con presentación y flujo completo de reseña (formulario enviado, media/conteo actualizados y reseña temporal eliminada después). También se verificó el admin real: editor de empaques y formulario de categoría con portada/descripción. `npm run typecheck`, `npm run lint`, `npm test` y `npm run build` pasan.
+- Pendiente de cliente: portadas/descripciones de las 11 categorías, tamaños/precios reales de cajas y cestos, fotos reales (0/200) y revisión del catálogo.
+- Pendiente de infraestructura: SMTP/Resend, Google OAuth, `SUPABASE_SERVICE_ROLE_KEY`, revisión legal, dominio HTTPS y prueba de instalación PWA en teléfono real.
+- No se añadieron tasas nuevas al repositorio: las tasas son datos de operación y se administran desde el panel.

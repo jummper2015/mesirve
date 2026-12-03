@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import { ArrowRight, LayoutGrid } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { CatalogSearchForm } from "@/components/catalog/catalog-search-form";
 import { CategoryIcon } from "@/components/catalog/category-icon";
 import { ItemCard } from "@/components/catalog/item-card";
+import { RatingStars } from "@/components/catalog/rating-stars";
 import { RecentSearches } from "@/components/catalog/recent-searches";
 import { buttonStyles } from "@/components/ui/button";
+import { DishImage } from "@/components/ui/dish-image";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getCatalog, getCategories } from "@/lib/queries";
+import {
+  getCatalog,
+  getCategories,
+  getCategoryBySlug,
+} from "@/lib/queries";
 import { localeAlternates, localePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +45,31 @@ const chipStyles =
 const chipIdle = "border-line bg-surface text-muted hover:border-ink/20 hover:text-ink";
 const chipActive = "border-ink bg-ink text-cream";
 
+function monogram(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
+
+function categoryIntro({
+  description,
+  name,
+  locale,
+}: {
+  description: string;
+  name: string;
+  locale: Locale;
+}) {
+  if (description.trim()) return description.trim();
+  return locale === "es"
+    ? `Selección de ${name.toLowerCase()} con entrega en Granma.`
+    : `A selection of ${name.toLowerCase()}, delivered in Granma.`;
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -53,18 +85,32 @@ export async function generateMetadata({
 
   const query = queryParams.q?.trim() || undefined;
   const category = queryParams.categoria || undefined;
+  const language = (locale === "en" ? "en" : "es") as Locale;
+  const categoryDetail = category ? await getCategoryBySlug(category) : null;
+
   // Las búsquedas internas no compiten en Google; las categorías sí.
   const canonicalPath = query
     ? "/catalogo"
     : catalogHref({ category });
 
+  const title = categoryDetail
+    ? `${categoryDetail.name[language]} · MESIRVE`
+    : `${t("title")} · MESIRVE`;
+  const description = categoryDetail
+    ? categoryIntro({
+        description: categoryDetail.description[language],
+        name: categoryDetail.name[language],
+        locale: language,
+      })
+    : t("subtitle");
+
   return {
-    title: `${t("title")} · MESIRVE`,
-    description: t("subtitle"),
+    title,
+    description,
     alternates: localeAlternates(locale, canonicalPath),
     openGraph: {
-      title: `${t("title")} · MESIRVE`,
-      description: t("subtitle"),
+      title,
+      description,
       url: localeAlternates(locale, canonicalPath).canonical,
     },
     ...(query ? { robots: { index: false, follow: true } } : {}),
@@ -84,43 +130,102 @@ export default async function CatalogPage({
   const t = await getTranslations("catalog");
   const popularTerms = t.raw("popularTerms") as string[];
 
-  const [items, categories] = await Promise.all([
+  const [items, categories, categoryDetail] = await Promise.all([
     getCatalog({ query, category }),
     getCategories(),
+    category ? getCategoryBySlug(category) : Promise.resolve(null),
   ]);
 
+  if (category && !categoryDetail) notFound();
+
+  const categoryDescription = categoryDetail
+    ? categoryIntro({
+        description: categoryDetail.description[locale],
+        name: categoryDetail.name[locale],
+        locale,
+      })
+    : null;
+
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
-      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-        <span className="size-1.5 rounded-full bg-brand" />
-        {t("eyebrow")}
-      </span>
+    <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-6 sm:px-6 sm:pt-10 lg:pt-14">
+      {categoryDetail ? (
+        <section className="relative isolate overflow-hidden rounded-card border border-line bg-ink text-cream">
+          <DishImage
+            imageUrl={categoryDetail.coverImageUrl}
+            alt={categoryDetail.name[locale]}
+            tint="from-[#3b2a20] to-[#14110F]"
+            monogram={monogram(categoryDetail.name[locale])}
+            priority
+            className="absolute inset-0 h-full w-full rounded-none opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/10" />
+          <div className="relative flex min-h-[300px] flex-col justify-end p-5 sm:min-h-[380px] sm:p-8 lg:min-h-[420px]">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-cream/20 bg-ink/30 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-cream/85 backdrop-blur-sm">
+              <CategoryIcon
+                icon={categoryDetail.icon}
+                className="size-3.5 text-brand"
+              />
+              {t("eyebrow")}
+            </span>
+            <h1 className="mt-4 max-w-3xl font-display text-[36px] font-semibold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
+              {categoryDetail.name[locale]}
+            </h1>
+            <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-cream/80 sm:text-[15px]">
+              {categoryDescription}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-[12px] text-cream/75">
+              <span className="rounded-full bg-cream/10 px-3 py-1.5 font-medium backdrop-blur-sm">
+                {t("categoryProducts", { count: categoryDetail.productCount })}
+              </span>
+              {categoryDetail.reviewCount > 0 ? (
+                <span className="rounded-full bg-cream/10 px-3 py-1.5 backdrop-blur-sm [&_*]:text-cream">
+                  <RatingStars
+                    rating={categoryDetail.ratingAverage}
+                    count={categoryDetail.reviewCount}
+                  />
+                </span>
+              ) : (
+                <span className="rounded-full bg-cream/10 px-3 py-1.5 font-medium backdrop-blur-sm">
+                  {t("categoryNew")}
+                </span>
+              )}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <>
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <span className="size-1.5 rounded-full bg-brand" />
+            {t("eyebrow")}
+          </span>
 
-      <h1 className="mt-4 font-display text-[34px] font-semibold leading-[1.02] tracking-tight text-ink sm:text-5xl">
-        {t("title")}
-      </h1>
+          <h1 className="mt-4 font-display text-[34px] font-semibold leading-[1.02] tracking-tight text-ink sm:text-5xl">
+            {t("title")}
+          </h1>
 
-      <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-        {t("subtitle")}
-      </p>
-
-      <Link
-        href="/combos"
-        className="mt-6 flex items-center justify-between gap-4 rounded-card bg-ink px-5 py-4 text-cream transition-colors hover:bg-ink/90"
-      >
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-brand">
-            {t("combosEyebrow")}
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
+            {t("subtitle")}
           </p>
-          <p className="mt-1 text-[13px] font-medium text-cream/85">
-            {t("combosBody")}
-          </p>
-        </div>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-brand">
-          {t("combosCta")}
-          <ArrowRight className="size-3.5" />
-        </span>
-      </Link>
+
+          <Link
+            href="/combos"
+            className="mt-6 flex items-center justify-between gap-4 rounded-card bg-ink px-5 py-4 text-cream transition-colors hover:bg-ink/90"
+          >
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-brand">
+                {t("combosEyebrow")}
+              </p>
+              <p className="mt-1 text-[13px] font-medium text-cream/85">
+                {t("combosBody")}
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-brand">
+              {t("combosCta")}
+              <ArrowRight className="size-3.5" />
+            </span>
+          </Link>
+        </>
+      )}
 
       <CatalogSearchForm
         action={localePath(locale, "/catalogo")}
@@ -182,13 +287,14 @@ export default async function CatalogPage({
       </p>
 
       {items.length > 0 ? (
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {items.map((item) => (
             <ItemCard
               key={item.id}
               item={item}
               locale={locale}
               href={`/catalogo/${item.slug}`}
+              compact
             />
           ))}
         </div>

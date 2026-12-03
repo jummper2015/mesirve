@@ -45,17 +45,27 @@ export async function generateMetadata({
 }
 
 function itemDetail(item: OrderView["items"][number], locale: Locale) {
+  const packaging = item.packagingNameSnapshot
+    ? `${item.packagingNameSnapshot}${
+        item.packagingUnits
+          ? locale === "es"
+            ? ` · ${item.packagingUnits} unidades`
+            : ` · ${item.packagingUnits} units`
+          : ""
+      }`
+    : null;
+
   const modifiers = Array.isArray(item.modifiers)
     ? (item.modifiers as { nameEs?: string; nameEn?: string }[])
     : [];
 
-  if (modifiers.length > 0) {
-    return modifiers
-      .map((modifier) =>
-        locale === "es" ? modifier.nameEs : modifier.nameEn,
-      )
-      .filter(Boolean)
-      .join(" · ");
+  const modifierText = modifiers
+    .map((modifier) => (locale === "es" ? modifier.nameEs : modifier.nameEn))
+    .filter(Boolean)
+    .join(" · ");
+
+  if (packaging || modifierText) {
+    return [packaging, modifierText].filter(Boolean).join(" · ");
   }
 
   const selection = Array.isArray(item.comboSelection)
@@ -173,7 +183,9 @@ function repeatLine(item: OrderView["items"][number]): CartLine | null {
                 .join("+")}`,
           )
           .join("|")}`
-      : `p:${refId}:${item.variantId ?? ""}:${(modifiers ?? [])
+      : `p:${refId}:${item.variantId ?? ""}:${item.packagingId ?? ""}:${(
+          modifiers ?? []
+        )
           .map((modifier) => modifier.id)
           .sort()
           .join(",")}`;
@@ -184,6 +196,11 @@ function repeatLine(item: OrderView["items"][number]): CartLine | null {
     refId,
     slug: item.comboSlug ?? item.productSlug ?? "",
     variantId: item.variantId,
+    packagingId: item.packagingId,
+    packagingName: item.packagingNameSnapshot
+      ? { es: item.packagingNameSnapshot, en: item.packagingNameSnapshot }
+      : undefined,
+    packagingUnits: item.packagingUnits,
     name,
     nameSnapshot: item.nameSnapshot,
     modifiers: modifiers?.length ? modifiers : undefined,

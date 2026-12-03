@@ -1,6 +1,7 @@
 import { DishImage } from "@/components/ui/dish-image";
 import { Price } from "@/components/ui/price";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
+import { RatingStars } from "@/components/catalog/rating-stars";
 import { Link } from "@/i18n/navigation";
 import type { CatalogItem } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -11,11 +12,14 @@ export function ItemCard({
   locale,
   href,
   className,
+  compact = false,
 }: {
   item: CatalogItem;
   locale: Locale;
   href?: string;
   className?: string;
+  /** Tarjeta más densa para la rejilla de dos columnas en móvil. */
+  compact?: boolean;
 }) {
   const compareAt =
     item.compareAtPriceUsdCents &&
@@ -48,27 +52,50 @@ export function ItemCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-[15px] font-semibold leading-snug text-ink">
+      <div
+        className={cn(
+          "flex flex-1 flex-col gap-1.5",
+          compact ? "p-3 sm:p-4" : "p-4",
+        )}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <h3
+            className={cn(
+              "font-semibold leading-snug text-ink",
+              compact ? "text-[13.5px] sm:text-[15px]" : "text-[15px]",
+            )}
+          >
             {item.name[locale]}
           </h3>
           <span className="shrink-0 text-right">
             <Price
               usdCents={item.priceUsdCents}
-              className="block text-[15px] font-semibold text-ink"
+              className={cn(
+                "block font-semibold text-ink",
+                compact ? "text-[13.5px] sm:text-[15px]" : "text-[15px]",
+              )}
             />
             {compareAt ? (
               <Price
                 usdCents={compareAt}
-                className="block text-[11px] text-muted line-through"
+                className="block text-[10.5px] text-muted line-through sm:text-[11px]"
               />
             ) : null}
           </span>
         </div>
-        <p className="line-clamp-2 text-[13px] leading-relaxed text-muted">
+        <p
+          className={cn(
+            "line-clamp-2 text-[13px] leading-relaxed text-muted",
+            compact && "hidden sm:block",
+          )}
+        >
           {item.description[locale]}
         </p>
+        <RatingStars
+          rating={item.ratingAverage}
+          count={item.reviewCount}
+          className={cn("mt-auto pt-1", compact && "text-[10.5px]")}
+        />
       </div>
     </article>
   );

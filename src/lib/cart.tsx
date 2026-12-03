@@ -19,6 +19,9 @@ export type CartLine = {
   slug: string;
   variantId?: string | null;
   variantName?: Localized;
+  packagingId?: string | null;
+  packagingName?: Localized;
+  packagingUnits?: number | null;
   name: Localized;
   /** Nombre en español tal como se congela en `order_items.name_snapshot`. */
   nameSnapshot: string;
@@ -78,6 +81,10 @@ function sanitize(value: unknown): CartLine[] {
         slug: String(line.slug ?? ""),
         variantId: line.variantId ?? null,
         variantName: line.variantName,
+        packagingId: line.packagingId ?? null,
+        packagingName: line.packagingName,
+        packagingUnits:
+          typeof line.packagingUnits === "number" ? line.packagingUnits : null,
         name: line.name,
         nameSnapshot: String(line.nameSnapshot ?? line.name.es),
         modifiers: line.modifiers,
@@ -243,7 +250,24 @@ export function cartLineDetail(line: CartLine, locale: keyof Localized) {
       .join(" · ");
   }
 
-  return [line.variantName?.[locale], line.modifiers?.map((m) => m.name[locale]).join(", ")]
+  const packaging = line.packagingName?.[locale];
+  const units =
+    packaging && line.packagingUnits
+      ? line.packagingUnits === 1
+        ? locale === "es"
+          ? "1 unidad"
+          : "1 unit"
+        : locale === "es"
+          ? `${line.packagingUnits} unidades`
+          : `${line.packagingUnits} units`
+      : null;
+
+  return [
+    line.variantName?.[locale],
+    packaging,
+    units,
+    line.modifiers?.map((m) => m.name[locale]).join(", "),
+  ]
     .filter(Boolean)
     .join(" · ");
 }

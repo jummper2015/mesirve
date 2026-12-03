@@ -67,6 +67,12 @@ export const comboKind = pgEnum("combo_kind", ["house", "builder"]);
 
 export const fxSource = pgEnum("fx_source", ["manual", "api"]);
 
+export const packagingKind = pgEnum("packaging_kind", [
+  "unit",
+  "box",
+  "basket",
+]);
+
 /* -------------------------------------------------------------------------- */
 /* People                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -178,6 +184,9 @@ export const categories = pgTable(
     slug: text("slug").notNull(),
     nameEs: text("name_es").notNull(),
     nameEn: text("name_en").notNull(),
+    descriptionEs: text("description_es"),
+    descriptionEn: text("description_en"),
+    coverImageUrl: text("cover_image_url"),
     icon: text("icon"),
     sortOrder: integer("sort_order").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
@@ -231,6 +240,28 @@ export const productVariants = pgTable(
     sortOrder: integer("sort_order").notNull().default(0),
   },
   (table) => [index("product_variants_product_idx").on(table.productId)],
+);
+
+export const productPackaging = pgTable(
+  "product_packaging",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    kind: packagingKind("kind").notNull().default("box"),
+    nameEs: text("name_es").notNull(),
+    nameEn: text("name_en").notNull(),
+    unitsPerPack: integer("units_per_pack").notNull().default(1),
+    /** Precio especial del empaque completo; no se calcula desde la unidad. */
+    priceUsdCents: integer("price_usd_cents").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("product_packaging_product_idx").on(table.productId)],
 );
 
 export const modifierGroups = pgTable("modifier_groups", {
@@ -489,6 +520,11 @@ export const orderItems = pgTable(
     productId: uuid("product_id").references(() => products.id),
     comboId: uuid("combo_id").references(() => combos.id),
     variantId: uuid("variant_id").references(() => productVariants.id),
+    packagingId: uuid("packaging_id").references(() => productPackaging.id, {
+      onDelete: "set null",
+    }),
+    packagingNameSnapshot: text("packaging_name_snapshot"),
+    packagingUnits: integer("packaging_units"),
     nameSnapshot: text("name_snapshot").notNull(),
     unitPriceUsdCents: integer("unit_price_usd_cents").notNull(),
     quantity: integer("quantity").notNull().default(1),
@@ -498,6 +534,40 @@ export const orderItems = pgTable(
     notes: text("notes"),
   },
   (table) => [index("order_items_order_idx").on(table.orderId)],
+);
+
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    rating: integer("rating").notNull(),
+    comment: text("comment"),
+    isVisible: boolean("is_visible").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("reviews_profile_order_product_idx").on(
+      table.profileId,
+      table.orderId,
+      table.productId,
+    ),
+    index("reviews_product_idx").on(table.productId),
+    index("reviews_created_idx").on(table.createdAt),
+  ],
 );
 
 export const orderEvents = pgTable(

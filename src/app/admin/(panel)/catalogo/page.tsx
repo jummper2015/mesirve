@@ -1,7 +1,11 @@
 import { ExternalLink, Plus, Search, Upload } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { toggleProductAvailability } from "@/app/actions/admin-catalog";
+import {
+  deleteProduct,
+  toggleProductAvailability,
+} from "@/app/actions/admin-catalog";
+import { DeleteEntityButton } from "@/components/admin/delete-entity-button";
 import { buttonStyles } from "@/components/ui/button";
 import {
   getAdminCatalogCounts,
@@ -97,6 +101,8 @@ export default async function AdminProductsPage({
     q?: string;
     categoria?: string;
     estado?: string;
+    ok?: string;
+    error?: string;
   }>;
 }) {
   await requireAdmin();
@@ -172,6 +178,30 @@ export default async function AdminProductsPage({
           </Link>
         </div>
       </div>
+
+      {params.error === "product_has_orders" ? (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand"
+        >
+          El producto tiene pedidos asociados. Se ocultó y quedó agotado para no
+          romper el historial.
+        </p>
+      ) : params.error === "not_found" ? (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand"
+        >
+          No encontramos ese producto. Puede que ya se haya eliminado.
+        </p>
+      ) : params.ok === "product_deleted" ? (
+        <p
+          role="status"
+          className="mt-5 rounded-xl bg-leaf/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-leaf"
+        >
+          Producto eliminado.
+        </p>
+      ) : null}
 
       <form
         method="get"
@@ -355,6 +385,16 @@ export default async function AdminProductsPage({
                         >
                           Editar
                         </Link>
+
+                        <DeleteEntityButton
+                          action={deleteProduct}
+                          id={row.id}
+                          returnTo={returnTo}
+                          label=""
+                          title={`¿Eliminar ${row.nameEs}?`}
+                          description="Si tiene pedidos, se ocultará y quedará agotado. Si no, se borra de forma permanente."
+                          className="size-8 px-0"
+                        />
                       </div>
                     </td>
                   </tr>
@@ -408,6 +448,14 @@ export default async function AdminProductsPage({
                     >
                       Editar
                     </Link>
+                    <DeleteEntityButton
+                      action={deleteProduct}
+                      id={row.id}
+                      returnTo={returnTo}
+                      label="Eliminar"
+                      title={`¿Eliminar ${row.nameEs}?`}
+                      description="Si tiene pedidos, se ocultará y quedará agotado. Si no, se borra de forma permanente."
+                    />
                   </div>
                 </div>
               </div>

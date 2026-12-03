@@ -1,11 +1,14 @@
 import {
   and,
   asc,
+  avg,
+  count,
   desc,
   eq,
   gte,
   ilike,
   inArray,
+  isNotNull,
   isNull,
   lte,
   ne,
@@ -21,6 +24,7 @@ import {
   combos,
   comboSlotOptions,
   comboSlots,
+  currencies,
   deliverySlots,
   fxRates,
   modifierGroups,
@@ -30,11 +34,14 @@ import {
   paymentMethods,
   payments,
   productModifierGroups,
+  productPackaging,
   products,
   productVariants,
+  profiles,
+  reviews,
   zones,
 } from "@/db/schema";
-import type { CatalogItem, Category, Zone } from "./catalog";
+import type { CatalogItem, Category, CategoryDetail, Zone } from "./catalog";
 import { havanaNow, havanaToday } from "./havana";
 
 const TINTS = [
@@ -109,6 +116,47 @@ function toProductItem(row: ProductRow): CatalogItem {
   };
 }
 
+/** Añade la media y el número de reseñas visibles a los productos. */
+async function attachReviewStats(
+  items: CatalogItem[],
+): Promise<CatalogItem[]> {
+  const productIds = items
+    .filter((item) => item.kind === "product")
+    .map((item) => item.id);
+
+  if (productIds.length === 0) return items;
+
+  const rows = await db
+    .select({
+      productId: reviews.productId,
+      average: avg(reviews.rating),
+      total: count(reviews.id),
+    })
+    .from(reviews)
+    .where(
+      and(
+        inArray(reviews.productId, productIds),
+        eq(reviews.isVisible, true),
+      ),
+    )
+    .groupBy(reviews.productId);
+
+  const stats = new Map(
+    rows.map((row) => [
+      row.productId,
+      {
+        ratingAverage: row.average === null ? null : Number(row.average),
+        reviewCount: Number(row.total),
+      },
+    ]),
+  );
+
+  return items.map((item) => {
+    const review = stats.get(item.id);
+    return review ? { ...item, ...review } : item;
+  });
+}
+
 /** Tasa más reciente por moneda. USD siempre es 1. */
 export const getFxRates = cache(async (): Promise<Record<string, number>> => {
   const rows = await db
@@ -124,6 +172,52 @@ export const getFxRates = cache(async (): Promise<Record<string, number>> => {
     }
   }
   return rates;
+});
+
+export type FxRateCard = {
+  code: string;
+  symbol: string;
+  decimals: number;
+  rate: number;
+  effectiveOn: string;
+};
+
+/** Tasas vigentes para mostrar en la portada, solo monedas activas. */
+export const getFxRateCards = cache(async (): Promise<FxRateCard[]> => {
+  const rows = await db
+    .select({
+      code: currencies.code,
+      symbol: currencies.symbol,
+      decimals: currencies.decimals,
+      rate: fxRates.rate,
+      effectiveOn: fxRates.effectiveOn,
+    })
+    .from(fxRates)
+    .innerJoin(currencies, eq(currencies.code, fxRates.quote))
+    .where(
+      and(
+        eq(currencies.isActive, true),
+        lte(fxRates.effectiveOn, havanaToday()),
+      ),
+    )
+    .orderBy(desc(fxRates.effectiveOn), asc(currencies.code));
+
+  const seen = new Set<string>();
+  const cards: FxRateCard[] = [];
+
+  for (const row of rows) {
+    if (row.code === "USD" || seen.has(row.code)) continue;
+    seen.add(row.code);
+    cards.push({
+      code: row.code,
+      symbol: row.symbol,
+      decimals: row.decimals,
+      rate: Number(row.rate),
+      effectiveOn: row.effectiveOn,
+    });
+  }
+
+  return cards;
 });
 
 /** Zonas activas de entrega, con su tarifa fija en USD. */
@@ -157,6 +251,85 @@ export const getCategories = cache(async (): Promise<Category[]> => {
     icon: row.icon,
   }));
 });
+
+/** Categoría pública con portada, descripción, conteo y reseñas agregadas. */
+export async function getCategoryBySlug(
+  slug: string,
+): Promise<CategoryDetail | null> {
+  const [row] = await db
+    .select({
+      id: categories.id,
+      slug: categories.slug,
+      nameEs: categories.nameEs,
+      nameEn: categories.nameEn,
+      descriptionEs: categories.descriptionEs,
+      descriptionEn: categories.descriptionEn,
+      coverImageUrl: categories.coverImageUrl,
+      icon: categories.icon,
+    })
+    .from(categories)
+    .where(and(eq(categories.slug, slug), eq(categories.isActive, true)))
+    .limit(1);
+
+  if (!row) return null;
+
+  const [firstImageRows, [productCount], [reviewStats]] = await Promise.all([
+    db
+      .select({ imageUrl: products.imageUrl })
+      .from(products)
+      .where(
+        and(
+          eq(products.categoryId, row.id),
+          eq(products.isActive, true),
+          eq(products.isAvailable, true),
+          isNotNull(products.imageUrl),
+        ),
+      )
+      .orderBy(asc(products.sortOrder), asc(products.nameEs))
+      .limit(1),
+    db
+      .select({ value: count(products.id) })
+      .from(products)
+      .where(
+        and(
+          eq(products.categoryId, row.id),
+          eq(products.isActive, true),
+          eq(products.isAvailable, true),
+        ),
+      ),
+    db
+      .select({
+        average: avg(reviews.rating),
+        total: count(reviews.id),
+      })
+      .from(reviews)
+      .innerJoin(products, eq(reviews.productId, products.id))
+      .where(
+        and(
+          eq(products.categoryId, row.id),
+          eq(products.isActive, true),
+          eq(products.isAvailable, true),
+          eq(reviews.isVisible, true),
+        ),
+      ),
+  ]);
+
+  return {
+    slug: row.slug,
+    name: { es: row.nameEs, en: row.nameEn },
+    description: { es: row.descriptionEs ?? "", en: row.descriptionEn ?? "" },
+    // Si la categoría aún no tiene portada propia, usamos la primera foto
+    // disponible del catálogo para que el hero nunca quede vacío.
+    coverImageUrl: row.coverImageUrl ?? firstImageRows[0]?.imageUrl ?? null,
+    icon: row.icon,
+    productCount: Number(productCount?.value ?? 0),
+    ratingAverage:
+      reviewStats?.average === null || reviewStats?.average === undefined
+        ? null
+        : Number(reviewStats.average),
+    reviewCount: Number(reviewStats?.total ?? 0),
+  };
+}
 
 /** Productos disponibles, con filtro opcional por categoría y búsqueda. */
 export async function getCatalog(
@@ -192,7 +365,7 @@ export async function getCatalog(
     .where(and(...conditions))
     .orderBy(asc(products.sortOrder), asc(products.nameEs));
 
-  return rows.map(toProductItem);
+  return attachReviewStats(rows.map(toProductItem));
 }
 
 /** Condiciones de visibilidad pública de un producto (incluye su categoría). */
@@ -250,7 +423,9 @@ export async function getRelatedProducts(
         .limit(limit)
     : [];
 
-  if (sameCategory.length >= limit) return sameCategory.map(toProductItem);
+  if (sameCategory.length >= limit) {
+    return attachReviewStats(sameCategory.map(toProductItem));
+  }
 
   const exclude = [productId, ...sameCategory.map((row) => row.id)];
   const fill = await db
@@ -261,7 +436,7 @@ export async function getRelatedProducts(
     .orderBy(asc(products.sortOrder), asc(products.nameEs))
     .limit(limit - sameCategory.length);
 
-  return [...sameCategory, ...fill].map(toProductItem);
+  return attachReviewStats([...sameCategory, ...fill].map(toProductItem));
 }
 
 /** Productos favoritos guardados en el dispositivo, en el orden pedido. */
@@ -275,9 +450,11 @@ export async function getProductsByIds(ids: string[]): Promise<CatalogItem[]> {
     .where(and(inArray(products.id, ids), ...visibleProductConditions()));
 
   const position = new Map(ids.map((id, index) => [id, index]));
-  return rows
-    .sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0))
-    .map(toProductItem);
+  return attachReviewStats(
+    rows
+      .sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0))
+      .map(toProductItem),
+  );
 }
 
 export type ProductDetail = {
@@ -301,6 +478,13 @@ export type ProductDetail = {
       name: { es: string; en: string };
       priceDeltaCents: number;
     }[];
+  }[];
+  packaging: {
+    id: string;
+    kind: "unit" | "box" | "basket";
+    name: { es: string; en: string };
+    unitsPerPack: number;
+    priceUsdCents: number;
   }[];
 };
 
@@ -329,7 +513,8 @@ export async function getProductBySlug(
 
   if (!row) return null;
 
-  const [variantRows, groupRows] = await Promise.all([
+  const [variantRows, groupRows, packagingRows, reviewRows] =
+    await Promise.all([
     db
       .select({
         id: productVariants.id,
@@ -358,6 +543,40 @@ export async function getProductBySlug(
       )
       .where(eq(productModifierGroups.productId, row.id))
       .orderBy(asc(productModifierGroups.sortOrder)),
+
+    db
+      .select({
+        id: productPackaging.id,
+        kind: productPackaging.kind,
+        nameEs: productPackaging.nameEs,
+        nameEn: productPackaging.nameEn,
+        unitsPerPack: productPackaging.unitsPerPack,
+        priceUsdCents: productPackaging.priceUsdCents,
+      })
+      .from(productPackaging)
+      .where(
+        and(
+          eq(productPackaging.productId, row.id),
+          eq(productPackaging.isActive, true),
+        ),
+      )
+      .orderBy(
+        asc(productPackaging.sortOrder),
+        asc(productPackaging.unitsPerPack),
+      ),
+
+    db
+      .select({
+        average: avg(reviews.rating),
+        total: count(reviews.id),
+      })
+      .from(reviews)
+      .where(
+        and(
+          eq(reviews.productId, row.id),
+          eq(reviews.isVisible, true),
+        ),
+      ),
   ]);
 
   const optionRows = groupRows.length
@@ -382,8 +601,17 @@ export async function getProductBySlug(
         .orderBy(asc(modifiers.sortOrder))
     : [];
 
+  const reviewStats = reviewRows[0];
+
   return {
-    item: toProductItem(row),
+    item: {
+      ...toProductItem(row),
+      ratingAverage:
+        reviewStats?.average === null || reviewStats?.average === undefined
+          ? null
+          : Number(reviewStats.average),
+      reviewCount: Number(reviewStats?.total ?? 0),
+    },
     categoryId: row.categoryId,
     category:
       row.categorySlug && row.categoryNameEs && row.categoryNameEn
@@ -413,6 +641,101 @@ export async function getProductBySlug(
           priceDeltaCents: option.priceDeltaCents,
         })),
     })),
+    packaging: packagingRows.map((packaging) => ({
+      id: packaging.id,
+      kind: packaging.kind,
+      name: { es: packaging.nameEs, en: packaging.nameEn },
+      unitsPerPack: packaging.unitsPerPack,
+      priceUsdCents: packaging.priceUsdCents,
+    })),
+  };
+}
+
+export type ProductReview = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: Date;
+  authorName: string;
+};
+
+/** Reseñas visibles de un producto, de la más reciente a la más antigua. */
+export async function getProductReviews(
+  productId: string,
+  limit = 6,
+): Promise<ProductReview[]> {
+  const rows = await db
+    .select({
+      id: reviews.id,
+      rating: reviews.rating,
+      comment: reviews.comment,
+      createdAt: reviews.createdAt,
+      authorName: profiles.fullName,
+    })
+    .from(reviews)
+    .innerJoin(profiles, eq(reviews.profileId, profiles.id))
+    .where(and(eq(reviews.productId, productId), eq(reviews.isVisible, true)))
+    .orderBy(desc(reviews.createdAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    ...row,
+    authorName: publicReviewName(row.authorName),
+  }));
+}
+
+/** No publicamos el apellido completo del comprador en la ficha. */
+function publicReviewName(fullName: string | null) {
+  const parts = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "Cliente MESIRVE";
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+}
+
+export type ReviewEligibility = {
+  orderId: string;
+  review: { rating: number; comment: string | null } | null;
+};
+
+/** Un cliente puede reseñar si tiene un pedido entregado con ese producto. */
+export async function getReviewEligibility(
+  productId: string,
+  profileId: string,
+): Promise<ReviewEligibility | null> {
+  const [row] = await db
+    .select({
+      orderId: orderItems.orderId,
+      rating: reviews.rating,
+      comment: reviews.comment,
+    })
+    .from(orderItems)
+    .innerJoin(orders, eq(orderItems.orderId, orders.id))
+    .leftJoin(
+      reviews,
+      and(
+        eq(reviews.orderId, orderItems.orderId),
+        eq(reviews.productId, orderItems.productId),
+        eq(reviews.profileId, profileId),
+      ),
+    )
+    .where(
+      and(
+        eq(orders.profileId, profileId),
+        eq(orders.status, "delivered"),
+        eq(orderItems.productId, productId),
+      ),
+    )
+    .orderBy(desc(orders.deliveredAt), desc(orders.createdAt))
+    .limit(1);
+
+  if (!row) return null;
+
+  return {
+    orderId: row.orderId,
+    review:
+      row.rating === null
+        ? null
+        : { rating: row.rating, comment: row.comment },
   };
 }
 
@@ -581,8 +904,14 @@ export async function getCombosPage(): Promise<CombosPage> {
 }
 
 export async function getStorefront() {
-  const [productItems, comboRows, categoryList, zoneList, rates] =
-    await Promise.all([
+  const [
+    productItems,
+    comboRows,
+    categoryList,
+    zoneList,
+    rates,
+    rateCards,
+  ] = await Promise.all([
       getCatalog(),
 
       db
@@ -609,6 +938,7 @@ export async function getStorefront() {
       getCategories(),
       getZones(),
       getFxRates(),
+      getFxRateCards(),
     ]);
 
   const combosItems: CatalogItem[] = comboRows.map((row) => ({
@@ -630,6 +960,7 @@ export async function getStorefront() {
     categories: categoryList,
     zones: zoneList,
     rates,
+    rateCards,
   };
 }
 
@@ -796,6 +1127,9 @@ export type OrderView = {
     productId: string | null;
     comboId: string | null;
     variantId: string | null;
+    packagingId: string | null;
+    packagingNameSnapshot: string | null;
+    packagingUnits: number | null;
     productSlug: string | null;
     productNameEs: string | null;
     productNameEn: string | null;
@@ -922,6 +1256,9 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
         productId: orderItems.productId,
         comboId: orderItems.comboId,
         variantId: orderItems.variantId,
+        packagingId: orderItems.packagingId,
+        packagingNameSnapshot: orderItems.packagingNameSnapshot,
+        packagingUnits: orderItems.packagingUnits,
         productSlug: products.slug,
         productNameEs: products.nameEs,
         productNameEn: products.nameEn,

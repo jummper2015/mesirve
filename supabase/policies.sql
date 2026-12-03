@@ -21,6 +21,7 @@ revoke insert, update, delete on public.currencies,
   public.categories,
   public.products,
   public.product_variants,
+  public.product_packaging,
   public.modifier_groups,
   public.modifiers,
   public.product_modifier_groups,
@@ -30,6 +31,9 @@ revoke insert, update, delete on public.currencies,
   public.zones,
   public.payment_methods
 from anon, authenticated;
+
+-- Las reseñas se escriben solo desde el servidor (comprador verificado).
+revoke all on public.reviews from anon, authenticated;
 
 revoke insert, update, delete on public.orders,
   public.order_items,
@@ -61,6 +65,7 @@ grant select on public.currencies,
   public.categories,
   public.products,
   public.product_variants,
+  public.product_packaging,
   public.modifier_groups,
   public.modifiers,
   public.product_modifier_groups,
@@ -114,6 +119,13 @@ alter table public.product_variants enable row level security;
 drop policy if exists product_variants_public_read on public.product_variants;
 create policy product_variants_public_read on public.product_variants
   for select to anon, authenticated using (true);
+
+alter table public.product_packaging enable row level security;
+drop policy if exists product_packaging_public_read on public.product_packaging;
+create policy product_packaging_public_read on public.product_packaging
+  for select to anon, authenticated using (is_active);
+
+alter table public.reviews enable row level security;
 
 alter table public.modifier_groups enable row level security;
 drop policy if exists modifier_groups_public_read on public.modifier_groups;

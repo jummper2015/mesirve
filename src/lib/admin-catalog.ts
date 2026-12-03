@@ -1,6 +1,6 @@
 import { and, asc, count, eq, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { categories, products } from "@/db/schema";
+import { categories, productPackaging, products } from "@/db/schema";
 import type { ProductStatusFilter } from "@/lib/admin-catalog-form";
 
 export type AdminCategory = {
@@ -8,6 +8,9 @@ export type AdminCategory = {
   slug: string;
   nameEs: string;
   nameEn: string;
+  descriptionEs: string | null;
+  descriptionEn: string | null;
+  coverImageUrl: string | null;
   icon: string | null;
   sortOrder: number;
   isActive: boolean;
@@ -44,6 +47,18 @@ export type AdminProductDetail = AdminProductRow & {
   createdAt: Date;
 };
 
+export type AdminPackaging = {
+  id: string;
+  productId: string;
+  kind: "unit" | "box" | "basket";
+  nameEs: string;
+  nameEn: string;
+  unitsPerPack: number;
+  priceUsdCents: number;
+  isActive: boolean;
+  sortOrder: number;
+};
+
 export type AdminProductFilters = {
   query?: string;
   category?: string;
@@ -58,6 +73,9 @@ export async function getAdminCategories(): Promise<AdminCategory[]> {
       slug: categories.slug,
       nameEs: categories.nameEs,
       nameEn: categories.nameEn,
+      descriptionEs: categories.descriptionEs,
+      descriptionEn: categories.descriptionEn,
+      coverImageUrl: categories.coverImageUrl,
       icon: categories.icon,
       sortOrder: categories.sortOrder,
       isActive: categories.isActive,
@@ -78,6 +96,9 @@ export async function getAdminCategory(
       slug: categories.slug,
       nameEs: categories.nameEs,
       nameEn: categories.nameEn,
+      descriptionEs: categories.descriptionEs,
+      descriptionEn: categories.descriptionEn,
+      coverImageUrl: categories.coverImageUrl,
       icon: categories.icon,
       sortOrder: categories.sortOrder,
       isActive: categories.isActive,
@@ -189,6 +210,26 @@ export async function getAdminProduct(
     .limit(1);
 
   return row ?? null;
+}
+
+export async function getAdminPackaging(
+  productId: string,
+): Promise<AdminPackaging[]> {
+  return db
+    .select({
+      id: productPackaging.id,
+      productId: productPackaging.productId,
+      kind: productPackaging.kind,
+      nameEs: productPackaging.nameEs,
+      nameEn: productPackaging.nameEn,
+      unitsPerPack: productPackaging.unitsPerPack,
+      priceUsdCents: productPackaging.priceUsdCents,
+      isActive: productPackaging.isActive,
+      sortOrder: productPackaging.sortOrder,
+    })
+    .from(productPackaging)
+    .where(eq(productPackaging.productId, productId))
+    .orderBy(asc(productPackaging.sortOrder), asc(productPackaging.unitsPerPack));
 }
 
 export async function getAdminCatalogCounts() {

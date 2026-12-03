@@ -14,6 +14,7 @@ import { whatsappUrl } from "@/lib/whatsapp";
 
 type Variant = ProductDetail["variants"][number];
 type Group = ProductDetail["groups"][number];
+type Packaging = ProductDetail["packaging"][number];
 
 const pill =
   "inline-flex items-center justify-center rounded-full border px-4 py-2 text-[13px] font-medium transition-colors";
@@ -25,6 +26,7 @@ export function ProductOrderPanel({
   product,
   variants,
   groups,
+  packaging: packagingOptions,
   whatsapp,
   locale,
 }: {
@@ -40,6 +42,7 @@ export function ProductOrderPanel({
   };
   variants: Variant[];
   groups: Group[];
+  packaging: Packaging[];
   whatsapp: string;
   locale: Locale;
 }) {
@@ -51,10 +54,13 @@ export function ProductOrderPanel({
   const [variantId, setVariantId] = useState<string | null>(
     defaultVariant?.id ?? null,
   );
+  const [packagingId, setPackagingId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [quantity, setQuantity] = useState(1);
 
   const variant = variants.find((v) => v.id === variantId) ?? null;
+  const packaging =
+    packagingOptions.find((option) => option.id === packagingId) ?? null;
 
   const chosen = groups.flatMap((group) =>
     (selected[group.id] ?? [])
@@ -62,12 +68,14 @@ export function ProductOrderPanel({
       .filter((option): option is Group["options"][number] => Boolean(option)),
   );
 
+  const baseCents = packaging?.priceUsdCents ?? product.priceUsdCents;
   const unitCents =
-    product.priceUsdCents +
+    baseCents +
     (variant?.priceDeltaCents ?? 0) +
     chosen.reduce((sum, option) => sum + option.priceDeltaCents, 0);
   const totalCents = unitCents * quantity;
   const compareAtTotalCents =
+    !packaging &&
     product.compareAtPriceUsdCents &&
     product.compareAtPriceUsdCents > product.priceUsdCents
       ? (product.compareAtPriceUsdCents +
@@ -76,6 +84,7 @@ export function ProductOrderPanel({
         quantity
       : null;
   const discountPercent =
+    !packaging &&
     product.compareAtPriceUsdCents &&
     product.compareAtPriceUsdCents > product.priceUsdCents
       ? Math.round(
@@ -95,7 +104,7 @@ export function ProductOrderPanel({
 
     add(
       {
-        key: `p:${product.id}:${variantId ?? ""}:${chosen
+        key: `p:${product.id}:${variantId ?? ""}:${packagingId ?? ""}:${chosen
           .map((option) => option.id)
           .sort()
           .join(",")}`,
@@ -104,6 +113,9 @@ export function ProductOrderPanel({
         slug: product.slug,
         variantId: variantId ?? null,
         variantName: variant?.name,
+        packagingId: packagingId ?? null,
+        packagingName: packaging?.name,
+        packagingUnits: packaging?.unitsPerPack ?? null,
         name: product.name,
         nameSnapshot: product.name.es,
         modifiers: chosen.map((option) => ({
@@ -149,7 +161,7 @@ export function ProductOrderPanel({
         : "Hi MESIRVE, I would like to order:",
       `${quantity} × ${product.name[locale]}${
         variant ? ` (${variant.name[locale]})` : ""
-      }`,
+      }${packaging ? ` · ${packaging.name[locale]}` : ""}`,
     ];
 
     for (const group of groups) {
@@ -195,6 +207,52 @@ export function ProductOrderPanel({
           </span>
         ) : null}
       </div>
+
+      {packagingOptions.length > 0 ? (
+        <fieldset className="mt-6">
+          <legend className="text-[13px] font-semibold uppercase tracking-wider text-muted">
+            {t("packaging")}
+          </legend>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setPackagingId(null)}
+              aria-pressed={packagingId === null}
+              className={cn(
+                pill,
+                packagingId === null ? pillActive : pillIdle,
+              )}
+            >
+              {t("unit")}
+              <span className="ml-2 opacity-70">
+                <Price usdCents={product.priceUsdCents} />
+              </span>
+            </button>
+            {packagingOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setPackagingId(option.id)}
+                aria-pressed={packagingId === option.id}
+                className={cn(
+                  pill,
+                  packagingId === option.id ? pillActive : pillIdle,
+                )}
+              >
+                {option.name[locale]}
+                <span className="ml-2 opacity-70">
+                  <Price usdCents={option.priceUsdCents} />
+                </span>
+              </button>
+            ))}
+          </div>
+          {packaging ? (
+            <p className="mt-2 text-[11.5px] text-muted">
+              {t("packUnits", { count: packaging.unitsPerPack })}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
 
       {variants.length > 0 ? (
         <fieldset className="mt-6">
