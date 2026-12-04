@@ -210,39 +210,39 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 | SMTP/Resend | Código de verificación y recuperación | `RESEND_API_KEY` vacía |
 | Fotos reales (200 productos + combos) | Home y catálogo photo-first | Pendiente del cliente |
 | Revisión legal | Términos y privacidad para el registro | Pendiente |
-| Supabase producción | Crear admin y tablas en prod | No conectado |
-| Dominio HTTPS | Google OAuth, PWA y emails | Pendiente |
+| Supabase producción | Crear admin y tablas en prod | Conectado (`llvitylrcwiwsxnjvyvv`) |
+| Dominio HTTPS | Google OAuth, PWA y emails | Vercel: `https://mesirve-granma.vercel.app` |
 
 ---
 
 ## Base de datos
 
-- [x] 28 tablas definidas en `src/db/schema.ts`
+- [x] 31 tablas definidas en `src/db/schema.ts`
 - [x] Migración `0000_slippery_nightcrawler.sql` generada
 - [x] Migración `0002_dazzling_molten_man.sql`: `orders.delivery_lat/lng` para el pin de entrega
 - [x] Migración `0003_fair_rhino.sql`: `products.compare_at_price_usd_cents` para ofertas
 - [x] Migración aplicada a Supabase (PostgreSQL 17.12, us-east-2)
 - [x] Seed inicial + catálogo base importado: 200 productos, 11 categorías, 6 zonas, 6 métodos de pago y franjas de entrega
-- [x] RLS configurado: 28 tablas con políticas (`supabase/policies.sql`, `npm run db:policies`)
+- [x] RLS configurado: 31 tablas con políticas (`supabase/policies.sql`, `npm run db:policies`)
 
 ## Infraestructura
 
 - [x] Repo git inicializado (rama `main`)
 - [ ] Repo privado en GitHub (falta `gh` autenticado)
-- [x] Proyecto Supabase `mesirve-dev` creado (`llvitylrcwiwsxnjvyvv`, región us-east-2)
+- [x] Proyecto Supabase `llvitylrcwiwsxnjvyvv` (región us-east-2)
 - [x] `DATABASE_URL` en `.env.local` (pooler `aws-1-us-east-2`, puerto 5432)
 - [ ] MCP de Supabase conectado (ref configurado, desactivado hasta tener token)
 - [ ] MCP de Sentry (configurado y desactivado)
-- [ ] Vercel + dominio
+- [x] Vercel + dominio: `https://mesirve-granma.vercel.app`
 - [ ] Sentry DSN
 
 ## Acceso de administrador
 
-- Admin real creado en desarrollo: `jummper2015@gmail.com`.
+- Admin real: `jummper2015@gmail.com`.
 - Contraseña fuerte de 24 caracteres generada y guardada en `.env.local`; no se documenta en este archivo ni se commitea.
 - `scripts/seed-admin.mjs` crea/actualiza el usuario de Auth y marca `profiles.is_admin`.
-- `admin@mesirve.com` quedó con `is_admin=false`; su usuario de Auth se conserva, pero ya no entra al panel.
-- En producción hay que repetir el seed contra el Supabase de producción cuando esté conectado.
+- Los usuarios de prueba se eliminaron; solo queda el admin real.
+- El admin ya existe en la base conectada; `npm run admin:seed` puede recrearlo o actualizar su contraseña.
 
 ---
 
@@ -250,7 +250,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 
 | Qué | Quién | Desde | Impacto |
 |---|---|---|---|
-| Revisión del catálogo base + fotos (200) | cliente | Fase 1 | El catálogo base ya está cargado; faltan fotos y ajustes |
+| Revisión del catálogo base + fotos (200) | cliente | Fase 1 | 21/200 productos con foto; 0/11 portadas de categoría |
 | Zonas y tarifas reales | cliente | Fase 2 | Bloquea checkout |
 | Datos de cobro por método | cliente | Fase 3 | El panel ya permite cargarlos; bloquea conciliación |
 | Horarios y capacidad reales de entrega | cliente | Fase 2 | El panel ya permite editarlos; faltan valores definitivos |
