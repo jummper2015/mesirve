@@ -1,0 +1,5 @@
+# Archivos locales que no deben subirse a Vercel
+.env*.local
+img/datos/
+shots/
+.playwright-mcp/
