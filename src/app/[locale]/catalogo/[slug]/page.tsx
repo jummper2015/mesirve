@@ -20,6 +20,7 @@ import {
   getReviewEligibility,
 } from "@/lib/queries";
 import { absoluteUrl, localeAlternates, localePath } from "@/lib/site";
+import { storeWhatsAppNumber } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -87,8 +88,7 @@ export default async function ProductPage({
     language === "en" ? "en-US" : "es-CU",
     { day: "numeric", month: "short", year: "numeric" },
   );
-  const whatsapp =
-    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || "5350000000";
+  const whatsapp = storeWhatsAppNumber();
 
   const name = product.item.name[language];
   const description = product.item.description[language];

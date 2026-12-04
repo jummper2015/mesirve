@@ -254,7 +254,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 | Zonas y tarifas reales | cliente | Fase 2 | Bloquea checkout |
 | Datos de cobro por método | cliente | Fase 3 | El panel ya permite cargarlos; bloquea conciliación |
 | Horarios y capacidad reales de entrega | cliente | Fase 2 | El panel ya permite editarlos; faltan valores definitivos |
-| WhatsApp real | cliente | Fase 2 | Los pedidos no llegan a nadie (hoy usa `5350000000`) |
+| WhatsApp real | cliente | Fase 2 | Configurado: `+53 5858 3306` (`5358583306`) |
 | Rastreo en vivo del courier | cliente | Fase 6 | Requiere que el courier comparta GPS desde su teléfono |
 | `gh auth login` | cliente | Fase 1 | Bloquea repo remoto |
 | Google OAuth (Client ID/Secret) | cliente | Fase 7B | Sin credenciales no se puede probar el login con Google |
@@ -359,7 +359,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - `/api/health` consulta `select 1` y devuelve latencia y commit de Vercel; no debe cachearse.
 - `/zonas` comparte `getZones` con la home: una zona desactivada desaparece de la página pública y del checkout, pero los pedidos anteriores conservan su tarifa.
 - `/como-funciona` lee los métodos activos de `getCheckoutOptions`; si el admin desactiva uno, desaparece de la página sin tocar código.
-- `/contacto` usa `NEXT_PUBLIC_WHATSAPP_NUMBER`; mientras siga vacío, el enlace cae al número de respaldo.
+- `/contacto` usa `NEXT_PUBLIC_WHATSAPP_NUMBER`; si falta, el enlace cae al número real `5358583306`.
 - Los canonical de `/en` son autorreferentes (`/en/...`); `x-default` apunta a la versión española. Así Google no consolida el inglés bajo la URL española.
 - `categories.icon` se renderiza en el grid del home y en los chips del catálogo con `CategoryIcon`; los 11 iconos de dev están cargados y el formulario de admin ofrece sugerencias de Lucide.
 - `getStorefront()` sigue cargando el catálogo para calcular ofertas y conteos, pero la home solo pinta 8 populares y deriva el resto a `/catalogo`. Si el catálogo crece mucho, conviene añadir una consulta específica de destacados.

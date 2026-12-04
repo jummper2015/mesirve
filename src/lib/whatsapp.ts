@@ -7,5 +7,5 @@ export function whatsappUrl(number: string, lines: string[]) {
 
 /** Número público de la tienda, con respaldo mientras el cliente no lo confirme. */
 export function storeWhatsAppNumber() {
-  return process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || "5350000000";
+  return process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || "5358583306";
 }
