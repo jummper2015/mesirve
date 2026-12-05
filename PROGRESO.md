@@ -145,7 +145,8 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 
 - [x] Registro con email/contraseña probado en producción. `Confirm email` está OFF temporalmente porque no hay dominio/SMTP; al configurar Resend, activarlo y volver a probar el código de 6 dígitos.
 - [x] Login social solo con Google (flujo OAuth listo; botón desactivado con `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=false` hasta configurar credenciales).
-- [x] Recuperación de contraseña con enlace por email y formulario de nueva contraseña (UI lista; sin SMTP no se envía el correo).
+- [x] Recuperación de contraseña: el enlace de login abre WhatsApp mientras no haya SMTP; el formulario por email queda para cuando se configure Resend.
+- [x] Acceso directo al panel de administración desde `/cuenta` cuando el perfil tiene `is_admin`.
 - [x] Perfil de cliente creado automáticamente al registrarse (`profiles` + trigger).
 - [x] `/cuenta`: perfil editable, favoritos y cerrar sesión.
 - [x] `/pedidos`: historial con tabs (todos, en curso, entregados, cerrados), detalle y repetir pedido (rellena el carrito y el checkout revalida precios).
