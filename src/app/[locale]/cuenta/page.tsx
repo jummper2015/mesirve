@@ -5,9 +5,11 @@ import {
   Lock,
   LogOut,
   Receipt,
+  ShieldCheck,
   UserRound,
 } from "lucide-react";
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import {
@@ -29,6 +31,7 @@ import { getCustomerUser } from "@/lib/auth";
 import { authErrorKey, safeNextPath } from "@/lib/auth-redirect";
 import { localePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { storeWhatsAppNumber, whatsappUrl } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -113,6 +116,28 @@ export default async function AccountPage({
             </button>
           </form>
         </div>
+
+        {user.profile.isAdmin ? (
+          <NextLink
+            href="/admin/pedidos"
+            className="mt-6 flex items-center gap-3 rounded-card border border-brand/25 bg-brand-soft/60 px-4 py-3.5 transition-colors hover:border-brand/50 hover:bg-brand-soft"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-brand">
+              <ShieldCheck className="size-5" strokeWidth={1.8} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-semibold text-ink">
+                {t("adminPanel")}
+              </span>
+              <span className="mt-0.5 block text-[12px] leading-relaxed text-muted">
+                {t("adminPanelBody")}
+              </span>
+            </span>
+            <span className="shrink-0 text-[12px] font-semibold text-brand">
+              {t("adminPanelCta")}
+            </span>
+          </NextLink>
+        ) : null}
 
         {message ? (
           <p className="mt-5 rounded-xl bg-leaf/10 px-3.5 py-2.5 text-[12.5px] text-leaf">
@@ -267,12 +292,16 @@ export default async function AccountPage({
           />
         </AuthField>
         <div className="flex justify-end">
-          <Link
-            href="/cuenta/recuperar"
+          <a
+            href={whatsappUrl(storeWhatsAppNumber(), [
+              "Hola, necesito ayuda para recuperar mi contraseña de MESIRVE.",
+            ])}
+            target="_blank"
+            rel="noreferrer"
             className="text-[12px] font-medium text-muted underline-offset-2 hover:text-ink hover:underline"
           >
-            {t("forgot")}
-          </Link>
+            {t("forgotWhatsapp")}
+          </a>
         </div>
         <button
           type="submit"

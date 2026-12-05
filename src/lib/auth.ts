@@ -17,6 +17,7 @@ export type CustomerSession = {
     countryCode: string | null;
     preferredCurrency: string;
     preferredLocale: string;
+    isAdmin: boolean;
   };
 };
 
@@ -81,6 +82,7 @@ export async function getCustomerUser(): Promise<CustomerSession | null> {
       countryCode: profiles.countryCode,
       preferredCurrency: profiles.preferredCurrency,
       preferredLocale: profiles.preferredLocale,
+      isAdmin: profiles.isAdmin,
     })
     .from(profiles)
     .where(eq(profiles.id, user.id))
