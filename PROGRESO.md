@@ -205,7 +205,7 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 
 ## Fase 8 — Comercio avanzado
 
-### Fase 8A — Combos administrables y personalizados · 85%
+### Fase 8A — Combos administrables y personalizados · 90%
 
 - [x] Admin `/admin/combos`: listado, alta, edición, activar/ocultar, agotar/reponer y borrado seguro.
 - [x] Contenido de combos de la casa: productos incluidos, cantidades y cálculo del ahorro frente a comprar por separado.
@@ -218,7 +218,8 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 - [x] Migración `0006` y RLS de `combo_items`; reglas globales en `settings`.
 - [x] Borrado seguro de productos usados en combos: se archivan y no dejan combos incompletos.
 - [x] Tests de precios de combos y build de producción en verde.
-- [ ] Prueba E2E de compra real con extras y combo personalizado.
+- [x] Compra E2E real verificada con un combo personalizado y un combo de la casa con extra; totales y snapshots correctos.
+- [x] Repetir pedido reconstruye el combo personalizado y los extras desde el snapshot.
 - [ ] Cargar contenido real de los combos de la casa y fotos de combos.
 - [ ] Revisar a 390 px con el catálogo completo y decidir si el selector de 200 productos necesita paginación.
 
@@ -535,4 +536,5 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Añadidos tests de precios de combos (26 tests en total). `npm run typecheck`, `npm run lint`, `npm test` y `npm run build` pasan.
 - Endurecido el borrado de productos: si están dentro de un combo o en opciones de constructor, se archivan y se avisa; nunca se dejan combos incompletos.
 - El borrado de combos limpia las líneas del carrito también cuando el combo se archiva por tener pedidos.
+- Compra E2E de prueba: combo personalizado (26,90 → 24,21) + Combo Familiar con extra de Ajiaco (35,00) = 59,21 USD; `order_items.combo_selection` guarda `custom` con descuento y `included`/`extras`. El pedido de prueba se eliminó después de verificar.
 - Pendiente de 8A: compra E2E con extras/combo personalizado, contenido real de combos y fotos; después siguen 8B–8E.
