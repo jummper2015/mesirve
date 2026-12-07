@@ -315,6 +315,10 @@ export const combos = pgTable(
     descriptionEn: text("description_en"),
     priceUsdCents: integer("price_usd_cents").notNull(),
     imageUrl: text("image_url"),
+    /** Descuento para combos armables o personalizados, en puntos base (1000 = 10%). */
+    discountBps: integer("discount_bps").notNull().default(0),
+    allowExtras: boolean("allow_extras").notNull().default(true),
+    maxExtras: integer("max_extras").notNull().default(10),
     isActive: boolean("is_active").notNull().default(true),
     isAvailable: boolean("is_available").notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -323,6 +327,25 @@ export const combos = pgTable(
       .defaultNow(),
   },
   (table) => [uniqueIndex("combos_slug_idx").on(table.slug)],
+);
+
+export const comboItems = pgTable(
+  "combo_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    comboId: uuid("combo_id")
+      .notNull()
+      .references(() => combos.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id").references(() => productVariants.id, {
+      onDelete: "set null",
+    }),
+    quantity: integer("quantity").notNull().default(1),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [index("combo_items_combo_idx").on(table.comboId)],
 );
 
 export const comboSlots = pgTable(

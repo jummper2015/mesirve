@@ -1,14 +1,23 @@
 "use client";
 
-import { Check, MessageCircle, ShoppingBag } from "lucide-react";
+import { Check, MessageCircle, Plus, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import {
+  ComboProductPicker,
+  type ComboSelection,
+} from "@/components/combos/combo-product-picker";
 import { buttonStyles } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import type { Locale } from "@/i18n/routing";
 import { useCart } from "@/lib/cart";
-import type { ComboBuilderData, ComboBuilderSlot } from "@/lib/queries";
+import { discountCents as applyDiscountCents } from "@/lib/combo-pricing";
+import type {
+  ComboBuilderData,
+  ComboBuilderSlot,
+  ComboCatalogProduct,
+} from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { whatsappUrl } from "@/lib/whatsapp";
 
@@ -16,15 +25,19 @@ export function ComboBuilder({
   builder,
   locale,
   whatsapp,
+  catalog,
 }: {
   builder: ComboBuilderData;
   locale: Locale;
   whatsapp: string;
+  catalog: ComboCatalogProduct[];
 }) {
   const t = useTranslations("combos");
   const tc = useTranslations("cart");
   const { add } = useCart();
   const [selected, setSelected] = useState<Record<string, string[]>>({});
+  const [showExtras, setShowExtras] = useState(false);
+  const [extras, setExtras] = useState<ComboSelection>({});
 
   const chosen = builder.slots.flatMap((slot) =>
     (selected[slot.id] ?? [])
@@ -35,9 +48,29 @@ export function ComboBuilder({
       ),
   );
 
-  const totalCents =
+  const extraLines = useMemo(
+    () =>
+      Object.entries(extras)
+        .map(([productId, qty]) => {
+          const product = catalog.find((item) => item.id === productId);
+          return product ? { product, qty } : null;
+        })
+        .filter(
+          (item): item is { product: ComboCatalogProduct; qty: number } =>
+            Boolean(item),
+        ),
+    [catalog, extras],
+  );
+
+  const extrasCents = extraLines.reduce(
+    (sum, item) => sum + item.product.priceUsdCents * item.qty,
+    0,
+  );
+  const baseCents =
     builder.priceUsdCents +
     chosen.reduce((sum, option) => sum + option.priceDeltaCents, 0);
+  const discountCents = applyDiscountCents(baseCents, builder.discountBps);
+  const totalCents = baseCents - discountCents + extrasCents;
 
   const pending = builder.slots.filter((slot) => {
     if (slot.options.length === 0) return true;
@@ -63,16 +96,29 @@ export function ComboBuilder({
       return [{ slotId: slot.id, slot: slot.label, options: options.map((o) => ({ id: o.id, name: o.name })) }];
     });
 
+    const extrasKey = extraLines
+      .map((item) => `${item.product.id}x${item.qty}`)
+      .sort()
+      .join("+");
+
     add({
       key: `c:${builder.id}:${builder.slots
         .map((slot) => (selected[slot.id] ?? []).slice().sort().join("+"))
-        .join("|")}`,
+        .join("|")}${extrasKey ? `:e:${extrasKey}` : ""}`,
       kind: "combo",
       refId: builder.id,
       slug: builder.slug,
       name: builder.name,
       nameSnapshot: builder.name.es,
       comboSelection: selection,
+      comboExtras: extraLines.map((item) => ({
+        productId: item.product.id,
+        name: item.product.name,
+        unitCents: item.product.priceUsdCents,
+        qty: item.qty,
+      })),
+      regularCents: totalCents + discountCents,
+      savingsCents: discountCents,
       unitCents: totalCents,
       tint: builder.tint,
       monogram: builder.monogram,
@@ -120,6 +166,9 @@ export function ComboBuilder({
         .map((option) => option.name[locale]);
       return [`· ${slot.label[locale]}: ${names.join(", ")}`];
     }),
+    ...extraLines.map(
+      (item) => `· ${locale === "es" ? "Extras" : "Extras"}: ${item.qty} × ${item.product.name[locale]}`,
+    ),
     `Total: $${(totalCents / 100).toFixed(2)} USD`,
   ];
 
@@ -236,8 +285,53 @@ export function ComboBuilder({
           })}
         </ul>
 
+        {builder.allowExtras ? (
+          <div className="mt-4 border-t border-line pt-4">
+            <button
+              type="button"
+              onClick={() => setShowExtras((value) => !value)}
+              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-brand transition-colors hover:text-brand/80"
+            >
+              <Plus className="size-3.5" strokeWidth={2.4} />
+              {showExtras
+                ? t("hideExtras")
+                : t("addExtras", { max: builder.maxExtras })}
+            </button>
+
+            {showExtras ? (
+              <div className="mt-3">
+                <ComboProductPicker
+                  products={catalog}
+                  selected={extras}
+                  onChange={setExtras}
+                  locale={locale}
+                  title={t("extrasTitle")}
+                  hint={t("extrasHint")}
+                  maxTotal={builder.maxExtras}
+                />
+              </div>
+            ) : null}
+
+            {extrasCents > 0 ? (
+              <div className="mt-3 flex items-center justify-between text-[12.5px]">
+                <span className="text-muted">{t("extrasTotal")}</span>
+                <Price usdCents={extrasCents} className="font-semibold text-ink" />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="mt-5 flex items-baseline justify-between gap-3 border-t border-line pt-4">
-          <span className="text-[13px] text-muted">{t("fixed")}</span>
+          <div>
+            <span className="block text-[13px] text-muted">{t("fixed")}</span>
+            {discountCents > 0 ? (
+              <span className="mt-0.5 block text-[11.5px] font-medium text-leaf">
+                {t("discountApplied", {
+                  amount: (discountCents / 100).toFixed(2),
+                })}
+              </span>
+            ) : null}
+          </div>
           <Price
             usdCents={totalCents}
             className="font-display text-[26px] font-semibold text-ink"

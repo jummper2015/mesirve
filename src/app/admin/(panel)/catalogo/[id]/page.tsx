@@ -52,6 +52,8 @@ export default async function EditProductPage({
     not_found: "No encontramos este producto. Puede que ya se haya eliminado.",
     product_has_orders:
       "Este producto tiene pedidos asociados. En lugar de borrarlo, se ocultó y se marcó como agotado para no romper el historial.",
+    product_in_use:
+      "Este producto forma parte de un combo. En lugar de borrarlo, se ocultó y se marcó como agotado para no dejar combos incompletos.",
     packaging_kind: "Elige caja o cesto para la presentación.",
     name: "Revisa los nombres: no pueden quedar vacíos ni ser demasiado largos.",
     number: "Revisa las unidades y el orden. Deben ser números dentro del rango.",

@@ -7,6 +7,8 @@ import { db } from "@/db";
 import {
   cartItems,
   categories,
+  comboItems,
+  comboSlotOptions,
   comboSlots,
   orderItems,
   productPackaging,
@@ -492,20 +494,40 @@ export async function deleteProduct(formData: FormData) {
 
   if (!product) redirect(withParam(returnTo, "error", "not_found"));
 
-  const [orders] = await db
-    .select({ value: count() })
-    .from(orderItems)
-    .where(eq(orderItems.productId, id));
+  const [[orders], [comboRefs], [slotOptionRefs]] = await Promise.all([
+    db
+      .select({ value: count() })
+      .from(orderItems)
+      .where(eq(orderItems.productId, id)),
+    db
+      .select({ value: count() })
+      .from(comboItems)
+      .where(eq(comboItems.productId, id)),
+    db
+      .select({ value: count() })
+      .from(comboSlotOptions)
+      .where(eq(comboSlotOptions.productId, id)),
+  ]);
 
-  // Un producto con historial de pedidos no se borra: se oculta y se marca
-  // agotado. Así el detalle de pedidos antiguos sigue siendo coherente.
-  if (Number(orders?.value ?? 0) > 0) {
+  // Un producto con historial de pedidos o dentro de un combo no se borra: se
+  // oculta y se marca agotado para no romper pedidos, combos ni el constructor.
+  if (
+    Number(orders?.value ?? 0) > 0 ||
+    Number(comboRefs?.value ?? 0) > 0 ||
+    Number(slotOptionRefs?.value ?? 0) > 0
+  ) {
     await db
       .update(products)
       .set({ isActive: false, isAvailable: false, updatedAt: new Date() })
       .where(eq(products.id, id));
     revalidateCatalog();
-    redirect(withParam(returnTo, "error", "product_has_orders"));
+    redirect(
+      withParam(
+        returnTo,
+        "error",
+        Number(orders?.value ?? 0) > 0 ? "product_has_orders" : "product_in_use",
+      ),
+    );
   }
 
   // Carritos legacy pueden apuntar al producto o a sus variantes; se limpian

@@ -26,6 +26,7 @@ revoke insert, update, delete on public.currencies,
   public.modifiers,
   public.product_modifier_groups,
   public.combos,
+  public.combo_items,
   public.combo_slots,
   public.combo_slot_options,
   public.zones,
@@ -70,6 +71,7 @@ grant select on public.currencies,
   public.modifiers,
   public.product_modifier_groups,
   public.combos,
+  public.combo_items,
   public.combo_slots,
   public.combo_slot_options,
   public.zones,
@@ -146,6 +148,11 @@ alter table public.combos enable row level security;
 drop policy if exists combos_public_read on public.combos;
 create policy combos_public_read on public.combos
   for select to anon, authenticated using (is_active and is_available);
+
+alter table public.combo_items enable row level security;
+drop policy if exists combo_items_public_read on public.combo_items;
+create policy combo_items_public_read on public.combo_items
+  for select to anon, authenticated using (true);
 
 alter table public.combo_slots enable row level security;
 drop policy if exists combo_slots_public_read on public.combo_slots;

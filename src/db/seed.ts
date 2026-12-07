@@ -371,6 +371,9 @@ async function seed() {
       { key: "points.min_redeem", value: { points: 100 } },
       { key: "referral.referrer_bonus", value: { points: 300 } },
       { key: "referral.referee_bonus", value: { points: 150 } },
+      { key: "combo.custom_discount_bps", value: { bps: 1000 } },
+      { key: "combo.custom_min_products", value: { count: 3 } },
+      { key: "combo.custom_max_products", value: { count: 20 } },
       { key: "quote.valid_hours", value: { hours: 24 } },
       { key: "fx.margin_percent", value: { percent: 0 } },
     ])

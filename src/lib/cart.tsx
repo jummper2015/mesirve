@@ -10,12 +10,19 @@ import {
 
 export type Localized = { es: string; en: string };
 
+export type CartComboItem = {
+  productId: string;
+  name: Localized;
+  unitCents: number;
+  qty: number;
+};
+
 export type CartLine = {
   /** Identidad de la línea: producto + variante + modificadores, o combo + selección. */
   key: string;
-  kind: "product" | "combo";
-  /** `products.id` o `combos.id`, listo para el pedido. */
-  refId: string;
+  kind: "product" | "combo" | "custom_combo";
+  /** `products.id` o `combos.id`; null en un combo personalizado. */
+  refId: string | null;
   slug: string;
   variantId?: string | null;
   variantName?: Localized;
@@ -31,6 +38,14 @@ export type CartLine = {
     slot: Localized;
     options: { id: string; name: Localized }[];
   }[];
+  /** Productos extra añadidos a un combo de la tienda. */
+  comboExtras?: CartComboItem[];
+  /** Productos que componen un combo personalizado. */
+  customItems?: CartComboItem[];
+  /** Suma de productos sin descuento (para mostrar el ahorro). */
+  regularCents?: number;
+  /** Ahorro mostrado en el carrito. */
+  savingsCents?: number;
   unitCents: number;
   qty: number;
   tint: string;
@@ -68,7 +83,9 @@ function sanitize(value: unknown): CartLine[] {
       typeof line.key !== "string" ||
       typeof line.name?.es !== "string" ||
       typeof line.unitCents !== "number" ||
-      (line.kind !== "product" && line.kind !== "combo")
+      (line.kind !== "product" &&
+        line.kind !== "combo" &&
+        line.kind !== "custom_combo")
     ) {
       return [];
     }
@@ -77,7 +94,7 @@ function sanitize(value: unknown): CartLine[] {
       {
         key: line.key,
         kind: line.kind,
-        refId: String(line.refId ?? ""),
+        refId: line.refId ?? null,
         slug: String(line.slug ?? ""),
         variantId: line.variantId ?? null,
         variantName: line.variantName,
@@ -91,6 +108,20 @@ function sanitize(value: unknown): CartLine[] {
         comboSelection: Array.isArray(line.comboSelection)
           ? line.comboSelection
           : undefined,
+        comboExtras: Array.isArray(line.comboExtras)
+          ? line.comboExtras
+          : undefined,
+        customItems: Array.isArray(line.customItems)
+          ? line.customItems
+          : undefined,
+        regularCents:
+          typeof line.regularCents === "number"
+            ? Math.max(0, Math.round(line.regularCents))
+            : undefined,
+        savingsCents:
+          typeof line.savingsCents === "number"
+            ? Math.max(0, Math.round(line.savingsCents))
+            : undefined,
         unitCents: Math.max(0, Math.round(line.unitCents)),
         qty: clampQty(Number(line.qty) || 1),
         tint: String(line.tint ?? "from-[#F3E3D3] to-[#E8CFB4]"),
@@ -239,15 +270,29 @@ export function useCart() {
 
 /** Texto de una línea, resuelto en el idioma activo al pintar (no al añadir). */
 export function cartLineDetail(line: CartLine, locale: keyof Localized) {
-  if (line.kind === "combo") {
-    return (line.comboSelection ?? [])
-      .map(
-        (slot) =>
-          `${slot.slot[locale]}: ${slot.options
-            .map((option) => option.name[locale])
-            .join(", ")}`,
-      )
+  if (line.kind === "custom_combo") {
+    return (line.customItems ?? [])
+      .map((item) => `${item.qty} × ${item.name[locale]}`)
       .join(" · ");
+  }
+
+  if (line.kind === "combo") {
+    const parts = (line.comboSelection ?? []).map(
+      (slot) =>
+        `${slot.slot[locale]}: ${slot.options
+          .map((option) => option.name[locale])
+          .join(", ")}`,
+    );
+
+    if (line.comboExtras?.length) {
+      parts.push(
+        `${locale === "es" ? "Extras" : "Extras"}: ${line.comboExtras
+          .map((item) => `${item.qty} × ${item.name[locale]}`)
+          .join(", ")}`,
+      );
+    }
+
+    return parts.join(" · ");
   }
 
   const packaging = line.packagingName?.[locale];
@@ -274,10 +319,25 @@ export function cartLineDetail(line: CartLine, locale: keyof Localized) {
 
 /** Versión compacta para el carrito: solo lo elegido, sin repetir el nombre del espacio. */
 export function cartLineSummary(line: CartLine, locale: keyof Localized) {
+  if (line.kind === "custom_combo") {
+    return (line.customItems ?? [])
+      .flatMap((item) => [
+        ...Array.from({ length: Math.min(item.qty, 3) }, () => item.name[locale]),
+      ])
+      .join(" · ");
+  }
+
   if (line.kind === "combo") {
-    return (line.comboSelection ?? [])
+    const base = (line.comboSelection ?? [])
       .flatMap((slot) => slot.options.map((option) => option.name[locale]))
       .join(" · ");
+    const extras = (line.comboExtras ?? [])
+      .flatMap((item) => [
+        ...Array.from({ length: Math.min(item.qty, 3) }, () => item.name[locale]),
+      ])
+      .join(" · ");
+
+    return [base, extras].filter(Boolean).join(" · ");
   }
 
   return cartLineDetail(line, locale);

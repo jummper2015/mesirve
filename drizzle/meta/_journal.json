@@ -43,6 +43,13 @@
       "when": 1796332831114,
       "tag": "0005_amazing_the_twelve",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796662204762,
+      "tag": "0006_minor_ultron",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { authErrorKey, safeNextPath } from "@/lib/auth-redirect";
+import {
+  clampDiscountBps,
+  customComboPricing,
+  discountCents,
+} from "@/lib/combo-pricing";
 import { addDays } from "@/lib/havana";
 import { parseOrderStatus } from "@/lib/order-status";
 import {
@@ -24,6 +29,31 @@ describe("slugify", () => {
 
   it("limita el largo a 80 caracteres", () => {
     expect(slugify("a".repeat(120))).toHaveLength(80);
+  });
+});
+
+describe("combo pricing", () => {
+  it("aplica el descuento global sobre la suma de productos", () => {
+    const pricing = customComboPricing(
+      [
+        { priceUsdCents: 1000, qty: 1 },
+        { priceUsdCents: 250, qty: 2 },
+      ],
+      1000,
+    );
+
+    expect(pricing).toEqual({
+      regularCents: 1500,
+      discountCents: 150,
+      totalCents: 1350,
+    });
+  });
+
+  it("redondea a centavos y no acepta descuentos fuera de rango", () => {
+    expect(discountCents(999, 1000)).toBe(100);
+    expect(clampDiscountBps(-10)).toBe(0);
+    expect(clampDiscountBps(9000)).toBe(5000);
+    expect(customComboPricing([], 1000).totalCents).toBe(0);
   });
 });
 

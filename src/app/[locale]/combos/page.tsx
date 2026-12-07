@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ComboBuilder } from "@/components/combos/combo-builder";
+import { CustomComboBuilder } from "@/components/combos/custom-combo-builder";
 import { HouseComboCard } from "@/components/combos/house-combo-card";
 import type { Locale } from "@/i18n/routing";
 import { getCombosPage } from "@/lib/queries";
@@ -38,7 +39,7 @@ export default async function CombosPage() {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("combos");
   const whatsapp = storeWhatsAppNumber();
-  const { house, builders } = await getCombosPage();
+  const { house, builders, catalog, customRules } = await getCombosPage();
 
   return (
     <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
@@ -74,11 +75,18 @@ export default async function CombosPage() {
                 locale={locale}
                 whatsapp={whatsapp}
                 orderLabel={t("order")}
+                catalog={catalog}
               />
             ))}
           </div>
         </section>
       ) : null}
+
+      <CustomComboBuilder
+        catalog={catalog}
+        rules={customRules}
+        locale={locale}
+      />
 
       {builders.map((builder) => (
         <section
@@ -103,6 +111,7 @@ export default async function CombosPage() {
               builder={builder}
               locale={locale}
               whatsapp={whatsapp}
+              catalog={catalog}
             />
           </div>
         </section>

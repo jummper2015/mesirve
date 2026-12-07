@@ -3,6 +3,7 @@
 import { and, desc, eq, inArray, like, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  comboItems,
   comboSlotOptions,
   comboSlots,
   combos,
@@ -20,7 +21,9 @@ import {
   productVariants,
   zones,
 } from "@/db/schema";
+import { getComboSettings } from "@/lib/admin-combos";
 import { getCustomerUser } from "@/lib/auth";
+import { customComboPricing } from "@/lib/combo-pricing";
 import {
   checkoutSchema,
   type CheckoutLineInput,
@@ -60,7 +63,10 @@ type ComboSelectionSnapshot = {
     nameEs: string;
     nameEn: string;
     priceDeltaCents: number;
+    qty?: number;
   }[];
+  regularTotalCents?: number;
+  discountCents?: number;
 };
 
 type PricedItem = {
@@ -93,9 +99,29 @@ async function priceLines(
 ): Promise<PricedItem[] | null> {
   const productLines = lines.filter((line) => line.kind === "product");
   const comboLines = lines.filter((line) => line.kind === "combo");
+  const customLines = lines.filter((line) => line.kind === "custom_combo");
 
-  const productIds = [...new Set(productLines.map((line) => line.refId))];
-  const comboIds = [...new Set(comboLines.map((line) => line.refId))];
+  const productIds = [
+    ...new Set([
+      ...productLines
+        .map((line) => line.refId)
+        .filter((id): id is string => Boolean(id)),
+      ...comboLines.flatMap((line) =>
+        line.comboExtras.map((item) => item.productId),
+      ),
+      ...customLines.flatMap((line) =>
+        line.customItems.map((item) => item.productId),
+      ),
+    ]),
+  ];
+  const comboIds = [
+    ...new Set(
+      comboLines
+        .map((line) => line.refId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+  const customSettings = await getComboSettings();
   const variantIds = [
     ...new Set(
       productLines
@@ -182,6 +208,9 @@ async function priceLines(
               kind: combos.kind,
               nameEs: combos.nameEs,
               priceUsdCents: combos.priceUsdCents,
+              discountBps: combos.discountBps,
+              allowExtras: combos.allowExtras,
+              maxExtras: combos.maxExtras,
               isActive: combos.isActive,
               isAvailable: combos.isAvailable,
             })
@@ -233,6 +262,26 @@ async function priceLines(
         .where(inArray(comboSlotOptions.id, optionIds))
     : [];
 
+  const houseComboIds = comboRows
+    .filter((combo) => combo.kind === "house")
+    .map((combo) => combo.id);
+
+  const comboItemRows = houseComboIds.length
+    ? await db
+        .select({
+          comboId: comboItems.comboId,
+          productId: comboItems.productId,
+          quantity: comboItems.quantity,
+          nameEs: products.nameEs,
+          nameEn: products.nameEn,
+          priceUsdCents: products.priceUsdCents,
+          isAvailable: products.isAvailable,
+        })
+        .from(comboItems)
+        .innerJoin(products, eq(products.id, comboItems.productId))
+        .where(inArray(comboItems.comboId, houseComboIds))
+    : [];
+
   const productMap = new Map(productRows.map((row) => [row.id, row]));
   const variantMap = new Map(variantRows.map((row) => [row.id, row]));
   const packagingMap = new Map(packagingRows.map((row) => [row.id, row]));
@@ -257,6 +306,7 @@ async function priceLines(
 
   for (const line of lines) {
     if (line.kind === "product") {
+      if (!line.refId) return null;
       const product = productMap.get(line.refId);
       if (!product || !product.isActive || !product.isAvailable) return null;
 
@@ -320,11 +370,82 @@ async function priceLines(
       continue;
     }
 
+    if (line.kind === "custom_combo") {
+      const quantities = new Map<string, number>();
+      for (const item of line.customItems) {
+        quantities.set(
+          item.productId,
+          (quantities.get(item.productId) ?? 0) + item.qty,
+        );
+      }
+
+      const totalUnits = [...quantities.values()].reduce(
+        (sum, qty) => sum + qty,
+        0,
+      );
+      if (
+        quantities.size < customSettings.customMinProducts ||
+        totalUnits > customSettings.customMaxProducts
+      ) {
+        return null;
+      }
+
+      const options: ComboSelectionSnapshot["options"] = [];
+      const pricingItems: { priceUsdCents: number; qty: number }[] = [];
+
+      for (const [productId, qty] of quantities) {
+        const product = productMap.get(productId);
+        if (!product || !product.isActive || !product.isAvailable) return null;
+        if (qty < 1 || qty > 20) return null;
+
+        pricingItems.push({ priceUsdCents: product.priceUsdCents, qty });
+        options.push({
+          id: product.id,
+          nameEs: `${qty} × ${product.nameEs}`,
+          nameEn: `${qty} × ${product.nameEs}`,
+          priceDeltaCents: product.priceUsdCents * qty,
+          qty,
+        });
+      }
+
+      const pricing = customComboPricing(
+        pricingItems,
+        customSettings.customDiscountBps,
+      );
+      if (pricing.totalCents < 1) return null;
+
+      priced.push({
+        productId: null,
+        comboId: null,
+        variantId: null,
+        packagingId: null,
+        packagingNameSnapshot: null,
+        packagingUnits: null,
+        nameSnapshot: "Combo personalizado",
+        unitPriceUsdCents: pricing.totalCents,
+        quantity: line.qty,
+        lineTotalUsdCents: pricing.totalCents * line.qty,
+        modifiers: null,
+        comboSelection: [
+          {
+            slotId: "custom",
+            labelEs: "Productos",
+            labelEn: "Products",
+            options,
+            regularTotalCents: pricing.regularCents,
+            discountCents: pricing.discountCents,
+          },
+        ],
+      });
+      continue;
+    }
+
+    if (!line.refId) return null;
     const combo = comboMap.get(line.refId);
     if (!combo || !combo.isActive || !combo.isAvailable) return null;
 
     let unitPrice = combo.priceUsdCents;
-    let selectionSnapshot: ComboSelectionSnapshot[] = [];
+    const selectionSnapshot: ComboSelectionSnapshot[] = [];
 
     if (combo.kind === "builder") {
       const slots = comboSlotRows.filter((slot) => slot.comboId === combo.id);
@@ -379,11 +500,66 @@ async function priceLines(
           options,
         });
       }
+
+      if (combo.discountBps > 0) {
+        unitPrice = Math.round(
+          (unitPrice * (10_000 - combo.discountBps)) / 10_000,
+        );
+      }
     } else {
-      selectionSnapshot = [];
+      const included = comboItemRows.filter(
+        (item) => item.comboId === combo.id,
+      );
+      if (included.length > 0) {
+        selectionSnapshot.push({
+          slotId: "included",
+          labelEs: "Incluye",
+          labelEn: "Includes",
+          options: included.map((item) => ({
+            id: item.productId,
+            nameEs: `${item.quantity} × ${item.nameEs}`,
+            nameEn: `${item.quantity} × ${item.nameEn}`,
+            priceDeltaCents: 0,
+            qty: item.quantity,
+          })),
+        });
+      }
     }
 
-    if (unitPrice < 0) return null;
+    if (line.comboExtras.length > 0) {
+      if (!combo.allowExtras) return null;
+
+      const totalExtraUnits = line.comboExtras.reduce(
+        (sum, item) => sum + item.qty,
+        0,
+      );
+      if (totalExtraUnits > combo.maxExtras) return null;
+
+      const options: ComboSelectionSnapshot["options"] = [];
+      for (const extra of line.comboExtras) {
+        const product = productMap.get(extra.productId);
+        if (!product || !product.isActive || !product.isAvailable) return null;
+        if (extra.qty < 1 || extra.qty > 20) return null;
+
+        unitPrice += product.priceUsdCents * extra.qty;
+        options.push({
+          id: product.id,
+          nameEs: `${extra.qty} × ${product.nameEs}`,
+          nameEn: `${extra.qty} × ${product.nameEs}`,
+          priceDeltaCents: product.priceUsdCents * extra.qty,
+          qty: extra.qty,
+        });
+      }
+
+      selectionSnapshot.push({
+        slotId: "extras",
+        labelEs: "Extras",
+        labelEn: "Extras",
+        options,
+      });
+    }
+
+    if (unitPrice < 1) return null;
 
     priced.push({
       productId: null,

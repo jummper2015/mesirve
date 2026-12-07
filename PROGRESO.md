@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-12-03 · Fase actual: **7C (catálogo operado, empaques y reseñas)** · MVP: 3 semanas
+Actualizado: 2026-12-07 · Fase actual: **8A (combos administrables y personalizados)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -83,7 +83,28 @@ Actualizado: 2026-12-03 · Fase actual: **7C (catálogo operado, empaques y rese
 - [ ] Datos reales de cobro por método
 - [ ] Aviso al cliente cuando cambia el estado (hoy requiere refrescar)
 
-## Fase 4 — Puntos y referidos · 0%
+## Fase 4 — Puntos, referidos y gestores · 0%
+
+- [ ] Configuración de puntos: 1 punto por USD, 100 puntos = 1 USD, mínimo de canje y vencimiento.
+- [ ] Libro de puntos (`points_ledger`) con saldo por cliente y movimientos inmutables: compra, referido, promoción, canje y ajuste.
+- [ ] Acreditar puntos cuando el pedido pasa a `delivered`, no al pagar, para no premiar pedidos cancelados o rechazados.
+- [ ] Enlace de referido único por cliente; el nuevo comprador queda vinculado al referidor al registrarse.
+- [ ] Puntos recurrentes para el referidor cuando su referido compre; aviso al referidor y al gestor con el monto acreditado.
+- [ ] Sección `/cuenta/puntos`: saldo, historial, cómo canjear y solicitud de canje.
+- [ ] Canje asistido por el admin: el cliente solicita, el admin valida y descuenta puntos del libro.
+- [ ] Tipo de cuenta `gestor`: enlace de referido propio, puntos, canje directo con el admin, sin permiso de compra.
+- [ ] Panel de gestor: enlace, referidos, ventas atribuidas, puntos y campañas de marketing.
+- [ ] Campañas de marketing creadas por gestores con estado borrador/enviada y control del admin.
+- [ ] Panel admin de puntos: saldos, movimientos, canjes pendientes, referidos y ajustes manuales auditados.
+- [ ] Reglas antifraude: un referido por cuenta/dispositivo, sin auto-referido y revisión de canjes anómalos.
+
+### Reglas de Fase 4 pendientes de confirmar
+
+1. ¿Los puntos se acreditan al entregar (recomendado) o al aprobar el pago?
+2. ¿El referidor recibe puntos en cada compra del referido o solo en la primera?
+3. ¿El canje se hace solo por solicitud al admin o también como descuento automático en el checkout?
+4. ¿Los gestores pueden crear campañas libres o solo plantillas aprobadas por el admin?
+5. ¿Qué pasa con los puntos de un pedido cancelado después de acreditarse? (recomendado: reverso automático)
 
 ## Fase 5 — Backoffice · 100%
 
@@ -182,6 +203,65 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 - [ ] Revisión de rendimiento del home con fotos reales.
 - [ ] Pruebas E2E del flujo invitado → registro → compra → seguimiento.
 
+## Fase 8 — Comercio avanzado
+
+### Fase 8A — Combos administrables y personalizados · 85%
+
+- [x] Admin `/admin/combos`: listado, alta, edición, activar/ocultar, agotar/reponer y borrado seguro.
+- [x] Contenido de combos de la casa: productos incluidos, cantidades y cálculo del ahorro frente a comprar por separado.
+- [x] Constructor administrable: espacios, mínimos/máximos y opciones con ajuste de precio.
+- [x] Extras: el cliente puede sumar productos a un combo; se cobran a precio de catálogo y respetan el máximo definido por el admin.
+- [x] Combo personalizado desde el catálogo: mínimo/máximo de productos y descuento global configurable.
+- [x] La ficha de combo muestra precio anterior, ahorro y desglose de lo incluido.
+- [x] `createOrder()` recalcula combos, extras, combos personalizados y descuentos; nunca confía en el navegador.
+- [x] Carrito, checkout, detalle de pedido y repetir pedido conservan extras y combos personalizados.
+- [x] Migración `0006` y RLS de `combo_items`; reglas globales en `settings`.
+- [x] Borrado seguro de productos usados en combos: se archivan y no dejan combos incompletos.
+- [x] Tests de precios de combos y build de producción en verde.
+- [ ] Prueba E2E de compra real con extras y combo personalizado.
+- [ ] Cargar contenido real de los combos de la casa y fotos de combos.
+- [ ] Revisar a 390 px con el catálogo completo y decidir si el selector de 200 productos necesita paginación.
+
+### Fase 8B — Ofertas, cupones y promociones · 0%
+
+- [ ] Ofertas con fecha de inicio/fin y precio promocional por producto.
+- [ ] Cupones de compra anticipada creados por el admin, con vigencia, mínimo y límite de usos.
+- [ ] Multiplicadores de puntos durante ofertas.
+- [ ] Reglas de apilado: oferta + cupón + puntos, con prioridad y topes.
+- [ ] Sección `/ofertas` y bloques de oferta en home, catálogo y ficha.
+
+### Fase 8C — Puntos, referidos y gestores · 0%
+
+- [ ] Implementar la Fase 4 con libro de puntos, referidos, notificaciones, canjes y rol `gestor`.
+- [ ] Campañas de marketing por gestor y aprobación/control del admin.
+- [ ] Atribución de referidos y puntos recurrentes.
+- [ ] Sección de ayuda de canje y estado de solicitudes.
+
+### Fase 8D — Ventas, presupuesto y tasas duales · 0%
+
+- [ ] Panel admin de ventas: ingresos, pedidos, ticket medio, productos y combos más vendidos.
+- [ ] Presupuesto mensual de compras en CUP y su impacto en caja.
+- [ ] Tasa USD→CUP para clientes (solo referencia/visualización) y tasa USD→CUP para el admin (costos internos), separadas.
+- [ ] Registrar costo de compra por producto/lote y comparar contra el precio de venta.
+- [ ] Alertas de margen bajo y de presupuesto consumido.
+
+### Fase 8E — Cierre técnico · 0%
+
+- [ ] Migraciones y RLS de ofertas, cupones, puntos, referidos, gestores, campañas, ventas y presupuesto.
+- [ ] Tests unitarios de precios, descuentos, puntos y presupuesto.
+- [ ] Respaldo de producción antes de migrar y plan de rollback.
+- [ ] QA de regresión de compra, admin y PWA en producción.
+
+### Decisiones de Fase 8 por confirmar
+
+1. Combo de la casa: precio fijo con contenido definido; extras a precio de catálogo (implementado en 8A).
+2. Combo personalizado: descuento global del 10 %, mínimo 3 productos y máximo 20 (implementado en 8A; editable en admin).
+3. Puntos: acreditar al entregar, 1 punto por USD y 100 puntos = 1 USD.
+4. Gestores: invitación por enlace con token generado por el admin, sin contraseña temporal compartida.
+5. Tasa CUP del cliente: solo referencia/visualización en la primera versión; no se cobra en CUP.
+6. Presupuesto: mensual, en CUP, con costo real de compra y margen estimado por producto.
+7. Cupones: creados por el admin y cupones automáticos de compra anticipada con vigencia limitada.
+
 ### Revisión de las imágenes de referencia — 2026-11-27
 
 Las imágenes son una app de delivery móvil con home photo-first, chips de categorías, búsqueda, ficha de producto, favoritos, carrito, checkout, pago, auth, pedidos, detalle, valoraciones y mapa.
@@ -218,13 +298,15 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 
 ## Base de datos
 
-- [x] 31 tablas definidas en `src/db/schema.ts`
+- [x] 32 tablas definidas en `src/db/schema.ts`
 - [x] Migración `0000_slippery_nightcrawler.sql` generada
 - [x] Migración `0002_dazzling_molten_man.sql`: `orders.delivery_lat/lng` para el pin de entrega
 - [x] Migración `0003_fair_rhino.sql`: `products.compare_at_price_usd_cents` para ofertas
-- [x] Migración aplicada a Supabase (PostgreSQL 17.12, us-east-2)
+- [x] Migración `0005`: empaques, portada/descripción de categoría y reseñas
+- [x] Migración `0006_minor_ultron.sql`: `combo_items` y campos de extras/descuento de combos
+- [x] Migraciones aplicadas a Supabase (PostgreSQL 17.12, us-east-2)
 - [x] Seed inicial + catálogo base importado: 200 productos, 11 categorías, 6 zonas, 6 métodos de pago y franjas de entrega
-- [x] RLS configurado: 31 tablas con políticas (`supabase/policies.sql`, `npm run db:policies`)
+- [x] RLS configurado: 32 tablas con 37 políticas (`supabase/policies.sql`, `npm run db:policies`)
 
 ## Infraestructura
 
@@ -322,6 +404,11 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 | 2026-11-27 | Categorías con iconos usando `categories.icon`; el catálogo mantiene chips con icono |
 | 2026-11-27 | La referencia de pago con tarjeta/Apple Pay/PayPal no aplica: se mantiene transferencia + comprobante |
 | 2026-11-27 | Valoraciones/reviews y permiso GPS obligatorio quedan fuera del MVP; el mapa del checkout es suficiente |
+| 2026-12-07 | Combo de la casa: precio fijo y contenido administrable; el ahorro se calcula contra la suma de productos |
+| 2026-12-07 | Extras de combo a precio de catálogo, con máximo por combo definido por el admin |
+| 2026-12-07 | Combo personalizado: descuento global configurable (10 % inicial), mínimo 3 y máximo 20 productos |
+| 2026-12-07 | Combos armables usan espacios/opciones y un descuento opcional sobre el precio construido |
+| 2026-12-07 | El servidor recalcula combos, extras y descuentos; el carrito solo muestra una vista previa |
 
 ## Notas técnicas
 
@@ -383,6 +470,13 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - La portada de categoría es opcional; si falta, el hero usa la primera foto visible de esa categoría y, si tampoco hay, el arte de la casa.
 - La URL de categoría se mantiene en `/catalogo?categoria=slug`; no se crea una ruta nueva para no romper enlaces ni SEO.
 - La tarjeta de tasas del home se coloca bajo el hero, excluye USD y solo lista monedas activas con la última tasa `effective_on <= hoy` en La Habana.
+- `combo_items` guarda el contenido de los combos de la casa; el admin lo edita en `/admin/combos/[id]` y el ahorro se calcula con los precios actuales del catálogo.
+- Los extras de un combo viajan en `checkoutLineSchema.comboExtras`; el servidor valida `allow_extras`, `max_extras`, disponibilidad y suma el precio de catálogo.
+- Los combos personalizados viajan como `kind: "custom_combo"` con `customItems`; el descuento se lee de `settings` (`combo.custom_discount_bps`) y se aplica con `src/lib/combo-pricing.ts`.
+- `order_items.combo_id` queda `NULL` en un combo personalizado; el detalle se conserva en `combo_selection` con un espacio `custom` y los totales regular/descuento.
+- Al repetir un pedido, los espacios `custom`, `extras` e `included` se reconstruyen como `customItems`, `comboExtras` o se omiten del constructor; no se envían como `slotId` de UUID.
+- El borrado de combos es seguro: si hay pedidos se archiva y se marca agotado; sin pedidos se elimina y se limpian las referencias del carrito.
+- El selector de extras y el creador de combos usan el catálogo visible (producto, categoría y disponibilidad); no muestran productos ocultos o agotados.
 
 ## Bitácora — 2026-11-27
 
@@ -434,3 +528,11 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - El enlace de recuperación de contraseña se sustituyó por **Escríbenos por WhatsApp** mientras no haya SMTP/Resend.
 - Desplegado en producción el commit `49835a4` con deployment `dpl_B92ggrXfGneCVy4CGZmhKjWdTrCF` (`mesirve-granma-axr17sp4u-jummper.vercel.app`), aliaseado a `https://mesirve-granma.vercel.app`.
 - Verificado en producción: `/cuenta` público con WhatsApp y sin enlace de recuperación, `/cuenta` de admin con acceso al panel, `/admin/pedidos` 200 y `/api/health` 200 con base de datos arriba.
+- Fase 8A implementada: `combo_items`, campos `discount_bps`/`allow_extras`/`max_extras`, CRUD admin de combos, contenido, espacios/opciones, extras y combos personalizados.
+- Migración `0006_minor_ultron.sql` aplicada a Supabase; `combo_items` suma una tabla y las políticas pasan a 37 (32 tablas protegidas).
+- Reglas globales de combos personalizados en `settings`: 10 % de descuento, mínimo 3 y máximo 20 productos; editables desde `/admin/combos`.
+- Verificado en desarrollo el admin real: crear combo, añadir producto, guardar reglas y borrado seguro. Verificado en tienda: combos de la casa, ahorro, extras y creador de combo personalizado.
+- Añadidos tests de precios de combos (26 tests en total). `npm run typecheck`, `npm run lint`, `npm test` y `npm run build` pasan.
+- Endurecido el borrado de productos: si están dentro de un combo o en opciones de constructor, se archivan y se avisa; nunca se dejan combos incompletos.
+- El borrado de combos limpia las líneas del carrito también cuando el combo se archiva por tener pedidos.
+- Pendiente de 8A: compra E2E con extras/combo personalizado, contenido real de combos y fotos; después siguen 8B–8E.

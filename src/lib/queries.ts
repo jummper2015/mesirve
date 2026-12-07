@@ -21,6 +21,7 @@ import { cache } from "react";
 import { db } from "@/db";
 import {
   categories,
+  comboItems,
   combos,
   comboSlotOptions,
   comboSlots,
@@ -42,6 +43,7 @@ import {
   zones,
 } from "@/db/schema";
 import type { CatalogItem, Category, CategoryDetail, Zone } from "./catalog";
+import { getComboSettings } from "./admin-combos";
 import { havanaNow, havanaToday } from "./havana";
 
 const TINTS = [
@@ -739,12 +741,33 @@ export async function getReviewEligibility(
   };
 }
 
+export type ComboCatalogProduct = {
+  id: string;
+  slug: string;
+  name: { es: string; en: string };
+  priceUsdCents: number;
+  imageUrl: string | null;
+  categoryName: string | null;
+};
+
+export type ComboItemView = {
+  productId: string;
+  name: { es: string; en: string };
+  quantity: number;
+  unitPriceUsdCents: number;
+};
+
 export type HouseCombo = {
   id: string;
   slug: string;
   name: { es: string; en: string };
   description: { es: string; en: string };
   priceUsdCents: number;
+  regularPriceUsdCents: number;
+  savingsCents: number;
+  allowExtras: boolean;
+  maxExtras: number;
+  items: ComboItemView[];
   imageUrl: string | null;
   tint: string;
   monogram: string;
@@ -757,8 +780,10 @@ export type ComboBuilderSlot = {
   maxSelect: number;
   options: {
     id: string;
+    productId: string;
     name: { es: string; en: string };
     priceDeltaCents: number;
+    productPriceUsdCents: number;
   }[];
 };
 
@@ -768,6 +793,9 @@ export type ComboBuilderData = {
   name: { es: string; en: string };
   description: { es: string; en: string };
   priceUsdCents: number;
+  discountBps: number;
+  allowExtras: boolean;
+  maxExtras: number;
   imageUrl: string | null;
   tint: string;
   monogram: string;
@@ -777,7 +805,46 @@ export type ComboBuilderData = {
 export type CombosPage = {
   house: HouseCombo[];
   builders: ComboBuilderData[];
+  catalog: ComboCatalogProduct[];
+  customRules: {
+    discountBps: number;
+    minProducts: number;
+    maxProducts: number;
+  };
 };
+
+/** Productos visibles que se pueden añadir como extra o dentro de un combo propio. */
+export async function getComboCatalogProducts(): Promise<ComboCatalogProduct[]> {
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      nameEs: products.nameEs,
+      nameEn: products.nameEn,
+      priceUsdCents: products.priceUsdCents,
+      imageUrl: products.imageUrl,
+      categoryName: categories.nameEs,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .where(
+      and(
+        eq(products.isActive, true),
+        eq(products.isAvailable, true),
+        or(isNull(categories.id), eq(categories.isActive, true)),
+      ),
+    )
+    .orderBy(asc(categories.sortOrder), asc(products.nameEs));
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: { es: row.nameEs, en: row.nameEn },
+    priceUsdCents: row.priceUsdCents,
+    imageUrl: row.imageUrl,
+    categoryName: row.categoryName,
+  }));
+}
 
 /** Combos activos: los de la casa y los que el cliente arma por espacios. */
 export async function getCombosPage(): Promise<CombosPage> {
@@ -791,37 +858,66 @@ export async function getCombosPage(): Promise<CombosPage> {
       descriptionEs: combos.descriptionEs,
       descriptionEn: combos.descriptionEn,
       priceUsdCents: combos.priceUsdCents,
+      discountBps: combos.discountBps,
+      allowExtras: combos.allowExtras,
+      maxExtras: combos.maxExtras,
       imageUrl: combos.imageUrl,
     })
     .from(combos)
     .where(and(eq(combos.isActive, true), eq(combos.isAvailable, true)))
     .orderBy(asc(combos.sortOrder));
 
+  const houseIds = rows
+    .filter((row) => row.kind === "house")
+    .map((row) => row.id);
   const builderIds = rows
     .filter((row) => row.kind === "builder")
     .map((row) => row.id);
 
-  const slotRows = builderIds.length
-    ? await db
-        .select({
-          id: comboSlots.id,
-          comboId: comboSlots.comboId,
-          labelEs: comboSlots.labelEs,
-          labelEn: comboSlots.labelEn,
-          minSelect: comboSlots.minSelect,
-          maxSelect: comboSlots.maxSelect,
-        })
-        .from(comboSlots)
-        .where(inArray(comboSlots.comboId, builderIds))
-        .orderBy(asc(comboSlots.sortOrder))
-    : [];
+  const [houseItemRows, slotRows, catalog, customSettings] = await Promise.all([
+    houseIds.length
+      ? db
+          .select({
+            comboId: comboItems.comboId,
+            productId: products.id,
+            quantity: comboItems.quantity,
+            nameEs: products.nameEs,
+            nameEn: products.nameEn,
+            priceUsdCents: products.priceUsdCents,
+          })
+          .from(comboItems)
+          .innerJoin(products, eq(products.id, comboItems.productId))
+          .where(inArray(comboItems.comboId, houseIds))
+          .orderBy(asc(comboItems.sortOrder), asc(products.nameEs))
+      : Promise.resolve([]),
+
+    builderIds.length
+      ? db
+          .select({
+            id: comboSlots.id,
+            comboId: comboSlots.comboId,
+            labelEs: comboSlots.labelEs,
+            labelEn: comboSlots.labelEn,
+            minSelect: comboSlots.minSelect,
+            maxSelect: comboSlots.maxSelect,
+          })
+          .from(comboSlots)
+          .where(inArray(comboSlots.comboId, builderIds))
+          .orderBy(asc(comboSlots.sortOrder))
+      : Promise.resolve([]),
+
+    getComboCatalogProducts(),
+    getComboSettings(),
+  ]);
 
   const optionRows = slotRows.length
     ? await db
         .select({
           id: comboSlotOptions.id,
           slotId: comboSlotOptions.slotId,
+          productId: comboSlotOptions.productId,
           priceDeltaCents: comboSlotOptions.priceDeltaCents,
+          productPriceUsdCents: products.priceUsdCents,
           productNameEs: products.nameEs,
           productNameEn: products.nameEn,
           variantNameEs: productVariants.nameEs,
@@ -850,19 +946,39 @@ export async function getCombosPage(): Promise<CombosPage> {
   return {
     house: rows
       .filter((row) => row.kind === "house")
-      .map((row) => ({
-        id: row.id,
-        slug: row.slug,
-        name: { es: row.nameEs, en: row.nameEn },
-        description: {
-          es: row.descriptionEs ?? "",
-          en: row.descriptionEn ?? "",
-        },
-        priceUsdCents: row.priceUsdCents,
-        imageUrl: row.imageUrl,
-        tint: tintFor(row.slug),
-        monogram: monogram(row.nameEs),
-      })),
+      .map((row) => {
+        const items = houseItemRows
+          .filter((item) => item.comboId === row.id)
+          .map((item) => ({
+            productId: item.productId,
+            name: { es: item.nameEs, en: item.nameEn },
+            quantity: item.quantity,
+            unitPriceUsdCents: item.priceUsdCents,
+          }));
+        const regularPriceUsdCents = items.reduce(
+          (sum, item) => sum + item.unitPriceUsdCents * item.quantity,
+          0,
+        );
+
+        return {
+          id: row.id,
+          slug: row.slug,
+          name: { es: row.nameEs, en: row.nameEn },
+          description: {
+            es: row.descriptionEs ?? "",
+            en: row.descriptionEn ?? "",
+          },
+          priceUsdCents: row.priceUsdCents,
+          regularPriceUsdCents,
+          savingsCents: Math.max(0, regularPriceUsdCents - row.priceUsdCents),
+          allowExtras: row.allowExtras,
+          maxExtras: row.maxExtras,
+          items,
+          imageUrl: row.imageUrl,
+          tint: tintFor(row.slug),
+          monogram: monogram(row.nameEs),
+        };
+      }),
     builders: rows
       .filter((row) => row.kind === "builder")
       .map((row) => ({
@@ -874,6 +990,9 @@ export async function getCombosPage(): Promise<CombosPage> {
           en: row.descriptionEn ?? "",
         },
         priceUsdCents: row.priceUsdCents,
+        discountBps: row.discountBps,
+        allowExtras: row.allowExtras,
+        maxExtras: row.maxExtras,
         imageUrl: row.imageUrl,
         tint: tintFor(row.slug),
         monogram: monogram(row.nameEs),
@@ -888,6 +1007,7 @@ export async function getCombosPage(): Promise<CombosPage> {
               .filter((option) => option.slotId === slot.id)
               .map((option) => ({
                 id: option.id,
+                productId: option.productId,
                 name: {
                   es: option.variantNameEs
                     ? `${option.productNameEs} · ${option.variantNameEs}`
@@ -897,9 +1017,16 @@ export async function getCombosPage(): Promise<CombosPage> {
                     : option.productNameEn,
                 },
                 priceDeltaCents: option.priceDeltaCents,
+                productPriceUsdCents: option.productPriceUsdCents,
               })),
           })),
       })),
+    catalog,
+    customRules: {
+      discountBps: customSettings.customDiscountBps,
+      minProducts: customSettings.customMinProducts,
+      maxProducts: customSettings.customMaxProducts,
+    },
   };
 }
 

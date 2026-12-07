@@ -187,6 +187,14 @@ export default async function AdminProductsPage({
           El producto tiene pedidos asociados. Se ocultó y quedó agotado para no
           romper el historial.
         </p>
+      ) : params.error === "product_in_use" ? (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl bg-brand-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand"
+        >
+          El producto forma parte de un combo. Se ocultó y quedó agotado para no
+          dejar combos incompletos.
+        </p>
       ) : params.error === "not_found" ? (
         <p
           role="alert"

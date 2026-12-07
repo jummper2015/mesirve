@@ -200,6 +200,14 @@ export function CheckoutForm({
           slotId: selection.slotId,
           optionIds: selection.options.map((option) => option.id),
         })),
+        comboExtras: (line.comboExtras ?? []).map((item) => ({
+          productId: item.productId,
+          qty: item.qty,
+        })),
+        customItems: (line.customItems ?? []).map((item) => ({
+          productId: item.productId,
+          qty: item.qty,
+        })),
         qty: line.qty,
       })),
       payer: {

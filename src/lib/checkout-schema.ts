@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const checkoutLineSchema = z.object({
-  kind: z.enum(["product", "combo"]),
-  refId: z.uuid(),
+  kind: z.enum(["product", "combo", "custom_combo"]),
+  refId: z.uuid().nullish(),
   variantId: z.uuid().nullish(),
   packagingId: z.uuid().nullish(),
   modifierIds: z.array(z.uuid()).max(20).default([]),
@@ -14,6 +14,24 @@ export const checkoutLineSchema = z.object({
       }),
     )
     .max(10)
+    .default([]),
+  comboExtras: z
+    .array(
+      z.object({
+        productId: z.uuid(),
+        qty: z.number().int().min(1).max(20),
+      }),
+    )
+    .max(30)
+    .default([]),
+  customItems: z
+    .array(
+      z.object({
+        productId: z.uuid(),
+        qty: z.number().int().min(1).max(20),
+      }),
+    )
+    .max(30)
     .default([]),
   qty: z.number().int().min(1).max(20),
 });

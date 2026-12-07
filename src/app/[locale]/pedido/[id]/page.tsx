@@ -98,10 +98,44 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+type RepeatSnapshotOption = {
+  id?: string;
+  nameEs?: string;
+  nameEn?: string;
+  priceDeltaCents?: number;
+  qty?: number;
+};
+
+type RepeatSnapshotSlot = {
+  slotId?: string;
+  labelEs?: string;
+  labelEn?: string;
+  regularTotalCents?: number;
+  discountCents?: number;
+  options?: RepeatSnapshotOption[];
+};
+
+function snapshotQty(option: RepeatSnapshotOption) {
+  if (typeof option.qty === "number" && option.qty > 0) return option.qty;
+
+  const match = option.nameEs?.match(/^(\d+)\s*×/);
+  return match ? Number(match[1]) : 1;
+}
+
 function repeatLine(item: OrderView["items"][number]): CartLine | null {
-  const kind = item.comboId ? "combo" : "product";
-  const refId = item.comboId ?? item.productId;
-  if (!refId) return null;
+  const snapshot = Array.isArray(item.comboSelection)
+    ? (item.comboSelection as RepeatSnapshotSlot[])
+    : [];
+
+  const isCustom =
+    !item.comboId && snapshot.some((slot) => slot.slotId === "custom");
+  const kind = isCustom
+    ? "custom_combo"
+    : item.comboId
+      ? "combo"
+      : "product";
+  const refId = isCustom ? null : (item.comboId ?? item.productId);
+  if (kind !== "custom_combo" && !refId) return null;
 
   const modifiers = Array.isArray(item.modifiers)
     ? (item.modifiers as {
@@ -123,41 +157,69 @@ function repeatLine(item: OrderView["items"][number]): CartLine | null {
       )
     : undefined;
 
-  const comboSelection = Array.isArray(item.comboSelection)
-    ? (item.comboSelection as {
-        slotId?: string;
-        labelEs?: string;
-        labelEn?: string;
-        options?: { id?: string; nameEs?: string; nameEn?: string }[];
-      }[]).flatMap((slot) => {
-        if (!slot.slotId) return [];
+  const comboSelection = snapshot.flatMap((slot) => {
+    if (
+      !slot.slotId ||
+      slot.slotId === "custom" ||
+      slot.slotId === "extras" ||
+      slot.slotId === "included"
+    ) {
+      return [];
+    }
 
-        const options = (slot.options ?? []).flatMap((option) =>
-          option.id && option.nameEs
-            ? [
-                {
-                  id: option.id,
-                  name: {
-                    es: option.nameEs,
-                    en: option.nameEn ?? option.nameEs,
-                  },
-                },
-              ]
-            : [],
-        );
+    const options = (slot.options ?? []).flatMap((option) =>
+      option.id && option.nameEs
+        ? [
+            {
+              id: option.id,
+              name: {
+                es: option.nameEs,
+                en: option.nameEn ?? option.nameEs,
+              },
+            },
+          ]
+        : [],
+    );
 
+    return [
+      {
+        slotId: slot.slotId,
+        slot: {
+          es: slot.labelEs ?? "",
+          en: slot.labelEn ?? slot.labelEs ?? "",
+        },
+        options,
+      },
+    ];
+  });
+
+  function toCartItems(slotId: string) {
+    return snapshot
+      .filter((slot) => slot.slotId === slotId)
+      .flatMap((slot) => slot.options ?? [])
+      .flatMap((option) => {
+        if (!option.id || !option.nameEs) return [];
+        const qty = snapshotQty(option);
         return [
           {
-            slotId: slot.slotId,
-            slot: {
-              es: slot.labelEs ?? "",
-              en: slot.labelEn ?? slot.labelEs ?? "",
+            productId: option.id,
+            name: {
+              es: option.nameEs.replace(/^\d+\s*×\s*/, ""),
+              en: (option.nameEn ?? option.nameEs).replace(/^\d+\s*×\s*/, ""),
             },
-            options,
+            unitCents: Math.max(
+              0,
+              Math.round((option.priceDeltaCents ?? 0) / Math.max(1, qty)),
+            ),
+            qty,
           },
         ];
-      })
-    : undefined;
+      });
+  }
+
+  const comboExtras = toCartItems("extras");
+  const customItems = toCartItems("custom");
+  const customSlot = snapshot.find((slot) => slot.slotId === "custom");
 
   const name = {
     es:
@@ -173,22 +235,30 @@ function repeatLine(item: OrderView["items"][number]): CartLine | null {
   };
 
   const key =
-    kind === "combo"
-      ? `c:${refId}:${(comboSelection ?? [])
-          .map(
-            (slot) =>
-              `${slot.slotId}:${slot.options
-                .map((option) => option.id)
-                .sort()
-                .join("+")}`,
-          )
-          .join("|")}`
-      : `p:${refId}:${item.variantId ?? ""}:${item.packagingId ?? ""}:${(
-          modifiers ?? []
-        )
-          .map((modifier) => modifier.id)
+    kind === "custom_combo"
+      ? `custom:${customItems
+          .map((option) => `${option.productId}x${option.qty}`)
           .sort()
-          .join(",")}`;
+          .join("+")}`
+      : kind === "combo"
+        ? `c:${refId}:${comboSelection
+            .map(
+              (slot) =>
+                `${slot.slotId}:${slot.options
+                  .map((option) => option.id)
+                  .sort()
+                  .join("+")}`,
+            )
+            .join("|")}${comboExtras.length ? `:e:${comboExtras
+            .map((option) => `${option.productId}x${option.qty}`)
+            .sort()
+            .join("+")}` : ""}`
+        : `p:${refId}:${item.variantId ?? ""}:${item.packagingId ?? ""}:${(
+            modifiers ?? []
+          )
+            .map((modifier) => modifier.id)
+            .sort()
+            .join(",")}`;
 
   return {
     key,
@@ -204,7 +274,17 @@ function repeatLine(item: OrderView["items"][number]): CartLine | null {
     name,
     nameSnapshot: item.nameSnapshot,
     modifiers: modifiers?.length ? modifiers : undefined,
-    comboSelection: comboSelection?.length ? comboSelection : undefined,
+    comboSelection: comboSelection.length ? comboSelection : undefined,
+    comboExtras: comboExtras.length ? comboExtras : undefined,
+    customItems: customItems.length ? customItems : undefined,
+    regularCents:
+      typeof customSlot?.regularTotalCents === "number"
+        ? customSlot.regularTotalCents
+        : undefined,
+    savingsCents:
+      typeof customSlot?.discountCents === "number"
+        ? customSlot.discountCents
+        : undefined,
     unitCents: item.unitPriceUsdCents,
     qty: item.quantity,
     tint: "from-[#f7d9c4] to-[#eeb892]",
