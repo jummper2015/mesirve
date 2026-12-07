@@ -426,3 +426,11 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Pendiente de cliente: portadas/descripciones de las 11 categorías, tamaños/precios reales de cajas y cestos, fotos reales (0/200) y revisión del catálogo.
 - Pendiente de infraestructura: SMTP/Resend, Google OAuth, `SUPABASE_SERVICE_ROLE_KEY`, revisión legal, dominio HTTPS y prueba de instalación PWA en teléfono real.
 - No se añadieron tasas nuevas al repositorio: las tasas son datos de operación y se administran desde el panel.
+
+## Bitácora — 2026-12-07
+
+- Registro de clientes probado en producción con `Confirm email` OFF: alta, login, logout y perfil funcionan; los usuarios de prueba se eliminaron.
+- `/cuenta` muestra un acceso directo a **Panel de administración** cuando el perfil tiene `is_admin`; `/admin/pedidos` responde 200 con la cuenta real.
+- El enlace de recuperación de contraseña se sustituyó por **Escríbenos por WhatsApp** mientras no haya SMTP/Resend.
+- Desplegado en producción el commit `49835a4` con deployment `dpl_B92ggrXfGneCVy4CGZmhKjWdTrCF` (`mesirve-granma-axr17sp4u-jummper.vercel.app`), aliaseado a `https://mesirve-granma.vercel.app`.
+- Verificado en producción: `/cuenta` público con WhatsApp y sin enlace de recuperación, `/cuenta` de admin con acceso al panel, `/admin/pedidos` 200 y `/api/health` 200 con base de datos arriba.
