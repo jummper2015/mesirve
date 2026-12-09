@@ -14,6 +14,8 @@ revoke all on public.settings from anon, authenticated;
 revoke all on public.couriers from anon, authenticated;
 revoke all on public.delivery_slots from anon, authenticated;
 revoke all on public.audit_log from anon, authenticated;
+revoke all on public.coupons from anon, authenticated;
+revoke all on public.coupon_redemptions from anon, authenticated;
 
 -- El catálogo es de solo lectura y los pedidos los escribe el servidor.
 revoke insert, update, delete on public.currencies,
@@ -29,6 +31,8 @@ revoke insert, update, delete on public.currencies,
   public.combo_items,
   public.combo_slots,
   public.combo_slot_options,
+  public.offers,
+  public.offer_products,
   public.zones,
   public.payment_methods
 from anon, authenticated;
@@ -74,6 +78,8 @@ grant select on public.currencies,
   public.combo_items,
   public.combo_slots,
   public.combo_slot_options,
+  public.offers,
+  public.offer_products,
   public.zones,
   public.payment_methods
 to anon, authenticated;
@@ -163,6 +169,23 @@ alter table public.combo_slot_options enable row level security;
 drop policy if exists combo_slot_options_public_read on public.combo_slot_options;
 create policy combo_slot_options_public_read on public.combo_slot_options
   for select to anon, authenticated using (true);
+
+alter table public.offers enable row level security;
+drop policy if exists offers_public_read on public.offers;
+create policy offers_public_read on public.offers
+  for select to anon, authenticated using (is_active);
+
+alter table public.offer_products enable row level security;
+drop policy if exists offer_products_public_read on public.offer_products;
+create policy offer_products_public_read on public.offer_products
+  for select to anon, authenticated
+  using (
+    exists (
+      select 1 from public.offers
+      where offers.id = offer_products.offer_id
+        and offers.is_active
+    )
+  );
 
 alter table public.zones enable row level security;
 drop policy if exists zones_public_read on public.zones;
@@ -378,3 +401,5 @@ alter table public.settings enable row level security;
 alter table public.couriers enable row level security;
 alter table public.delivery_slots enable row level security;
 alter table public.audit_log enable row level security;
+alter table public.coupons enable row level security;
+alter table public.coupon_redemptions enable row level security;

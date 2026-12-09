@@ -57,6 +57,18 @@ export default async function AdminPanelLayout({
                 Combos
               </Link>
               <Link
+                href="/admin/ofertas"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Ofertas
+              </Link>
+              <Link
+                href="/admin/cupones"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Cupones
+              </Link>
+              <Link
                 href="/admin/operacion"
                 className="text-muted transition-colors hover:text-ink"
               >
@@ -115,6 +127,18 @@ export default async function AdminPanelLayout({
               className="shrink-0 text-muted transition-colors hover:text-ink"
             >
               Combos
+            </Link>
+            <Link
+              href="/admin/ofertas"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Ofertas
+            </Link>
+            <Link
+              href="/admin/cupones"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Cupones
             </Link>
             <Link
               href="/admin/operacion"

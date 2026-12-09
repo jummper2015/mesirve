@@ -534,6 +534,21 @@ export default async function OrderPage({
                   {usd(order.subtotalUsdCents)}
                 </dd>
               </div>
+              {order.discountUsdCents > 0 ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted">
+                    {t("discount")}
+                    {order.couponCode ? (
+                      <span className="ml-1 font-mono text-[11px] text-muted/80">
+                        {order.couponCode}
+                      </span>
+                    ) : null}
+                  </dt>
+                  <dd className="tabular-nums text-leaf">
+                    −{usd(order.discountUsdCents)}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-muted">{t("shipping")}</dt>
                 <dd className="tabular-nums text-ink">

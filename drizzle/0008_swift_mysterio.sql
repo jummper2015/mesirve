@@ -1,0 +1,1 @@
+ALTER TABLE "order_items" ADD COLUMN "points_multiplier" integer DEFAULT 1 NOT NULL;

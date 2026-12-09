@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createOrder } from "@/app/actions/create-order";
+import { previewCoupon } from "@/app/actions/preview-coupon";
 import { buttonStyles } from "@/components/ui/button";
 import { DishImage } from "@/components/ui/dish-image";
 import { Price } from "@/components/ui/price";
@@ -136,6 +137,14 @@ export function CheckoutForm({
   const [slotId, setSlotId] = useState("");
   const [methodId, setMethodId] = useState(options.methods[0]?.id ?? "");
   const [pin, setPin] = useState<LatLng | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponPreview, setCouponPreview] = useState<{
+    code: string;
+    discountCents: number;
+    subtotalCents: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponPending, startCouponTransition] = useTransition();
 
   const { zones, slots, methods, rates } = options;
 
@@ -144,7 +153,12 @@ export function CheckoutForm({
   const center = zone ? (ZONE_CENTERS[zone.name] ?? DEFAULT_CENTER) : DEFAULT_CENTER;
 
   const feeCents = zone?.feeUsdCents ?? 0;
-  const totalCents = subtotalCents + feeCents;
+  // La vista previa solo vale para el subtotal con el que se calculó. Si el
+  // carrito cambia, se ignora hasta que el servidor la vuelva a validar.
+  const activeCoupon =
+    couponPreview?.subtotalCents === subtotalCents ? couponPreview : null;
+  const discountCents = activeCoupon?.discountCents ?? 0;
+  const totalCents = Math.max(0, subtotalCents - discountCents) + feeCents;
 
   const rate = method
     ? method.currency === "USD"
@@ -166,6 +180,38 @@ export function CheckoutForm({
     setZoneId(id);
     const next = zones.find((item) => item.id === id);
     if (next) setPin(ZONE_CENTERS[next.name] ?? DEFAULT_CENTER);
+  }
+
+  function applyCoupon() {
+    const code = couponInput.trim();
+    if (!code) return;
+
+    startCouponTransition(async () => {
+      const result = await previewCoupon({
+        code,
+        subtotalCents,
+      });
+
+      if (!result.ok) {
+        setCouponPreview(null);
+        setCouponError(t(`errors.${result.error}`));
+        return;
+      }
+
+      setCouponInput(result.code);
+      setCouponPreview({
+        code: result.code,
+        discountCents: result.discountCents,
+        subtotalCents,
+      });
+      setCouponError(null);
+    });
+  }
+
+  function removeCoupon() {
+    setCouponInput("");
+    setCouponPreview(null);
+    setCouponError(null);
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -229,6 +275,7 @@ export function CheckoutForm({
         lat: pin?.lat ?? ZONE_CENTERS[zone?.name ?? ""]?.lat ?? DEFAULT_CENTER.lat,
         lng: pin?.lng ?? ZONE_CENTERS[zone?.name ?? ""]?.lng ?? DEFAULT_CENTER.lng,
       },
+      couponCode: activeCoupon?.code,
       paymentMethodId: methodId,
     };
 
@@ -559,6 +606,67 @@ export function CheckoutForm({
             ))}
           </ul>
 
+          <div className="mt-4 border-t border-line pt-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              {t("coupon")}
+            </span>
+
+            {activeCoupon ? (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-leaf/10 px-3 py-2.5">
+                <span className="text-[12.5px] font-medium text-leaf">
+                  {t("couponApplied", { code: activeCoupon.code })}
+                </span>
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  className="shrink-0 text-[11.5px] font-semibold text-leaf underline-offset-2 hover:underline"
+                >
+                  {t("couponRemove")}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-2 flex gap-2">
+                <input
+                  value={couponInput}
+                  onChange={(event) => {
+                    setCouponInput(event.target.value.toUpperCase());
+                    setCouponError(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      applyCoupon();
+                    }
+                  }}
+                  placeholder={t("couponPh")}
+                  autoComplete="off"
+                  className={cn(inputClass, "h-10 font-mono uppercase")}
+                />
+                <button
+                  type="button"
+                  onClick={applyCoupon}
+                  disabled={couponPending || !couponInput.trim()}
+                  className={cn(
+                    buttonStyles({ variant: "outline", size: "sm" }),
+                    "h-10 shrink-0",
+                  )}
+                >
+                  {couponPending ? t("couponApplying") : t("couponApply")}
+                </button>
+              </div>
+            )}
+
+            {couponError ? (
+              <p role="alert" className="mt-1.5 text-[11.5px] text-brand">
+                {couponError}
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">
+                {t("couponHint")}
+              </p>
+            )}
+          </div>
+
           <dl className="mt-4 space-y-2 border-t border-line pt-4 text-[13px]">
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-muted">{t("subtotal")}</dt>
@@ -566,6 +674,14 @@ export function CheckoutForm({
                 <Price usdCents={subtotalCents} />
               </dd>
             </div>
+            {activeCoupon ? (
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">{t("discount")}</dt>
+                <dd className="tabular-nums text-leaf">
+                  −<Price usdCents={activeCoupon.discountCents} />
+                </dd>
+              </div>
+            ) : null}
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-muted">
                 {zone ? t("shippingZone", { zone: zone.name }) : t("shipping")}

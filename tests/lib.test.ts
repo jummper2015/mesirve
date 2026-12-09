@@ -6,7 +6,19 @@ import {
   customComboPricing,
   discountCents,
 } from "@/lib/combo-pricing";
+import {
+  couponDiscountCents,
+  couponWindowActive,
+  normalizeCouponCode,
+} from "@/lib/coupons";
 import { addDays } from "@/lib/havana";
+import {
+  offerDiscountCents,
+  offerPriceCents,
+  offerWindowActive,
+  pickBestOffer,
+  type OfferRule,
+} from "@/lib/offers";
 import { parseOrderStatus } from "@/lib/order-status";
 import {
   paymentDetailsForLocale,
@@ -54,6 +66,88 @@ describe("combo pricing", () => {
     expect(clampDiscountBps(-10)).toBe(0);
     expect(clampDiscountBps(9000)).toBe(5000);
     expect(customComboPricing([], 1000).totalCents).toBe(0);
+  });
+});
+
+describe("offer pricing", () => {
+  const offer = (
+    overrides: Partial<OfferRule> & Pick<OfferRule, "id">,
+  ): OfferRule => {
+    const { id, ...rest } = overrides;
+    return {
+      id,
+      discountKind: "percent",
+      discountValue: 1000,
+      pointsMultiplier: 1,
+      startsOn: "2026-12-01",
+      endsOn: "2026-12-31",
+      isActive: true,
+      ...rest,
+    };
+  };
+
+  it("aplica porcentaje y descuento fijo sin dejar el precio en cero", () => {
+    expect(offerPriceCents(1000, "percent", 1500)).toBe(850);
+    expect(offerPriceCents(1000, "fixed", 300)).toBe(700);
+    expect(offerPriceCents(100, "fixed", 500)).toBe(1);
+    expect(offerDiscountCents(1000, "percent", 5000)).toBe(500);
+  });
+
+  it("respeta la ventana de fechas y el estado activo", () => {
+    expect(offerWindowActive(offer({ id: "a" }), "2026-12-07")).toBe(true);
+    expect(offerWindowActive(offer({ id: "a" }), "2026-11-30")).toBe(false);
+    expect(
+      offerWindowActive(offer({ id: "a", isActive: false }), "2026-12-07"),
+    ).toBe(false);
+  });
+
+  it("elige la oferta más barata y, en empate, más puntos", () => {
+    const best = pickBestOffer(
+      1000,
+      [
+        offer({ id: "a", discountValue: 1000, pointsMultiplier: 1 }),
+        offer({
+          id: "b",
+          discountKind: "fixed",
+          discountValue: 150,
+          pointsMultiplier: 3,
+        }),
+      ],
+      "2026-12-07",
+    );
+
+    expect(best).toMatchObject({
+      offerId: "b",
+      priceCents: 850,
+      discountCents: 150,
+      pointsMultiplier: 3,
+    });
+  });
+});
+
+describe("coupons", () => {
+  it("normaliza el código a mayúsculas", () => {
+    expect(normalizeCouponCode("  bienvenido10 ")).toBe("BIENVENIDO10");
+  });
+
+  it("calcula porcentaje, tope y descuento fijo", () => {
+    expect(couponDiscountCents(5000, "percent", 1000)).toBe(500);
+    expect(couponDiscountCents(5000, "percent", 5000, 1200)).toBe(1200);
+    expect(couponDiscountCents(5000, "fixed", 800)).toBe(800);
+    expect(couponDiscountCents(5000, "fixed", 9000)).toBe(5000);
+  });
+
+  it("valida la ventana del cupón", () => {
+    const coupon = {
+      startsOn: "2026-12-01",
+      endsOn: "2026-12-31",
+      isActive: true,
+    };
+    expect(couponWindowActive(coupon, "2026-12-07")).toBe(true);
+    expect(couponWindowActive(coupon, "2027-01-01")).toBe(false);
+    expect(
+      couponWindowActive({ ...coupon, isActive: false }, "2026-12-07"),
+    ).toBe(false);
   });
 });
 

@@ -1,12 +1,34 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { orderEvents, orders, payments } from "@/db/schema";
+import {
+  couponRedemptions,
+  coupons,
+  orderEvents,
+  orders,
+  payments,
+} from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { NEXT_STATUS, type OrderStatus } from "@/lib/order-status";
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function releaseCoupon(tx: Transaction, orderId: string) {
+  const [redemption] = await tx
+    .delete(couponRedemptions)
+    .where(eq(couponRedemptions.orderId, orderId))
+    .returning({ couponId: couponRedemptions.couponId });
+
+  if (!redemption) return;
+
+  await tx
+    .update(coupons)
+    .set({ usedCount: sql`greatest(${coupons.usedCount} - 1, 0)` })
+    .where(eq(coupons.id, redemption.couponId));
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -113,6 +135,8 @@ export async function rejectPayment(formData: FormData) {
       .set({ status: "rejected", updatedAt: new Date() })
       .where(eq(orders.id, orderId));
 
+    await releaseCoupon(tx, orderId);
+
     await tx.insert(orderEvents).values({
       orderId,
       status: "rejected",
@@ -187,6 +211,8 @@ export async function cancelOrder(formData: FormData) {
       .update(orders)
       .set({ status: "cancelled", updatedAt: new Date() })
       .where(eq(orders.id, orderId));
+
+    await releaseCoupon(tx, orderId);
 
     await tx.insert(orderEvents).values({
       orderId,

@@ -73,6 +73,13 @@ export const packagingKind = pgEnum("packaging_kind", [
   "basket",
 ]);
 
+export const offerDiscountKind = pgEnum("offer_discount_kind", [
+  "percent",
+  "fixed",
+]);
+
+export const couponKind = pgEnum("coupon_kind", ["percent", "fixed"]);
+
 /* -------------------------------------------------------------------------- */
 /* People                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -390,6 +397,113 @@ export const comboSlotOptions = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/* Offers and coupons                                                         */
+/* -------------------------------------------------------------------------- */
+
+export const offers = pgTable(
+  "offers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    titleEs: text("title_es").notNull(),
+    titleEn: text("title_en").notNull(),
+    descriptionEs: text("description_es"),
+    descriptionEn: text("description_en"),
+    discountKind: offerDiscountKind("discount_kind").notNull().default("percent"),
+    /** Porcentaje en puntos base (1000 = 10 %) o descuento fijo en centavos. */
+    discountValue: integer("discount_value").notNull(),
+    /** Multiplicador de puntos durante la oferta (2 = puntos dobles). */
+    pointsMultiplier: integer("points_multiplier").notNull().default(1),
+    startsOn: date("starts_on").notNull(),
+    endsOn: date("ends_on").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("offers_slug_idx").on(table.slug),
+    index("offers_window_idx").on(table.startsOn, table.endsOn),
+  ],
+);
+
+export const offerProducts = pgTable(
+  "offer_products",
+  {
+    offerId: uuid("offer_id")
+      .notNull()
+      .references(() => offers.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.offerId, table.productId] }),
+    index("offer_products_product_idx").on(table.productId),
+  ],
+);
+
+export const coupons = pgTable(
+  "coupons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code").notNull(),
+    descriptionEs: text("description_es"),
+    descriptionEn: text("description_en"),
+    kind: couponKind("kind").notNull().default("percent"),
+    /** Porcentaje en puntos base (1000 = 10 %) o descuento fijo en centavos. */
+    value: integer("value").notNull(),
+    minSubtotalUsdCents: integer("min_subtotal_usd_cents").notNull().default(0),
+    maxDiscountUsdCents: integer("max_discount_usd_cents"),
+    maxUses: integer("max_uses"),
+    maxUsesPerProfile: integer("max_uses_per_profile").notNull().default(1),
+    usedCount: integer("used_count").notNull().default(0),
+    startsOn: date("starts_on").notNull(),
+    endsOn: date("ends_on").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("coupons_code_idx").on(table.code),
+    index("coupons_window_idx").on(table.startsOn, table.endsOn),
+  ],
+);
+
+export const couponRedemptions = pgTable(
+  "coupon_redemptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    couponId: uuid("coupon_id")
+      .notNull()
+      .references(() => coupons.id, { onDelete: "cascade" }),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    discountUsdCents: integer("discount_usd_cents").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("coupon_redemptions_order_idx").on(table.orderId),
+    index("coupon_redemptions_profile_idx").on(table.profileId),
+    index("coupon_redemptions_coupon_idx").on(table.couponId),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
 /* Delivery                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -507,7 +621,13 @@ export const orders = pgTable(
     subtotalUsdCents: integer("subtotal_usd_cents").notNull(),
     deliveryFeeUsdCents: integer("delivery_fee_usd_cents").notNull().default(0),
     discountUsdCents: integer("discount_usd_cents").notNull().default(0),
+    couponId: uuid("coupon_id").references(() => coupons.id, {
+      onDelete: "set null",
+    }),
+    couponCode: text("coupon_code"),
     pointsRedeemed: integer("points_redeemed").notNull().default(0),
+    /** Multiplicador de puntos vigente al comprar (ofertas). */
+    pointsMultiplier: integer("points_multiplier").notNull().default(1),
     totalUsdCents: integer("total_usd_cents").notNull(),
 
     displayCurrency: text("display_currency").notNull().default("USD"),
@@ -542,6 +662,9 @@ export const orderItems = pgTable(
       .references(() => orders.id, { onDelete: "cascade" }),
     productId: uuid("product_id").references(() => products.id),
     comboId: uuid("combo_id").references(() => combos.id),
+    offerId: uuid("offer_id").references(() => offers.id, {
+      onDelete: "set null",
+    }),
     variantId: uuid("variant_id").references(() => productVariants.id),
     packagingId: uuid("packaging_id").references(() => productPackaging.id, {
       onDelete: "set null",
@@ -552,6 +675,7 @@ export const orderItems = pgTable(
     unitPriceUsdCents: integer("unit_price_usd_cents").notNull(),
     quantity: integer("quantity").notNull().default(1),
     lineTotalUsdCents: integer("line_total_usd_cents").notNull(),
+    pointsMultiplier: integer("points_multiplier").notNull().default(1),
     modifiers: jsonb("modifiers"),
     comboSelection: jsonb("combo_selection"),
     notes: text("notes"),

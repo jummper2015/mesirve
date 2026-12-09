@@ -30,6 +30,8 @@ import {
   fxRates,
   modifierGroups,
   modifiers,
+  offerProducts,
+  offers,
   orderItems,
   orders,
   paymentMethods,
@@ -45,6 +47,12 @@ import {
 import type { CatalogItem, Category, CategoryDetail, Zone } from "./catalog";
 import { getComboSettings } from "./admin-combos";
 import { havanaNow, havanaToday } from "./havana";
+import {
+  offerPriceCents,
+  pickBestOffer,
+  type ActiveOfferPrice,
+  type OfferRule,
+} from "./offers";
 
 const TINTS = [
   "from-[#f7d9c4] to-[#eeb892]",
@@ -116,6 +124,231 @@ function toProductItem(row: ProductRow): CatalogItem {
     tint: tintFor(row.categorySlug ?? row.slug),
     monogram: monogram(row.nameEs),
   };
+}
+
+export type ActiveOfferMap = Map<string, ActiveOfferPrice>;
+
+/**
+ * Ofertas activas por producto, con el mejor precio vigente. Se cachea por
+ * petición para no repetir la consulta en home, catálogo y fichas.
+ */
+export const getActiveOfferMap = cache(async (): Promise<ActiveOfferMap> => {
+  const today = havanaToday();
+  const rows = await db
+    .select({
+      productId: offerProducts.productId,
+      priceUsdCents: products.priceUsdCents,
+      id: offers.id,
+      discountKind: offers.discountKind,
+      discountValue: offers.discountValue,
+      pointsMultiplier: offers.pointsMultiplier,
+      startsOn: offers.startsOn,
+      endsOn: offers.endsOn,
+      isActive: offers.isActive,
+    })
+    .from(offerProducts)
+    .innerJoin(offers, eq(offers.id, offerProducts.offerId))
+    .innerJoin(products, eq(products.id, offerProducts.productId))
+    .where(
+      and(
+        eq(offers.isActive, true),
+        lte(offers.startsOn, today),
+        gte(offers.endsOn, today),
+        eq(products.isActive, true),
+        eq(products.isAvailable, true),
+      ),
+    );
+
+  const byProduct = new Map<
+    string,
+    { priceUsdCents: number; rules: OfferRule[] }
+  >();
+
+  for (const row of rows) {
+    const current = byProduct.get(row.productId);
+    if (current) {
+      current.rules.push(row);
+    } else {
+      byProduct.set(row.productId, {
+        priceUsdCents: row.priceUsdCents,
+        rules: [row],
+      });
+    }
+  }
+
+  const result: ActiveOfferMap = new Map();
+  for (const [productId, entry] of byProduct) {
+    const best = pickBestOffer(entry.priceUsdCents, entry.rules, today);
+    if (best) result.set(productId, best);
+  }
+
+  return result;
+});
+
+/** Aplica el precio de oferta vigente a un producto. */
+export function applyOfferPrice(
+  item: CatalogItem,
+  activeOffers: ActiveOfferMap,
+): CatalogItem {
+  if (item.kind !== "product") return item;
+  const active = activeOffers.get(item.id);
+  if (!active) return item;
+
+  return {
+    ...item,
+    priceUsdCents: active.priceCents,
+    compareAtPriceUsdCents: active.priceCents + active.discountCents,
+  };
+}
+
+/** Aplica el precio de oferta vigente a una lista de productos. */
+export function withOfferPrices(
+  items: CatalogItem[],
+  activeOffers: ActiveOfferMap,
+): CatalogItem[] {
+  if (activeOffers.size === 0) return items;
+  return items.map((item) => applyOfferPrice(item, activeOffers));
+}
+
+export type OfferProductView = {
+  id: string;
+  slug: string;
+  name: { es: string; en: string };
+  regularPriceUsdCents: number;
+  priceUsdCents: number;
+  imageUrl: string | null;
+  categoryName: string | null;
+  tint: string;
+  monogram: string;
+};
+
+export type OfferView = {
+  id: string;
+  slug: string;
+  title: { es: string; en: string };
+  description: { es: string; en: string };
+  discountKind: "percent" | "fixed";
+  discountValue: number;
+  pointsMultiplier: number;
+  startsOn: string;
+  endsOn: string;
+  products: OfferProductView[];
+};
+
+/** Ofertas vigentes con sus productos, listas para `/ofertas` y el home. */
+export async function getActiveOffers(): Promise<OfferView[]> {
+  const today = havanaToday();
+  const rows = await db
+    .select({
+      offerId: offers.id,
+      slug: offers.slug,
+      titleEs: offers.titleEs,
+      titleEn: offers.titleEn,
+      descriptionEs: offers.descriptionEs,
+      descriptionEn: offers.descriptionEn,
+      discountKind: offers.discountKind,
+      discountValue: offers.discountValue,
+      pointsMultiplier: offers.pointsMultiplier,
+      startsOn: offers.startsOn,
+      endsOn: offers.endsOn,
+      productId: products.id,
+      productSlug: products.slug,
+      productNameEs: products.nameEs,
+      productNameEn: products.nameEn,
+      priceUsdCents: products.priceUsdCents,
+      imageUrl: products.imageUrl,
+      categoryName: categories.nameEs,
+    })
+    .from(offers)
+    .innerJoin(offerProducts, eq(offerProducts.offerId, offers.id))
+    .innerJoin(products, eq(products.id, offerProducts.productId))
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .where(
+      and(
+        eq(offers.isActive, true),
+        lte(offers.startsOn, today),
+        gte(offers.endsOn, today),
+        eq(products.isActive, true),
+        eq(products.isAvailable, true),
+        or(isNull(categories.id), eq(categories.isActive, true)),
+      ),
+    )
+    .orderBy(asc(offers.sortOrder), asc(offers.endsOn), asc(products.nameEs));
+
+  const rulesByProduct = new Map<
+    string,
+    { priceUsdCents: number; rules: OfferRule[] }
+  >();
+  for (const row of rows) {
+    const rule: OfferRule = {
+      id: row.offerId,
+      discountKind: row.discountKind,
+      discountValue: row.discountValue,
+      pointsMultiplier: row.pointsMultiplier,
+      startsOn: row.startsOn,
+      endsOn: row.endsOn,
+      isActive: true,
+    };
+    const current = rulesByProduct.get(row.productId);
+    if (current) current.rules.push(rule);
+    else
+      rulesByProduct.set(row.productId, {
+        priceUsdCents: row.priceUsdCents,
+        rules: [rule],
+      });
+  }
+
+  const bestOfferByProduct = new Map<string, string>();
+  for (const [productId, entry] of rulesByProduct) {
+    const best = pickBestOffer(entry.priceUsdCents, entry.rules, today);
+    if (best) bestOfferByProduct.set(productId, best.offerId);
+  }
+
+  const byOffer = new Map<string, OfferView>();
+
+  for (const row of rows) {
+    // Si dos ofertas se solapan, la ficha pública muestra solo la que
+    // realmente se cobra: menor precio y, en empate, más puntos.
+    if (bestOfferByProduct.get(row.productId) !== row.offerId) continue;
+
+    let offer = byOffer.get(row.offerId);
+    if (!offer) {
+      offer = {
+        id: row.offerId,
+        slug: row.slug,
+        title: { es: row.titleEs, en: row.titleEn },
+        description: {
+          es: row.descriptionEs ?? "",
+          en: row.descriptionEn ?? "",
+        },
+        discountKind: row.discountKind,
+        discountValue: row.discountValue,
+        pointsMultiplier: row.pointsMultiplier,
+        startsOn: row.startsOn,
+        endsOn: row.endsOn,
+        products: [],
+      };
+      byOffer.set(row.offerId, offer);
+    }
+
+    offer.products.push({
+      id: row.productId,
+      slug: row.productSlug,
+      name: { es: row.productNameEs, en: row.productNameEn },
+      regularPriceUsdCents: row.priceUsdCents,
+      priceUsdCents: offerPriceCents(
+        row.priceUsdCents,
+        row.discountKind,
+        row.discountValue,
+      ),
+      imageUrl: row.imageUrl,
+      categoryName: row.categoryName,
+      tint: tintFor(row.productSlug),
+      monogram: monogram(row.productNameEs),
+    });
+  }
+
+  return [...byOffer.values()];
 }
 
 /** Añade la media y el número de reseñas visibles a los productos. */
@@ -367,7 +600,12 @@ export async function getCatalog(
     .where(and(...conditions))
     .orderBy(asc(products.sortOrder), asc(products.nameEs));
 
-  return attachReviewStats(rows.map(toProductItem));
+  const [items, activeOffers] = await Promise.all([
+    Promise.resolve(rows.map(toProductItem)),
+    getActiveOfferMap(),
+  ]);
+
+  return attachReviewStats(withOfferPrices(items, activeOffers));
 }
 
 /** Condiciones de visibilidad pública de un producto (incluye su categoría). */
@@ -425,8 +663,12 @@ export async function getRelatedProducts(
         .limit(limit)
     : [];
 
+  const activeOffers = await getActiveOfferMap();
+
   if (sameCategory.length >= limit) {
-    return attachReviewStats(sameCategory.map(toProductItem));
+    return attachReviewStats(
+      withOfferPrices(sameCategory.map(toProductItem), activeOffers),
+    );
   }
 
   const exclude = [productId, ...sameCategory.map((row) => row.id)];
@@ -438,7 +680,9 @@ export async function getRelatedProducts(
     .orderBy(asc(products.sortOrder), asc(products.nameEs))
     .limit(limit - sameCategory.length);
 
-  return attachReviewStats([...sameCategory, ...fill].map(toProductItem));
+  return attachReviewStats(
+    withOfferPrices([...sameCategory, ...fill].map(toProductItem), activeOffers),
+  );
 }
 
 /** Productos favoritos guardados en el dispositivo, en el orden pedido. */
@@ -452,10 +696,14 @@ export async function getProductsByIds(ids: string[]): Promise<CatalogItem[]> {
     .where(and(inArray(products.id, ids), ...visibleProductConditions()));
 
   const position = new Map(ids.map((id, index) => [id, index]));
+  const activeOffers = await getActiveOfferMap();
   return attachReviewStats(
-    rows
-      .sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0))
-      .map(toProductItem),
+    withOfferPrices(
+      rows
+        .sort((a, b) => (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0))
+        .map(toProductItem),
+      activeOffers,
+    ),
   );
 }
 
@@ -604,10 +852,12 @@ export async function getProductBySlug(
     : [];
 
   const reviewStats = reviewRows[0];
+  const activeOffers = await getActiveOfferMap();
+  const offerItem = applyOfferPrice(toProductItem(row), activeOffers);
 
   return {
     item: {
-      ...toProductItem(row),
+      ...offerItem,
       ratingAverage:
         reviewStats?.average === null || reviewStats?.average === undefined
           ? null
@@ -836,11 +1086,13 @@ export async function getComboCatalogProducts(): Promise<ComboCatalogProduct[]> 
     )
     .orderBy(asc(categories.sortOrder), asc(products.nameEs));
 
+  const activeOffers = await getActiveOfferMap();
+
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     name: { es: row.nameEs, en: row.nameEn },
-    priceUsdCents: row.priceUsdCents,
+    priceUsdCents: activeOffers.get(row.id)?.priceCents ?? row.priceUsdCents,
     imageUrl: row.imageUrl,
     categoryName: row.categoryName,
   }));
@@ -874,7 +1126,8 @@ export async function getCombosPage(): Promise<CombosPage> {
     .filter((row) => row.kind === "builder")
     .map((row) => row.id);
 
-  const [houseItemRows, slotRows, catalog, customSettings] = await Promise.all([
+  const [houseItemRows, slotRows, catalog, customSettings, activeOffers] =
+    await Promise.all([
     houseIds.length
       ? db
           .select({
@@ -908,6 +1161,7 @@ export async function getCombosPage(): Promise<CombosPage> {
 
     getComboCatalogProducts(),
     getComboSettings(),
+    getActiveOfferMap(),
   ]);
 
   const optionRows = slotRows.length
@@ -953,7 +1207,9 @@ export async function getCombosPage(): Promise<CombosPage> {
             productId: item.productId,
             name: { es: item.nameEs, en: item.nameEn },
             quantity: item.quantity,
-            unitPriceUsdCents: item.priceUsdCents,
+            unitPriceUsdCents:
+              activeOffers.get(item.productId)?.priceCents ??
+              item.priceUsdCents,
           }));
         const regularPriceUsdCents = items.reduce(
           (sum, item) => sum + item.unitPriceUsdCents * item.quantity,
@@ -1241,6 +1497,8 @@ export type OrderView = {
   lng: number | null;
   subtotalUsdCents: number;
   deliveryFeeUsdCents: number;
+  discountUsdCents: number;
+  couponCode: string | null;
   totalUsdCents: number;
   displayCurrency: string;
   fxRateUsed: string;
@@ -1359,6 +1617,8 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
       lng: orders.deliveryLng,
       subtotalUsdCents: orders.subtotalUsdCents,
       deliveryFeeUsdCents: orders.deliveryFeeUsdCents,
+      discountUsdCents: orders.discountUsdCents,
+      couponCode: orders.couponCode,
       totalUsdCents: orders.totalUsdCents,
       displayCurrency: orders.displayCurrency,
       fxRateUsed: orders.fxRateUsed,

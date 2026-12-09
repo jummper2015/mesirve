@@ -7,6 +7,8 @@ import {
   comboSlotOptions,
   comboSlots,
   combos,
+  couponRedemptions,
+  coupons,
   deliverySlots,
   fxRates,
   modifiers,
@@ -24,6 +26,8 @@ import {
 import { getComboSettings } from "@/lib/admin-combos";
 import { getCustomerUser } from "@/lib/auth";
 import { customComboPricing } from "@/lib/combo-pricing";
+import { checkCoupon } from "@/lib/coupons-server";
+import { getActiveOfferMap } from "@/lib/queries";
 import {
   checkoutSchema,
   type CheckoutLineInput,
@@ -41,11 +45,14 @@ export type CreateOrderResult =
         | "slot"
         | "payment"
         | "rate"
+        | "coupon"
+        | "coupon_min"
         | "throttle"
         | "server";
     };
 
 class SlotFullError extends Error {}
+class CouponUnavailableError extends Error {}
 
 type ModifierSnapshot = {
   id: string;
@@ -72,6 +79,7 @@ type ComboSelectionSnapshot = {
 type PricedItem = {
   productId: string | null;
   comboId: string | null;
+  offerId: string | null;
   variantId: string | null;
   packagingId: string | null;
   packagingNameSnapshot: string | null;
@@ -80,6 +88,7 @@ type PricedItem = {
   unitPriceUsdCents: number;
   quantity: number;
   lineTotalUsdCents: number;
+  pointsMultiplier: number;
   modifiers: ModifierSnapshot[] | null;
   comboSelection: ComboSelectionSnapshot[] | null;
 };
@@ -121,7 +130,10 @@ async function priceLines(
         .filter((id): id is string => Boolean(id)),
     ),
   ];
-  const customSettings = await getComboSettings();
+  const [customSettings, activeOffers] = await Promise.all([
+    getComboSettings(),
+    getActiveOfferMap(),
+  ]);
   const variantIds = [
     ...new Set(
       productLines
@@ -310,7 +322,10 @@ async function priceLines(
       const product = productMap.get(line.refId);
       if (!product || !product.isActive || !product.isAvailable) return null;
 
-      let unitPrice = product.priceUsdCents;
+      const activeOffer = activeOffers.get(product.id);
+      let unitPrice = activeOffer?.priceCents ?? product.priceUsdCents;
+      let appliedOfferId = activeOffer?.offerId ?? null;
+      let pointsMultiplier = activeOffer?.pointsMultiplier ?? 1;
       let snapshotName = product.nameEs;
       let packagingId: string | null = null;
       let packagingNameSnapshot: string | null = null;
@@ -327,6 +342,8 @@ async function priceLines(
         }
 
         unitPrice = packaging.priceUsdCents;
+        appliedOfferId = null;
+        pointsMultiplier = 1;
         snapshotName += ` · ${packaging.nameEs}`;
         packagingId = packaging.id;
         packagingNameSnapshot = packaging.nameEs;
@@ -356,6 +373,7 @@ async function priceLines(
       priced.push({
         productId: product.id,
         comboId: null,
+        offerId: appliedOfferId,
         variantId: line.variantId ?? null,
         packagingId,
         packagingNameSnapshot,
@@ -364,6 +382,7 @@ async function priceLines(
         unitPriceUsdCents: unitPrice,
         quantity: line.qty,
         lineTotalUsdCents: unitPrice * line.qty,
+        pointsMultiplier,
         modifiers: modifiersSnapshot.length ? modifiersSnapshot : null,
         comboSelection: null,
       });
@@ -392,18 +411,26 @@ async function priceLines(
 
       const options: ComboSelectionSnapshot["options"] = [];
       const pricingItems: { priceUsdCents: number; qty: number }[] = [];
+      let pointsMultiplier = 1;
 
       for (const [productId, qty] of quantities) {
         const product = productMap.get(productId);
         if (!product || !product.isActive || !product.isAvailable) return null;
         if (qty < 1 || qty > 20) return null;
 
-        pricingItems.push({ priceUsdCents: product.priceUsdCents, qty });
+        const activeOffer = activeOffers.get(product.id);
+        const unitPrice = activeOffer?.priceCents ?? product.priceUsdCents;
+        pointsMultiplier = Math.max(
+          pointsMultiplier,
+          activeOffer?.pointsMultiplier ?? 1,
+        );
+
+        pricingItems.push({ priceUsdCents: unitPrice, qty });
         options.push({
           id: product.id,
           nameEs: `${qty} × ${product.nameEs}`,
           nameEn: `${qty} × ${product.nameEs}`,
-          priceDeltaCents: product.priceUsdCents * qty,
+          priceDeltaCents: unitPrice * qty,
           qty,
         });
       }
@@ -417,6 +444,7 @@ async function priceLines(
       priced.push({
         productId: null,
         comboId: null,
+        offerId: null,
         variantId: null,
         packagingId: null,
         packagingNameSnapshot: null,
@@ -425,6 +453,7 @@ async function priceLines(
         unitPriceUsdCents: pricing.totalCents,
         quantity: line.qty,
         lineTotalUsdCents: pricing.totalCents * line.qty,
+        pointsMultiplier,
         modifiers: null,
         comboSelection: [
           {
@@ -445,6 +474,7 @@ async function priceLines(
     if (!combo || !combo.isActive || !combo.isAvailable) return null;
 
     let unitPrice = combo.priceUsdCents;
+    let pointsMultiplier = 1;
     const selectionSnapshot: ComboSelectionSnapshot[] = [];
 
     if (combo.kind === "builder") {
@@ -541,12 +571,20 @@ async function priceLines(
         if (!product || !product.isActive || !product.isAvailable) return null;
         if (extra.qty < 1 || extra.qty > 20) return null;
 
-        unitPrice += product.priceUsdCents * extra.qty;
+        const activeOffer = activeOffers.get(product.id);
+        const extraUnitPrice =
+          activeOffer?.priceCents ?? product.priceUsdCents;
+        pointsMultiplier = Math.max(
+          pointsMultiplier,
+          activeOffer?.pointsMultiplier ?? 1,
+        );
+
+        unitPrice += extraUnitPrice * extra.qty;
         options.push({
           id: product.id,
           nameEs: `${extra.qty} × ${product.nameEs}`,
           nameEn: `${extra.qty} × ${product.nameEs}`,
-          priceDeltaCents: product.priceUsdCents * extra.qty,
+          priceDeltaCents: extraUnitPrice * extra.qty,
           qty: extra.qty,
         });
       }
@@ -564,6 +602,7 @@ async function priceLines(
     priced.push({
       productId: null,
       comboId: combo.id,
+      offerId: null,
       variantId: null,
       packagingId: null,
       packagingNameSnapshot: null,
@@ -572,6 +611,7 @@ async function priceLines(
       unitPriceUsdCents: unitPrice,
       quantity: line.qty,
       lineTotalUsdCents: unitPrice * line.qty,
+      pointsMultiplier,
       modifiers: null,
       comboSelection: selectionSnapshot.length ? selectionSnapshot : null,
     });
@@ -673,7 +713,21 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
       0,
     );
     const deliveryFee = zone.feeUsdCents;
-    const total = subtotal + deliveryFee;
+
+    const couponCheck = input.couponCode
+      ? await checkCoupon(input.couponCode, customer.userId, subtotal)
+      : null;
+
+    if (couponCheck && !couponCheck.ok) {
+      return { ok: false, error: couponCheck.error };
+    }
+
+    const discount = couponCheck?.ok ? couponCheck.discountCents : 0;
+    const total = Math.max(0, subtotal - discount) + deliveryFee;
+    const pointsMultiplier = Math.max(
+      1,
+      ...priced.map((item) => item.pointsMultiplier),
+    );
 
     const year = new Intl.DateTimeFormat("en-CA", {
       timeZone: "America/Havana",
@@ -696,6 +750,43 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
 
             if (Number(taken?.count ?? 0) >= slot.capacity) {
               throw new SlotFullError();
+            }
+          }
+
+          if (couponCheck?.ok) {
+            const [lockedCoupon] = await tx
+              .select({
+                maxUses: coupons.maxUses,
+                usedCount: coupons.usedCount,
+                maxUsesPerProfile: coupons.maxUsesPerProfile,
+              })
+              .from(coupons)
+              .where(eq(coupons.id, couponCheck.coupon.id))
+              .for("update");
+
+            if (
+              !lockedCoupon ||
+              (lockedCoupon.maxUses != null &&
+                lockedCoupon.usedCount >= lockedCoupon.maxUses)
+            ) {
+              throw new CouponUnavailableError();
+            }
+
+            const [profileUses] = await tx
+              .select({ value: sql<number>`count(*)::int` })
+              .from(couponRedemptions)
+              .where(
+                and(
+                  eq(couponRedemptions.couponId, couponCheck.coupon.id),
+                  eq(couponRedemptions.profileId, customer.userId),
+                ),
+              );
+
+            if (
+              Number(profileUses?.value ?? 0) >=
+              lockedCoupon.maxUsesPerProfile
+            ) {
+              throw new CouponUnavailableError();
             }
           }
 
@@ -733,7 +824,11 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               notes: input.recipient.notes || null,
               subtotalUsdCents: subtotal,
               deliveryFeeUsdCents: deliveryFee,
+              discountUsdCents: discount,
+              couponId: couponCheck?.ok ? couponCheck.coupon.id : null,
+              couponCode: couponCheck?.ok ? couponCheck.coupon.code : null,
               totalUsdCents: total,
+              pointsMultiplier,
               displayCurrency: method.currency,
               fxRateUsed: rate.toFixed(8),
             })
@@ -744,6 +839,7 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               orderId: order.id,
               productId: item.productId,
               comboId: item.comboId,
+              offerId: item.offerId,
               variantId: item.variantId,
               packagingId: item.packagingId,
               packagingNameSnapshot: item.packagingNameSnapshot,
@@ -752,10 +848,25 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               unitPriceUsdCents: item.unitPriceUsdCents,
               quantity: item.quantity,
               lineTotalUsdCents: item.lineTotalUsdCents,
+              pointsMultiplier: item.pointsMultiplier,
               modifiers: item.modifiers,
               comboSelection: item.comboSelection,
             })),
           );
+
+          if (couponCheck?.ok) {
+            await tx.insert(couponRedemptions).values({
+              couponId: couponCheck.coupon.id,
+              profileId: customer.userId,
+              orderId: order.id,
+              discountUsdCents: discount,
+            });
+
+            await tx
+              .update(coupons)
+              .set({ usedCount: sql`${coupons.usedCount} + 1` })
+              .where(eq(coupons.id, couponCheck.coupon.id));
+          }
 
           await tx.insert(payments).values({
             orderId: order.id,
@@ -777,6 +888,9 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
       } catch (error) {
         if (error instanceof SlotFullError) {
           return { ok: false, error: "slot" };
+        }
+        if (error instanceof CouponUnavailableError) {
+          return { ok: false, error: "coupon" };
         }
         if (isUniqueViolation(error) && attempt < 2) continue;
         throw error;

@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-12-07 · Fase actual: **8A (combos administrables y personalizados)** · MVP: 3 semanas
+Actualizado: 2026-12-08 · Fase actual: **8B (ofertas, cupones y promociones)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -223,13 +223,15 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 - [ ] Cargar contenido real de los combos de la casa y fotos de combos.
 - [ ] Revisar a 390 px con el catálogo completo y decidir si el selector de 200 productos necesita paginación.
 
-### Fase 8B — Ofertas, cupones y promociones · 0%
+### Fase 8B — Ofertas, cupones y promociones · 95%
 
-- [ ] Ofertas con fecha de inicio/fin y precio promocional por producto.
-- [ ] Cupones de compra anticipada creados por el admin, con vigencia, mínimo y límite de usos.
-- [ ] Multiplicadores de puntos durante ofertas.
-- [ ] Reglas de apilado: oferta + cupón + puntos, con prioridad y topes.
-- [ ] Sección `/ofertas` y bloques de oferta en home, catálogo y ficha.
+- [x] Ofertas con fecha de inicio/fin y precio promocional por producto.
+- [x] Cupones creados por el admin, con vigencia, mínimo, tope de descuento y límite de usos totales/por perfil.
+- [x] Multiplicadores de puntos durante ofertas, guardados en el pedido y en cada línea.
+- [x] Reglas de apilado: mejor oferta activa + un cupón + multiplicador de puntos; el servidor recalcula todo.
+- [x] Sección `/ofertas` y bloques de oferta en home, catálogo y ficha; enlaces en cabecera, pie y sitemap.
+- [x] Admin `/admin/ofertas` y `/admin/cupones` con alta, edición, activación y borrado seguro.
+- [ ] Cupones automáticos de compra anticipada: pendientes de confirmar emisión, segmento y vigencia.
 
 ### Fase 8C — Puntos, referidos y gestores · 0%
 
@@ -537,4 +539,21 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Endurecido el borrado de productos: si están dentro de un combo o en opciones de constructor, se archivan y se avisa; nunca se dejan combos incompletos.
 - El borrado de combos limpia las líneas del carrito también cuando el combo se archiva por tener pedidos.
 - Compra E2E de prueba: combo personalizado (26,90 → 24,21) + Combo Familiar con extra de Ajiaco (35,00) = 59,21 USD; `order_items.combo_selection` guarda `custom` con descuento y `included`/`extras`. El pedido de prueba se eliminó después de verificar.
-- Pendiente de 8A: compra E2E con extras/combo personalizado, contenido real de combos y fotos; después siguen 8B–8E.
+- Pendiente de 8A: contenido real de combos y fotos; después siguen 8B–8E.
+
+## Bitácora — 2026-12-08
+
+- Fase 8B implementada: tablas `offers`, `offer_products`, `coupons` y `coupon_redemptions`; migraciones `0007_uneven_micromacro.sql` y `0008_swift_mysterio.sql` aplicadas a Supabase (36 tablas, 39 políticas).
+- Ofertas con ventana de fechas en hora de La Habana, precio promocional por producto, multiplicador de puntos y resolución de solapamientos por mejor precio y luego mayor multiplicador.
+- Cupones porcentuales o fijos con subtotal mínimo, tope de descuento, usos totales y usos por perfil; normalización a mayúsculas, bloqueo y canje dentro de la transacción del pedido.
+- Al cancelar o rechazar un pedido se libera el cupón y se descuenta el uso; así un pedido impago no consume la campaña.
+- `order_items.points_multiplier` guarda el multiplicador por línea, no solo el máximo del pedido, para que la Fase 8C pueda acreditar puntos con precisión.
+- `/ofertas` y el bloque de ofertas de la home usan la misma oferta ganadora cuando hay solapamientos; la home ya no muestra descuentos manuales que no estén en una oferta activa.
+- La vista previa del cupón se invalida si cambia el subtotal y al confirmar solo se envía un código ya validado; el servidor vuelve a comprobarlo.
+- Admin de ofertas y cupones verificado en desarrollo: crear oferta, asignar productos y crear cupón `PRUEBA10` (10 %, 5 usos, 1 por perfil).
+- Tienda verificada: `/ofertas` mostró Ajiaco a 8,40 USD frente a 10,50 USD, −20 % y 2× puntos.
+- Compra E2E verificada: Ajiaco con oferta 8,40 USD + cupón `PRUEBA10` (−0,84) = 7,56 USD. El pedido guardó `coupon_code`, descuento, `points_multiplier = 2` y `order_items.offer_id`; el detalle mostró el descuento y el cupón.
+- Segunda prueba E2E con `PRUEBA8B`: el pedido guardó `order_items.points_multiplier = 2`; al rechazar el pago desde el admin, `coupon_redemptions` se eliminó y `used_count` volvió a 0. Los pedidos, ofertas y cupones de prueba se eliminaron después.
+- `npm run typecheck`, `npm run lint`, `npm test` (32 tests) y `npm run build` pasan.
+- Pendiente de 8B: cupones automáticos de compra anticipada y confirmación de reglas de emisión.
+- Pendiente conocido: si una oferta termina entre el carrito y la confirmación, el pedido se crea con el precio vigente y el comprador lo ve antes de pagar; falta un aviso explícito de cambio de precio.

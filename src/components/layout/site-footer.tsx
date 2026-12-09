@@ -24,6 +24,7 @@ export async function SiteFooter() {
           links={[
             { label: nav("catalog"), href: "/catalogo" },
             { label: nav("combos"), href: "/combos" },
+            { label: nav("offers"), href: "/ofertas" },
             { label: nav("favorites"), href: "/favoritos" },
           ]}
         />

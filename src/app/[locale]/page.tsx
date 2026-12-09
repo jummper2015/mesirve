@@ -15,7 +15,7 @@ import { CategoryIcon } from "@/components/catalog/category-icon";
 import { ItemCard } from "@/components/catalog/item-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Price } from "@/components/ui/price";
-import { getStorefront } from "@/lib/queries";
+import { getActiveOfferMap, getStorefront } from "@/lib/queries";
 import { absoluteUrl, localeAlternates, localePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
@@ -56,17 +56,13 @@ export default async function HomePage() {
     zones,
     rateCards,
   } = await getStorefront();
+  const activeOffers = await getActiveOfferMap();
 
   const categories = allCategories.filter((category) =>
     products.some((item) => item.categorySlug === category.slug),
   );
   const offers = products
-    .filter(
-      (item) =>
-        item.compareAtPriceUsdCents !== null &&
-        item.compareAtPriceUsdCents !== undefined &&
-        item.compareAtPriceUsdCents > item.priceUsdCents,
-    )
+    .filter((item) => activeOffers.has(item.id))
     .slice(0, 4);
   // La home no lista las 200 filas: muestra una selección curada y deriva
   // el resto al catálogo. Los productos con foto van primero.
@@ -322,7 +318,7 @@ export default async function HomePage() {
               subtitle={h("offersSubtitle")}
               action={
                 <Link
-                  href="/catalogo"
+                  href="/ofertas"
                   className="group inline-flex items-center gap-1 text-sm font-medium text-brand"
                 >
                   {h("seeAll")}

@@ -36,6 +36,9 @@ export async function SiteHeader() {
           <Link href="/combos" className="transition-colors hover:text-ink">
             {t("combos")}
           </Link>
+          <Link href="/ofertas" className="transition-colors hover:text-ink">
+            {t("offers")}
+          </Link>
           <Link href="/pedidos" className="transition-colors hover:text-ink">
             {t("orders")}
           </Link>
