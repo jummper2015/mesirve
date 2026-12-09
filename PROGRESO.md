@@ -598,4 +598,5 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - `npm run typecheck`, `npm run lint`, `npm test` (37 tests) y `npm run build` pasan.
 - Pendiente de 8C: antifraude de referidos, ajustes manuales auditados, uso público de campañas y notificaciones reales por email/WhatsApp.
 - Repositorio publicado en GitHub: `https://github.com/jummper2015/mesirve`, rama `main` con todos los commits de 8A, 8B y 8C.
-- Despliegue en Vercel pendiente: el `VERCEL_TOKEN` disponible responde 403 y exige reautenticación del scope `jummper`.
+- Desplegado en producción el commit `d03bfef` con deployment `dpl_DPhZdqvtwyp9s3Td4TRmaHYjM9Ze` (`mesirve-granma-mf2tofmce-jummper.vercel.app`), aliaseado a `https://mesirve-granma.vercel.app`.
+- Verificado en producción: `/api/health` 200 con base de datos arriba y commit `d03bfef`; home, `/ofertas`, `/cuenta/puntos`, `/admin/login` y `sitemap.xml` responden 200; las rutas admin protegidas (`/admin/ofertas`, `/admin/cupones`, `/admin/gestores`, `/admin/campanas`, `/admin/puntos`) redirigen 307 al login.
