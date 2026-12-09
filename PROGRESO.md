@@ -336,7 +336,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 ## Infraestructura
 
 - [x] Repo git inicializado (rama `main`)
-- [ ] Repo privado en GitHub (falta `gh` autenticado)
+- [x] Repo en GitHub: `https://github.com/jummper2015/mesirve` (rama `main` publicada)
 - [x] Proyecto Supabase `llvitylrcwiwsxnjvyvv` (región us-east-2)
 - [x] `DATABASE_URL` en `.env.local` (pooler `aws-1-us-east-2`, puerto 5432)
 - [ ] MCP de Supabase conectado (ref configurado, desactivado hasta tener token)
@@ -364,7 +364,7 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 | Horarios y capacidad reales de entrega | cliente | Fase 2 | El panel ya permite editarlos; faltan valores definitivos |
 | WhatsApp real | cliente | Fase 2 | Configurado: `+53 5858 3306` (`5358583306`) |
 | Rastreo en vivo del courier | cliente | Fase 6 | Requiere que el courier comparta GPS desde su teléfono |
-| `gh auth login` | cliente | Fase 1 | Bloquea repo remoto |
+| Token de Vercel | cliente | Fase 8C | El token actual devuelve 403; bloquea el despliegue de 8A–8C |
 | Google OAuth (Client ID/Secret) | cliente | Fase 7B | Sin credenciales no se puede probar el login con Google |
 | SMTP/Resend | cliente | Fase 7B | Sin proveedor no se envían códigos de verificación |
 | Revisión legal de términos y privacidad | cliente | Fase 7B | Bloquea el consentimiento del registro |
@@ -597,3 +597,5 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Datos de prueba eliminados: 0 pedidos, 0 movimientos de puntos, 0 referidos, 0 campañas, 0 invitaciones y solo el admin real; el siguiente pedido vuelve a `MS-2026-000001`.
 - `npm run typecheck`, `npm run lint`, `npm test` (37 tests) y `npm run build` pasan.
 - Pendiente de 8C: antifraude de referidos, ajustes manuales auditados, uso público de campañas y notificaciones reales por email/WhatsApp.
+- Repositorio publicado en GitHub: `https://github.com/jummper2015/mesirve`, rama `main` con todos los commits de 8A, 8B y 8C.
+- Despliegue en Vercel pendiente: el `VERCEL_TOKEN` disponible responde 403 y exige reautenticación del scope `jummper`.
