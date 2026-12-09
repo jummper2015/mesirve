@@ -69,6 +69,24 @@ export default async function AdminPanelLayout({
                 Cupones
               </Link>
               <Link
+                href="/admin/gestores"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Gestores
+              </Link>
+              <Link
+                href="/admin/campanas"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Campañas
+              </Link>
+              <Link
+                href="/admin/puntos"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Puntos
+              </Link>
+              <Link
                 href="/admin/operacion"
                 className="text-muted transition-colors hover:text-ink"
               >
@@ -139,6 +157,24 @@ export default async function AdminPanelLayout({
               className="shrink-0 text-muted transition-colors hover:text-ink"
             >
               Cupones
+            </Link>
+            <Link
+              href="/admin/gestores"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Gestores
+            </Link>
+            <Link
+              href="/admin/campanas"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Campañas
+            </Link>
+            <Link
+              href="/admin/puntos"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Puntos
             </Link>
             <Link
               href="/admin/operacion"

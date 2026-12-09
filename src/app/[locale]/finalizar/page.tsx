@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import type { Locale } from "@/i18n/routing";
 import { requireCustomer } from "@/lib/auth";
+import { getPointsBalance } from "@/lib/loyalty-server";
 import { getCheckoutOptions } from "@/lib/queries";
+import { localePath } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +30,20 @@ export async function generateMetadata({
 
 export default async function CheckoutPage() {
   const customer = await requireCustomer("/finalizar");
-  const options = await getCheckoutOptions();
+
+  if (customer.profile.isManager) {
+    const locale = await getLocale();
+    redirect(localePath(locale, "/cuenta/puntos?manager=checkout"));
+  }
+
+  const [options, pointsBalance] = await Promise.all([
+    getCheckoutOptions(),
+    getPointsBalance(customer.userId),
+  ]);
 
   return (
     <CheckoutForm
+      pointsBalance={pointsBalance}
       options={options}
       customer={{
         fullName: customer.profile.fullName,

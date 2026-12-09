@@ -12,6 +12,10 @@ import {
   payments,
 } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import {
+  creditOrderLoyalty,
+  refundOrderPoints,
+} from "@/lib/loyalty-server";
 import { NEXT_STATUS, type OrderStatus } from "@/lib/order-status";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -136,6 +140,7 @@ export async function rejectPayment(formData: FormData) {
       .where(eq(orders.id, orderId));
 
     await releaseCoupon(tx, orderId);
+    await refundOrderPoints(tx, orderId);
 
     await tx.insert(orderEvents).values({
       orderId,
@@ -180,6 +185,10 @@ export async function advanceOrder(formData: FormData) {
       note: null,
       createdBy: profile.id,
     });
+
+    if (next === "delivered") {
+      await creditOrderLoyalty(tx, orderId);
+    }
   });
 
   revalidatePath(`/admin/pedidos/${orderId}`);
@@ -213,6 +222,7 @@ export async function cancelOrder(formData: FormData) {
       .where(eq(orders.id, orderId));
 
     await releaseCoupon(tx, orderId);
+    await refundOrderPoints(tx, orderId);
 
     await tx.insert(orderEvents).values({
       orderId,

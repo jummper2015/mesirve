@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { profiles } from "@/db/schema";
 import { getCustomerUser } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ensureReferralCode, recordReferral } from "@/lib/loyalty-server";
 import { getSiteUrl, localePath } from "@/lib/site";
 import { eq } from "drizzle-orm";
 
@@ -75,6 +76,16 @@ export async function signUpCustomer(formData: FormData) {
   // Supabase devuelve un usuario sin identidades cuando el email ya existe.
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
     redirect(withQuery(base, { error: "email_taken", next }));
+  }
+
+  if (data.user) {
+    try {
+      await recordReferral(data.user.id, text(formData.get("ref")));
+      await ensureReferralCode(data.user.id);
+    } catch (referralError) {
+      // Un fallo del programa de referidos nunca debe bloquear la cuenta.
+      console.error("[signUpCustomer:referral]", referralError);
+    }
   }
 
   if (data.session) {

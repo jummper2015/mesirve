@@ -90,7 +90,10 @@ grant select on public.orders,
   public.payments,
   public.points_ledger,
   public.referrals,
-  public.referral_codes
+  public.referral_codes,
+  public.notifications,
+  public.points_redemptions,
+  public.campaigns
 to authenticated;
 
 grant select, insert, update, delete on public.profiles,
@@ -216,7 +219,7 @@ create policy profiles_update_own on public.profiles
   using (id = auth.uid())
   with check (id = auth.uid());
 
--- Un usuario no puede ascenderse a admin desde el cliente.
+-- Un usuario no puede ascenderse a admin ni a gestor desde el cliente.
 create or replace function public.prevent_role_escalation()
 returns trigger
 language plpgsql
@@ -224,8 +227,9 @@ security definer
 set search_path = public
 as $$
 begin
-  if auth.uid() is not null and new.is_admin is distinct from old.is_admin then
+  if auth.uid() is not null then
     new.is_admin := old.is_admin;
+    new.is_manager := old.is_manager;
   end if;
   return new;
 end;
@@ -394,6 +398,30 @@ create policy referrals_select_own on public.referrals
     referrer_id = auth.uid() or referee_id = auth.uid()
   );
 
+alter table public.notifications enable row level security;
+
+drop policy if exists notifications_select_own on public.notifications;
+create policy notifications_select_own on public.notifications
+  for select to authenticated using (profile_id = auth.uid());
+
+drop policy if exists notifications_update_own on public.notifications;
+create policy notifications_update_own on public.notifications
+  for update to authenticated
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid());
+
+alter table public.campaigns enable row level security;
+
+drop policy if exists campaigns_manager_read on public.campaigns;
+create policy campaigns_manager_read on public.campaigns
+  for select to authenticated using (manager_id = auth.uid());
+
+alter table public.points_redemptions enable row level security;
+
+drop policy if exists points_redemptions_select_own on public.points_redemptions;
+create policy points_redemptions_select_own on public.points_redemptions
+  for select to authenticated using (profile_id = auth.uid());
+
 -- ---------------------------------------------------------------------------
 -- Sin acceso de cliente: solo el servidor (rol postgres)
 -- ---------------------------------------------------------------------------
@@ -403,3 +431,4 @@ alter table public.delivery_slots enable row level security;
 alter table public.audit_log enable row level security;
 alter table public.coupons enable row level security;
 alter table public.coupon_redemptions enable row level security;
+alter table public.manager_invites enable row level security;

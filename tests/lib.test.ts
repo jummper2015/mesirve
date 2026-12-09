@@ -13,6 +13,13 @@ import {
 } from "@/lib/coupons";
 import { addDays } from "@/lib/havana";
 import {
+  maxRedeemablePoints,
+  normalizeReferralCode,
+  pointsForOrder,
+  pointsToCents,
+  referralPointsFor,
+} from "@/lib/loyalty";
+import {
   offerDiscountCents,
   offerPriceCents,
   offerWindowActive,
@@ -344,5 +351,67 @@ describe("buildTemplateCsv", () => {
     expect(csv).toContain(";precio_usd;");
     expect(csv).toContain('"Pollo asado de ejemplo"');
     expect(csv).toContain('"12.50"');
+  });
+});
+
+describe("loyalty points", () => {
+  it("acredita 1 punto por USD y respeta el multiplicador por línea", () => {
+    expect(
+      pointsForOrder({
+        lines: [{ lineTotalUsdCents: 840, pointsMultiplier: 1 }],
+        subtotalUsdCents: 840,
+        discountUsdCents: 0,
+        pointsRedeemed: 0,
+      }),
+    ).toBe(8);
+
+    expect(
+      pointsForOrder({
+        lines: [{ lineTotalUsdCents: 840, pointsMultiplier: 2 }],
+        subtotalUsdCents: 840,
+        discountUsdCents: 0,
+        pointsRedeemed: 0,
+      }),
+    ).toBe(16);
+  });
+
+  it("no premia el dinero cubierto por cupón o puntos", () => {
+    expect(
+      pointsForOrder({
+        lines: [{ lineTotalUsdCents: 840, pointsMultiplier: 2 }],
+        subtotalUsdCents: 840,
+        discountUsdCents: 84,
+        pointsRedeemed: 100,
+      }),
+    ).toBe(13);
+  });
+
+  it("calcula el bono recurrente del referente", () => {
+    expect(referralPointsFor(0)).toBe(0);
+    expect(referralPointsFor(16)).toBe(1);
+    expect(referralPointsFor(100)).toBe(10);
+  });
+
+  it("limita el canje al saldo y al subtotal con descuento", () => {
+    expect(
+      maxRedeemablePoints({
+        balance: 500,
+        subtotalUsdCents: 840,
+        discountUsdCents: 84,
+      }),
+    ).toBe(500);
+    expect(
+      maxRedeemablePoints({
+        balance: 900,
+        subtotalUsdCents: 840,
+        discountUsdCents: 84,
+      }),
+    ).toBe(756);
+    expect(pointsToCents(500)).toBe(500);
+  });
+
+  it("normaliza el código de referido", () => {
+    expect(normalizeReferralCode(" ms-ab12! ")).toBe("MS-AB12");
+    expect(normalizeReferralCode("")).toBeNull();
   });
 });

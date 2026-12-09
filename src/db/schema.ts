@@ -50,8 +50,11 @@ export const paymentProvider = pgEnum("payment_provider", [
 export const pointsReason = pgEnum("points_reason", [
   "order_earned",
   "order_redeemed",
+  "order_refund",
   "referral_bonus",
   "referee_welcome",
+  "redemption_request",
+  "redemption_refund",
   "manual_adjustment",
   "expired",
 ]);
@@ -80,6 +83,20 @@ export const offerDiscountKind = pgEnum("offer_discount_kind", [
 
 export const couponKind = pgEnum("coupon_kind", ["percent", "fixed"]);
 
+export const campaignStatus = pgEnum("campaign_status", [
+  "draft",
+  "pending",
+  "approved",
+  "rejected",
+  "paused",
+]);
+
+export const redemptionStatus = pgEnum("redemption_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
 /* -------------------------------------------------------------------------- */
 /* People                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -95,6 +112,7 @@ export const profiles = pgTable(
     preferredCurrency: text("preferred_currency").notNull().default("USD"),
     preferredLocale: text("preferred_locale").notNull().default("es"),
     isAdmin: boolean("is_admin").notNull().default(false),
+    isManager: boolean("is_manager").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -808,7 +826,13 @@ export const pointsLedger = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("points_ledger_profile_idx").on(table.profileId)],
+  (table) => [
+    index("points_ledger_profile_idx").on(table.profileId),
+    uniqueIndex("points_ledger_order_reason_idx").on(
+      table.orderId,
+      table.reason,
+    ),
+  ],
 );
 
 export const referralCodes = pgTable(
@@ -851,6 +875,111 @@ export const referrals = pgTable(
   (table) => [
     uniqueIndex("referrals_referee_idx").on(table.refereeId),
     index("referrals_referrer_idx").on(table.referrerId),
+  ],
+);
+
+export const managerInvites = pgTable(
+  "manager_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    token: text("token").notNull(),
+    email: text("email"),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    usedBy: uuid("used_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("manager_invites_token_idx").on(table.token),
+    index("manager_invites_created_idx").on(table.createdAt),
+  ],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    titleEs: text("title_es").notNull(),
+    titleEn: text("title_en").notNull(),
+    bodyEs: text("body_es"),
+    bodyEn: text("body_en"),
+    href: text("href"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("notifications_profile_idx").on(table.profileId, table.createdAt),
+    index("notifications_unread_idx").on(table.profileId, table.readAt),
+  ],
+);
+
+export const campaigns = pgTable(
+  "campaigns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    managerId: uuid("manager_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    linkUrl: text("link_url"),
+    status: campaignStatus("status").notNull().default("draft"),
+    adminNote: text("admin_note"),
+    startsOn: date("starts_on"),
+    endsOn: date("ends_on"),
+    reviewedBy: uuid("reviewed_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("campaigns_manager_idx").on(table.managerId),
+    index("campaigns_status_idx").on(table.status),
+  ],
+);
+
+export const pointsRedemptions = pgTable(
+  "points_redemptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    points: integer("points").notNull(),
+    status: redemptionStatus("status").notNull().default("pending"),
+    method: text("method"),
+    note: text("note"),
+    adminNote: text("admin_note"),
+    reviewedBy: uuid("reviewed_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("points_redemptions_profile_idx").on(table.profileId),
+    index("points_redemptions_status_idx").on(table.status),
   ],
 );
 

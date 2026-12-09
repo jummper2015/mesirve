@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-type SearchParams = Promise<{ error?: string; next?: string }>;
+type SearchParams = Promise<{ error?: string; next?: string; ref?: string }>;
 
 export default async function RegisterPage({
   searchParams,
@@ -73,6 +73,9 @@ export default async function RegisterPage({
       <form action={signUpCustomer} className="space-y-4">
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="next" value={next} />
+        {params.ref ? (
+          <input type="hidden" name="ref" value={params.ref.toUpperCase()} />
+        ) : null}
         <AuthField label={t("fullName")}>
           <input
             name="fullName"

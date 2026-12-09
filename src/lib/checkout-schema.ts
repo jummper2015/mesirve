@@ -39,6 +39,7 @@ export const checkoutLineSchema = z.object({
 export const checkoutSchema = z.object({
   lines: z.array(checkoutLineSchema).min(1).max(30),
   couponCode: z.string().trim().max(32).optional(),
+  pointsToRedeem: z.number().int().min(0).max(1_000_000).optional(),
 
   payer: z.object({
     name: z.string().trim().min(2).max(120),

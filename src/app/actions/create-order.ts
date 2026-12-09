@@ -17,16 +17,20 @@ import {
   orders,
   paymentMethods,
   payments,
+  pointsLedger,
   productModifierGroups,
   productPackaging,
   products,
   productVariants,
+  profiles,
   zones,
 } from "@/db/schema";
 import { getComboSettings } from "@/lib/admin-combos";
 import { getCustomerUser } from "@/lib/auth";
 import { customComboPricing } from "@/lib/combo-pricing";
 import { checkCoupon } from "@/lib/coupons-server";
+import { MIN_REDEEM_POINTS, maxRedeemablePoints } from "@/lib/loyalty";
+import { getPointsBalance } from "@/lib/loyalty-server";
 import { getActiveOfferMap } from "@/lib/queries";
 import {
   checkoutSchema,
@@ -47,6 +51,8 @@ export type CreateOrderResult =
         | "rate"
         | "coupon"
         | "coupon_min"
+        | "points"
+        | "manager"
         | "throttle"
         | "server";
     };
@@ -630,6 +636,7 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
   const customer = await getCustomerUser();
 
   if (!customer) return { ok: false, error: "auth" };
+  if (customer.profile.isManager) return { ok: false, error: "manager" };
 
   try {
     // Freno anti-spam: un mismo cliente no puede inundar la cola de pedidos.
@@ -723,7 +730,12 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
     }
 
     const discount = couponCheck?.ok ? couponCheck.discountCents : 0;
-    const total = Math.max(0, subtotal - discount) + deliveryFee;
+    const requestedPoints = input.pointsToRedeem ?? 0;
+
+    if (requestedPoints > 0 && requestedPoints < MIN_REDEEM_POINTS) {
+      return { ok: false, error: "points" };
+    }
+
     const pointsMultiplier = Math.max(
       1,
       ...priced.map((item) => item.pointsMultiplier),
@@ -790,6 +802,28 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
             }
           }
 
+          // Bloquea el perfil para que dos pedidos simultáneos no gasten los
+          // mismos puntos dos veces.
+          await tx
+            .select({ id: profiles.id })
+            .from(profiles)
+            .where(eq(profiles.id, customer.userId))
+            .for("update");
+
+          const pointsBalance = await getPointsBalance(customer.userId, tx);
+          const redeemable = maxRedeemablePoints({
+            balance: pointsBalance,
+            subtotalUsdCents: subtotal,
+            discountUsdCents: discount,
+          });
+          const pointsToApply =
+            requestedPoints >= MIN_REDEEM_POINTS &&
+            redeemable >= MIN_REDEEM_POINTS
+              ? Math.min(requestedPoints, redeemable)
+              : 0;
+          const total =
+            Math.max(0, subtotal - discount - pointsToApply) + deliveryFee;
+
           const prefix = `MS-${year}-`;
           const [counter] = await tx
             .select({ count: sql<number>`count(*)::int` })
@@ -827,6 +861,7 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               discountUsdCents: discount,
               couponId: couponCheck?.ok ? couponCheck.coupon.id : null,
               couponCode: couponCheck?.ok ? couponCheck.coupon.code : null,
+              pointsRedeemed: pointsToApply,
               totalUsdCents: total,
               pointsMultiplier,
               displayCurrency: method.currency,
@@ -853,6 +888,15 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               comboSelection: item.comboSelection,
             })),
           );
+
+          if (pointsToApply > 0) {
+            await tx.insert(pointsLedger).values({
+              profileId: customer.userId,
+              orderId: order.id,
+              delta: -pointsToApply,
+              reason: "order_redeemed",
+            });
+          }
 
           if (couponCheck?.ok) {
             await tx.insert(couponRedemptions).values({

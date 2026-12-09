@@ -549,6 +549,16 @@ export default async function OrderPage({
                   </dd>
                 </div>
               ) : null}
+              {order.pointsRedeemed > 0 ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted">
+                    {t("pointsRedeemed", { points: order.pointsRedeemed })}
+                  </dt>
+                  <dd className="tabular-nums text-leaf">
+                    −{usd(order.pointsRedeemed)}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-muted">{t("shipping")}</dt>
                 <dd className="tabular-nums text-ink">

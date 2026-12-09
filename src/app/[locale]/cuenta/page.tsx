@@ -1,9 +1,12 @@
 import {
+  Bell,
+  Coins,
   Globe2,
   Heart,
   LayoutGrid,
   Lock,
   LogOut,
+  Megaphone,
   Receipt,
   ShieldCheck,
   UserRound,
@@ -29,6 +32,10 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCustomerUser } from "@/lib/auth";
 import { authErrorKey, safeNextPath } from "@/lib/auth-redirect";
+import {
+  getPointsBalance,
+  getUnreadNotificationCount,
+} from "@/lib/loyalty-server";
 import { localePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { storeWhatsAppNumber, whatsappUrl } from "@/lib/whatsapp";
@@ -85,6 +92,10 @@ export default async function AccountPage({
         : params.ok === "password"
           ? t("passwordUpdated")
           : null;
+    const [pointsBalance, unreadNotifications] = await Promise.all([
+      getPointsBalance(user.userId),
+      getUnreadNotificationCount(user.userId),
+    ]);
 
     return (
       <main className="mx-auto w-full max-w-[900px] px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
@@ -101,8 +112,13 @@ export default async function AccountPage({
             <h1 className="font-display text-[30px] font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
               {displayName}
             </h1>
-            <p className="mt-1 truncate text-[13px] text-muted">
+            <p className="mt-1 flex flex-wrap items-center gap-2 truncate text-[13px] text-muted">
               {user.profile.email}
+              {user.profile.isManager ? (
+                <span className="rounded-full bg-leaf/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf">
+                  {t("managerBadge")}
+                </span>
+              ) : null}
             </p>
           </div>
           <form action={signOutCustomer} className="ml-auto">
@@ -147,6 +163,33 @@ export default async function AccountPage({
 
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           {[
+            {
+              href: "/cuenta/puntos",
+              title: t("pointsCard"),
+              body: t("pointsCardBody", { points: pointsBalance }),
+              Icon: Coins,
+            },
+            {
+              href: "/cuenta/notificaciones",
+              title: t("notificationsCard"),
+              body:
+                unreadNotifications > 0
+                  ? t("notificationsCardUnread", {
+                      count: unreadNotifications,
+                    })
+                  : t("notificationsCardBody"),
+              Icon: Bell,
+            },
+            ...(user.profile.isManager
+              ? [
+                  {
+                    href: "/cuenta/campanas",
+                    title: t("campaignsCard"),
+                    body: t("campaignsCardBody"),
+                    Icon: Megaphone,
+                  },
+                ]
+              : []),
             {
               href: "/pedidos",
               title: t("orders"),

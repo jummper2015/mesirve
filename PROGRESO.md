@@ -1,6 +1,6 @@
 # MESIRVE — Estado del proyecto
 
-Actualizado: 2026-12-08 · Fase actual: **8B (ofertas, cupones y promociones)** · MVP: 3 semanas
+Actualizado: 2026-12-08 · Fase actual: **8C (puntos, referidos y gestores)** · MVP: 3 semanas
 
 **Contexto fijo del negocio (no cambiar sin confirmación):**
 
@@ -83,28 +83,29 @@ Actualizado: 2026-12-08 · Fase actual: **8B (ofertas, cupones y promociones)** 
 - [ ] Datos reales de cobro por método
 - [ ] Aviso al cliente cuando cambia el estado (hoy requiere refrescar)
 
-## Fase 4 — Puntos, referidos y gestores · 0%
+## Fase 4 — Puntos, referidos y gestores · implementada en Fase 8C
 
-- [ ] Configuración de puntos: 1 punto por USD, 100 puntos = 1 USD, mínimo de canje y vencimiento.
-- [ ] Libro de puntos (`points_ledger`) con saldo por cliente y movimientos inmutables: compra, referido, promoción, canje y ajuste.
-- [ ] Acreditar puntos cuando el pedido pasa a `delivered`, no al pagar, para no premiar pedidos cancelados o rechazados.
-- [ ] Enlace de referido único por cliente; el nuevo comprador queda vinculado al referidor al registrarse.
-- [ ] Puntos recurrentes para el referidor cuando su referido compre; aviso al referidor y al gestor con el monto acreditado.
-- [ ] Sección `/cuenta/puntos`: saldo, historial, cómo canjear y solicitud de canje.
-- [ ] Canje asistido por el admin: el cliente solicita, el admin valida y descuenta puntos del libro.
-- [ ] Tipo de cuenta `gestor`: enlace de referido propio, puntos, canje directo con el admin, sin permiso de compra.
-- [ ] Panel de gestor: enlace, referidos, ventas atribuidas, puntos y campañas de marketing.
-- [ ] Campañas de marketing creadas por gestores con estado borrador/enviada y control del admin.
-- [ ] Panel admin de puntos: saldos, movimientos, canjes pendientes, referidos y ajustes manuales auditados.
+- [x] Configuración de puntos: 1 punto por USD, 100 puntos = 1 USD y mínimo de canje de 100 puntos.
+- [x] Libro de puntos (`points_ledger`) con saldo por cliente y movimientos inmutables: compra, referido, canje, devolución y ajuste.
+- [x] Acreditar puntos cuando el pedido pasa a `delivered`, no al pagar, para no premiar pedidos cancelados o rechazados.
+- [x] Enlace de referido único por cliente (`MS-XXXXXX`); el nuevo comprador queda vinculado al referidor al registrarse con `?ref=`.
+- [x] Puntos recurrentes para el referidor cuando su referido compre; aviso al referidor y al admin con el monto acreditado.
+- [x] Sección `/cuenta/puntos`: saldo, historial, enlace de referido, cómo canjear y estado de solicitudes.
+- [x] Canje de cliente en el checkout como descuento automático, con bloqueo del perfil y recálculo en servidor.
+- [x] Tipo de cuenta `gestor`: enlace propio, puntos, canje directo con el admin y compra bloqueada.
+- [x] Panel de gestor: enlace, referidos, puntos, solicitud de canje y campañas de marketing.
+- [x] Campañas de marketing creadas por gestores con aprobación, pausa o rechazo del admin.
+- [x] Panel admin de puntos: saldos, canjes pendientes e historial de canjes.
 - [ ] Reglas antifraude: un referido por cuenta/dispositivo, sin auto-referido y revisión de canjes anómalos.
+- [ ] Ajustes manuales desde el panel admin con auditoría dedicada (hoy se hacen por SQL).
 
-### Reglas de Fase 4 pendientes de confirmar
+### Reglas de Fase 4 aplicadas en Fase 8C
 
-1. ¿Los puntos se acreditan al entregar (recomendado) o al aprobar el pago?
-2. ¿El referidor recibe puntos en cada compra del referido o solo en la primera?
-3. ¿El canje se hace solo por solicitud al admin o también como descuento automático en el checkout?
-4. ¿Los gestores pueden crear campañas libres o solo plantillas aprobadas por el admin?
-5. ¿Qué pasa con los puntos de un pedido cancelado después de acreditarse? (recomendado: reverso automático)
+1. Los puntos se acreditan al entregar, nunca al aprobar el pago.
+2. El referidor recibe el 10 % de los puntos de cada compra de su referido, no solo la primera.
+3. El cliente canjea en el checkout; el gestor solicita el canje y el admin lo aprueba o rechaza.
+4. El gestor propone campañas; el admin las aprueba, pausa o rechaza antes de usarlas.
+5. Al rechazar o cancelar un pedido se devuelven automáticamente los puntos canjeados, de forma idempotente.
 
 ## Fase 5 — Backoffice · 100%
 
@@ -233,12 +234,29 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 - [x] Admin `/admin/ofertas` y `/admin/cupones` con alta, edición, activación y borrado seguro.
 - [ ] Cupones automáticos de compra anticipada: pendientes de confirmar emisión, segmento y vigencia.
 
-### Fase 8C — Puntos, referidos y gestores · 0%
+### Fase 8C — Puntos, referidos y gestores · 90%
 
-- [ ] Implementar la Fase 4 con libro de puntos, referidos, notificaciones, canjes y rol `gestor`.
-- [ ] Campañas de marketing por gestor y aprobación/control del admin.
-- [ ] Atribución de referidos y puntos recurrentes.
-- [ ] Sección de ayuda de canje y estado de solicitudes.
+- [x] Esquema: `profiles.is_manager`; tablas `manager_invites`, `notifications`, `campaigns` y `points_redemptions`; enums de campaña/canje y nuevos motivos del libro de puntos.
+- [x] Migración `0009_careful_archangel.sql` aplicada a Supabase: 40 tablas, 43 políticas y 9 migraciones.
+- [x] `src/lib/loyalty.ts` concentra las reglas puras y `src/lib/loyalty-server.ts` los códigos de referido, atribución, saldo, notificaciones y acreditaciones.
+- [x] Acreditación al entregar: 1 punto por USD con el multiplicador de cada línea; 100 puntos = 1 USD; mínimo de canje de 100.
+- [x] Referidos recurrentes: el referidor gana el 10 % de los puntos de cada pedido de su referido; sin bono de bienvenida para el referido.
+- [x] Devolución idempotente de puntos al rechazar o cancelar un pedido, protegida por el índice único `(order_id, reason)`.
+- [x] Checkout con canje de puntos después del cupón, limitado por saldo y subtotal, bloqueando la fila del perfil para evitar doble gasto.
+- [x] `orders.points_redeemed` guarda puntos y centavos a la vez (1:1); el servidor vuelve a validar todo al crear el pedido.
+- [x] Gestor bloqueado en `/finalizar` y en `createOrder`; su cuenta muestra el aviso y el acceso a canje/campañas.
+- [x] Invitación de gestor por token de un solo uso y promoción directa de un cliente existente desde `/admin/gestores`.
+- [x] Solicitud de canje del gestor desde `/cuenta/puntos`; el admin aprueba o rechaza en `/admin/puntos`; un rechazo devuelve los puntos.
+- [x] Campañas propuestas por el gestor en `/cuenta/campanas`; el admin las revisa en `/admin/campanas` y las aprueba, pausa o rechaza con nota.
+- [x] Notificaciones en `/cuenta/notificaciones`: puntos ganados/devueltos, referido, promoción, canje y campaña, con marcado de leídas.
+- [x] E2E verificado con alta por referido, pedido entregado (+10 puntos y +1 al referidor), canje de 510 puntos (−5,10 USD) y rechazo con devolución de 510.
+- [x] E2E verificado de gestor: promoción, bloqueo de checkout, solicitud de canje rechazada con devolución, campaña aprobada y notificaciones marcadas como leídas.
+- [x] Los datos de prueba se eliminaron; producción queda con 0 pedidos, 0 movimientos de puntos, 0 referidos, 0 campañas y solo el admin real.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` (37 tests) y `npm run build` pasan.
+- [ ] Reglas antifraude de referidos (un referido por cuenta/dispositivo, sin auto-referido) y revisión de canjes anómalos.
+- [ ] Ajustes manuales de puntos desde el panel con auditoría dedicada.
+- [ ] Uso público de las campañas aprobadas en la tienda (hoy quedan en las vistas del gestor y del admin).
+- [ ] Notificaciones reales por email o WhatsApp (la campana in-app ya funciona).
 
 ### Fase 8D — Ventas, presupuesto y tasas duales · 0%
 
@@ -248,10 +266,12 @@ Objetivo: acercar MESIRVE a las imágenes de referencia (una app de delivery mó
 - [ ] Registrar costo de compra por producto/lote y comparar contra el precio de venta.
 - [ ] Alertas de margen bajo y de presupuesto consumido.
 
-### Fase 8E — Cierre técnico · 0%
+### Fase 8E — Cierre técnico · 40%
 
-- [ ] Migraciones y RLS de ofertas, cupones, puntos, referidos, gestores, campañas, ventas y presupuesto.
-- [ ] Tests unitarios de precios, descuentos, puntos y presupuesto.
+- [x] Migraciones y RLS de ofertas, cupones, puntos, referidos, gestores y campañas.
+- [ ] Migraciones y RLS de ventas y presupuesto.
+- [x] Tests unitarios de precios, descuentos y reglas de puntos.
+- [ ] Tests unitarios de presupuesto y margen.
 - [ ] Respaldo de producción antes de migrar y plan de rollback.
 - [ ] QA de regresión de compra, admin y PWA en producción.
 
@@ -301,15 +321,17 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 
 ## Base de datos
 
-- [x] 32 tablas definidas en `src/db/schema.ts`
+- [x] 40 tablas definidas en `src/db/schema.ts`
 - [x] Migración `0000_slippery_nightcrawler.sql` generada
 - [x] Migración `0002_dazzling_molten_man.sql`: `orders.delivery_lat/lng` para el pin de entrega
 - [x] Migración `0003_fair_rhino.sql`: `products.compare_at_price_usd_cents` para ofertas
 - [x] Migración `0005`: empaques, portada/descripción de categoría y reseñas
 - [x] Migración `0006_minor_ultron.sql`: `combo_items` y campos de extras/descuento de combos
+- [x] Migraciones `0007` y `0008`: ofertas, cupones y canjes de cupón
+- [x] Migración `0009_careful_archangel.sql`: gestores, invitaciones, notificaciones, campañas y canjes de puntos
 - [x] Migraciones aplicadas a Supabase (PostgreSQL 17.12, us-east-2)
 - [x] Seed inicial + catálogo base importado: 200 productos, 11 categorías, 6 zonas, 6 métodos de pago y franjas de entrega
-- [x] RLS configurado: 32 tablas con 37 políticas (`supabase/policies.sql`, `npm run db:policies`)
+- [x] RLS configurado: 40 tablas con 43 políticas (`supabase/policies.sql`, `npm run db:policies`)
 
 ## Infraestructura
 
@@ -412,6 +434,11 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 | 2026-12-07 | Combo personalizado: descuento global configurable (10 % inicial), mínimo 3 y máximo 20 productos |
 | 2026-12-07 | Combos armables usan espacios/opciones y un descuento opcional sobre el precio construido |
 | 2026-12-07 | El servidor recalcula combos, extras y descuentos; el carrito solo muestra una vista previa |
+| 2026-12-08 | Puntos: 1 punto por USD, 100 puntos = 1 USD y mínimo de canje de 100; se acreditan al entregar |
+| 2026-12-08 | El referidor gana el 10 % de los puntos de cada pedido de su referido, de forma recurrente |
+| 2026-12-08 | El cliente canjea puntos en el checkout; el gestor solicita el canje y el admin lo aprueba o rechaza |
+| 2026-12-08 | Los gestores no pueden comprar; proponen campañas y el admin las aprueba, pausa o rechaza |
+| 2026-12-08 | Un rechazo o cancelación devuelve los puntos canjeados de forma idempotente |
 
 ## Notas técnicas
 
@@ -480,6 +507,12 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Al repetir un pedido, los espacios `custom`, `extras` e `included` se reconstruyen como `customItems`, `comboExtras` o se omiten del constructor; no se envían como `slotId` de UUID.
 - El borrado de combos es seguro: si hay pedidos se archiva y se marca agotado; sin pedidos se elimina y se limpian las referencias del carrito.
 - El selector de extras y el creador de combos usan el catálogo visible (producto, categoría y disponibilidad); no muestran productos ocultos o agotados.
+- `points_ledger` es el único origen del saldo; la acreditación y la devolución usan `(order_id, reason)` como clave idempotente para que un reintento no duplique puntos.
+- El canje del checkout se calcula después del cupón, se limita al saldo y al subtotal, y bloquea la fila del perfil dentro de la transacción.
+- `orders.points_redeemed` guarda a la vez puntos y centavos porque la regla es 1:1; no se añadió una columna separada de descuento por puntos.
+- Los gestores se promueven por email o aceptan una invitación con token de un solo uso; el trigger de perfiles impide escalar `is_admin` o `is_manager` sin pasar por el flujo del admin.
+- Una campaña aprobada no se publica todavía en la tienda: las vistas de gestor y admin son el único uso actual.
+- Las notificaciones son in-app y se marcan como leídas; siguen pendientes el email/WhatsApp real y el uso público de campañas.
 
 ## Bitácora — 2026-11-27
 
@@ -557,3 +590,10 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - `npm run typecheck`, `npm run lint`, `npm test` (32 tests) y `npm run build` pasan.
 - Pendiente de 8B: cupones automáticos de compra anticipada y confirmación de reglas de emisión.
 - Pendiente conocido: si una oferta termina entre el carrito y la confirmación, el pedido se crea con el precio vigente y el comprador lo ve antes de pagar; falta un aviso explícito de cambio de precio.
+- Fase 8C implementada: `profiles.is_manager`; tablas `manager_invites`, `notifications`, `campaigns` y `points_redemptions`; migración `0009_careful_archangel.sql` aplicada a Supabase (40 tablas, 43 políticas).
+- Puntos al entregar con multiplicador por línea, referidos recurrentes del 10 %, canje en checkout, devolución idempotente al rechazar/cancelar y notificaciones in-app.
+- Verificado E2E: alta con `?ref=`, pedido entregado con +10 puntos y +1 al referidor, canje de 510 puntos por 5,10 USD, rechazo con devolución de 510 y notificaciones leídas.
+- Verificado E2E de gestor: promoción, bloqueo de `/finalizar`, solicitud de canje rechazada con devolución y campaña aprobada por el admin.
+- Datos de prueba eliminados: 0 pedidos, 0 movimientos de puntos, 0 referidos, 0 campañas, 0 invitaciones y solo el admin real; el siguiente pedido vuelve a `MS-2026-000001`.
+- `npm run typecheck`, `npm run lint`, `npm test` (37 tests) y `npm run build` pasan.
+- Pendiente de 8C: antifraude de referidos, ajustes manuales auditados, uso público de campañas y notificaciones reales por email/WhatsApp.

@@ -13,6 +13,11 @@ import { Price } from "@/components/ui/price";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cartLineSummary, useCart } from "@/lib/cart";
+import {
+  MIN_REDEEM_POINTS,
+  maxRedeemablePoints,
+  pointsToCents,
+} from "@/lib/loyalty";
 import type { CheckoutOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import type { LatLng } from "./map-picker";
@@ -117,9 +122,11 @@ function Section({
 
 export function CheckoutForm({
   options,
+  pointsBalance,
   customer,
 }: {
   options: CheckoutOptions;
+  pointsBalance: number;
   customer: {
     fullName: string | null;
     email: string;
@@ -145,6 +152,7 @@ export function CheckoutForm({
   } | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponPending, startCouponTransition] = useTransition();
+  const [usePoints, setUsePoints] = useState(false);
 
   const { zones, slots, methods, rates } = options;
 
@@ -158,7 +166,17 @@ export function CheckoutForm({
   const activeCoupon =
     couponPreview?.subtotalCents === subtotalCents ? couponPreview : null;
   const discountCents = activeCoupon?.discountCents ?? 0;
-  const totalCents = Math.max(0, subtotalCents - discountCents) + feeCents;
+  const redeemablePoints = maxRedeemablePoints({
+    balance: pointsBalance,
+    subtotalUsdCents: subtotalCents,
+    discountUsdCents: discountCents,
+  });
+  const pointsDiscountCents =
+    usePoints && redeemablePoints >= MIN_REDEEM_POINTS
+      ? pointsToCents(redeemablePoints)
+      : 0;
+  const totalCents =
+    Math.max(0, subtotalCents - discountCents - pointsDiscountCents) + feeCents;
 
   const rate = method
     ? method.currency === "USD"
@@ -276,6 +294,7 @@ export function CheckoutForm({
         lng: pin?.lng ?? ZONE_CENTERS[zone?.name ?? ""]?.lng ?? DEFAULT_CENTER.lng,
       },
       couponCode: activeCoupon?.code,
+      pointsToRedeem: pointsDiscountCents,
       paymentMethodId: methodId,
     };
 
@@ -667,6 +686,26 @@ export function CheckoutForm({
             )}
           </div>
 
+          {pointsBalance >= MIN_REDEEM_POINTS &&
+          redeemablePoints >= MIN_REDEEM_POINTS ? (
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-cream/30 px-3.5 py-3 transition-colors hover:border-ink/15">
+              <input
+                type="checkbox"
+                checked={usePoints}
+                onChange={(event) => setUsePoints(event.target.checked)}
+                className="mt-0.5 size-4 shrink-0 accent-brand"
+              />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-ink">
+                  {t("pointsUse", { points: redeemablePoints })}
+                </span>
+                <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted">
+                  {t("pointsBalance", { points: pointsBalance })}
+                </span>
+              </span>
+            </label>
+          ) : null}
+
           <dl className="mt-4 space-y-2 border-t border-line pt-4 text-[13px]">
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-muted">{t("subtotal")}</dt>
@@ -679,6 +718,14 @@ export function CheckoutForm({
                 <dt className="text-muted">{t("discount")}</dt>
                 <dd className="tabular-nums text-leaf">
                   −<Price usdCents={activeCoupon.discountCents} />
+                </dd>
+              </div>
+            ) : null}
+            {pointsDiscountCents > 0 ? (
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">{t("pointsDiscount")}</dt>
+                <dd className="tabular-nums text-leaf">
+                  −<Price usdCents={pointsDiscountCents} />
                 </dd>
               </div>
             ) : null}

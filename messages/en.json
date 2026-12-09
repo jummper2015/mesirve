@@ -109,7 +109,15 @@
       "oauth": "We could not complete Google sign-in.",
       "login": "Sign in to continue.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "managerBadge": "Manager",
+    "pointsCard": "Points",
+    "pointsCardBody": "{points} points available",
+    "notificationsCard": "Notifications",
+    "notificationsCardBody": "Updates about your orders, points and referrals.",
+    "notificationsCardUnread": "{count, plural, one {# unread update} other {# unread updates}}",
+    "campaignsCard": "Campaigns",
+    "campaignsCardBody": "Propose campaigns for the team to review."
   },
   "currency": {
     "label": "Currency"
@@ -191,7 +199,13 @@
     "combosCta": "See combos",
     "popularSearches": "Popular searches:",
     "recentSearches": "Recent:",
-    "popularTerms": ["chicken", "rice", "pork", "fish", "sweets"]
+    "popularTerms": [
+      "chicken",
+      "rice",
+      "pork",
+      "fish",
+      "sweets"
+    ]
   },
   "favorites": {
     "eyebrow": "Favorites",
@@ -510,8 +524,13 @@
       "throttle": "Please wait a few minutes before placing another order.",
       "auth": "Sign in to complete your order.",
       "server": "We could not create the order. Please try again.",
-      "empty": "Your cart is empty."
-    }
+      "empty": "Your cart is empty.",
+      "manager": "Managers cannot place orders. Redeem your points from your account.",
+      "points": "Review the points you want to use."
+    },
+    "pointsUse": "Use {points} points",
+    "pointsBalance": "Available balance: {points} points",
+    "pointsDiscount": "Points"
   },
   "order": {
     "badge": "Order",
@@ -599,6 +618,123 @@
     "repeatOrder": "Repeat order",
     "repeatAdded": "Items added to your cart.",
     "backHome": "Back home",
-    "notFound": "Order not found"
+    "notFound": "Order not found",
+    "pointsRedeemed": "Points ({points})"
+  },
+  "loyalty": {
+    "pointsEyebrow": "Loyalty",
+    "pointsTitle": "Points and referrals",
+    "pointsSubtitle": "Earn points when you buy, invite friends and redeem them on your next order.",
+    "pointsBalance": "Balance",
+    "pointsValue": "Worth {value}",
+    "pointsHistory": "Activity",
+    "pointsHistoryEmpty": "No activity yet. Points appear when an order is delivered.",
+    "referralTitle": "Your referral link",
+    "referralSubtitle": "Share your link. Every time your referral buys, you earn recurring points.",
+    "referralLink": "Referral link",
+    "referralCopy": "Copy link",
+    "referralCopied": "Copied",
+    "referralCount": "Referrals",
+    "referralRewarded": "{count} with purchases",
+    "referralNone": "Nobody has signed up with your link yet.",
+    "referralStatus": {
+      "pending": "Signed up",
+      "qualified": "First purchase",
+      "rewarded": "Repeat buyer",
+      "cancelled": "Cancelled"
+    },
+    "redeemRate": "Redemption",
+    "redeemRateValue": "{points} points = 1 USD",
+    "redeemRateHint": "Applied at checkout.",
+    "customerRedeemHint": "At checkout, tick ?Use points? to discount your subtotal. Minimum 100 points.",
+    "managerNotice": "You are a manager: you cannot buy in the store. Earn points with your link and request a redemption here.",
+    "managerCheckoutNotice": "Managers cannot complete purchases. Use your points on this page.",
+    "campaignsCta": "My campaigns",
+    "catalogCta": "Go to catalog",
+    "pointsCta": "My points",
+    "redeemTitle": "Request a redemption",
+    "redeemSubtitle": "Minimum {min} points. The team will arrange delivery with you.",
+    "redeemPoints": "Points to redeem",
+    "redeemMethod": "Delivery method",
+    "redeemMethodPh": "Zelle, cash, transfer?",
+    "redeemNote": "Note",
+    "redeemNotePh": "Details to coordinate",
+    "redeemSubmit": "Send request",
+    "redeemRequested": "Request sent. We reserved the points until the team replies.",
+    "redeemBalanceError": "You do not have enough points.",
+    "redeemMinError": "The minimum redemption is 100 points.",
+    "redeemStatus": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "reasons": {
+      "order_earned": "Points from a delivered order",
+      "order_redeemed": "Points used on an order",
+      "order_refund": "Points returned for a cancelled order",
+      "referral_bonus": "Bonus from your referral purchase",
+      "referee_welcome": "Welcome bonus",
+      "redemption_request": "Redemption request",
+      "redemption_refund": "Rejected redemption",
+      "manual_adjustment": "Team adjustment",
+      "expired": "Expired points"
+    },
+    "notificationsTitle": "Notifications",
+    "notificationsSubtitle": "Your orders, points and referrals.",
+    "notificationsEmpty": "No notifications yet.",
+    "notificationsReadAll": "Mark as read",
+    "campaignsTitle": "Campaigns",
+    "campaignsSubtitle": "Create a proposal. The team will review it before it is used.",
+    "managerEyebrow": "Manager",
+    "campaignNew": "New campaign",
+    "campaignReviewHint": "It is sent to the team for approval.",
+    "campaignName": "Title",
+    "campaignBody": "Copy",
+    "campaignBodyHint": "What you want to communicate and to whom.",
+    "campaignLink": "Link (optional)",
+    "campaignStarts": "Start",
+    "campaignEnds": "End",
+    "campaignSubmit": "Send for review",
+    "campaignHistory": "My campaigns",
+    "campaignEmpty": "You have not submitted any campaigns yet.",
+    "campaignCreated": "Campaign sent. The team will review it.",
+    "campaignMissing": "Review the title and copy.",
+    "campaignDatesError": "The end date cannot be before the start date.",
+    "campaignAdminNote": "Team note",
+    "campaignStatus": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "paused": "Paused"
+    },
+    "inviteTitle": "Accept the invitation",
+    "inviteSubtitle": "Create your manager account. You can share your link, earn points and propose campaigns.",
+    "inviteFullName": "Full name",
+    "inviteEmail": "Email",
+    "inviteEmailLocked": "This invitation is reserved for this email.",
+    "invitePassword": "Password",
+    "invitePasswordHint": "At least 8 characters",
+    "inviteSubmit": "Create manager account",
+    "inviteManagerHint": "Managers cannot buy. Their points are redeemed with the team.",
+    "inviteAskAdmin": "Ask the team for a new invitation link.",
+    "backHome": "Back home",
+    "invalidTitle": "Invalid invitation",
+    "invalidBody": "This link does not exist or was revoked.",
+    "usedTitle": "Invitation already used",
+    "usedBody": "Each link works only once.",
+    "expiredTitle": "Invitation expired",
+    "expiredBody": "Ask the team for a new link.",
+    "errors": {
+      "missing": "Review the required fields.",
+      "email_taken": "That email already has an account. Sign in or ask for another link.",
+      "weak_password": "Use a password with at least 8 characters.",
+      "rate_limit": "Wait a moment before trying again.",
+      "signup": "We could not create the account. Try again.",
+      "email": "Use the email from the invitation.",
+      "invalid": "Invalid invitation.",
+      "used": "Invitation already used.",
+      "expired": "Invitation expired."
+    }
   }
 }

@@ -109,7 +109,15 @@
       "oauth": "No pudimos completar el acceso con Google.",
       "login": "Inicia sesión para continuar.",
       "unknown": "Algo salió mal. Inténtalo de nuevo."
-    }
+    },
+    "managerBadge": "Gestor",
+    "pointsCard": "Puntos",
+    "pointsCardBody": "{points} puntos disponibles",
+    "notificationsCard": "Notificaciones",
+    "notificationsCardBody": "Avisos de tus pedidos, puntos y referidos.",
+    "notificationsCardUnread": "{count, plural, one {# aviso sin leer} other {# avisos sin leer}}",
+    "campaignsCard": "Campa?as",
+    "campaignsCardBody": "Prop?n campa?as para revisi?n del equipo."
   },
   "currency": {
     "label": "Moneda"
@@ -191,7 +199,13 @@
     "combosCta": "Ver combos",
     "popularSearches": "Búsquedas populares:",
     "recentSearches": "Recientes:",
-    "popularTerms": ["pollo", "arroz", "cerdo", "pescado", "dulces"]
+    "popularTerms": [
+      "pollo",
+      "arroz",
+      "cerdo",
+      "pescado",
+      "dulces"
+    ]
   },
   "favorites": {
     "eyebrow": "Favoritos",
@@ -510,8 +524,13 @@
       "throttle": "Espera unos minutos antes de crear otro pedido.",
       "auth": "Inicia sesión para completar tu pedido.",
       "server": "No pudimos crear el pedido. Inténtalo de nuevo.",
-      "empty": "Tu carrito está vacío."
-    }
+      "empty": "Tu carrito está vacío.",
+      "manager": "Los gestores no pueden comprar. Canjea tus puntos desde tu cuenta.",
+      "points": "Revisa los puntos que quieres usar."
+    },
+    "pointsUse": "Usar {points} puntos",
+    "pointsBalance": "Saldo disponible: {points} puntos",
+    "pointsDiscount": "Puntos"
   },
   "order": {
     "badge": "Pedido",
@@ -599,6 +618,123 @@
     "repeatOrder": "Repetir pedido",
     "repeatAdded": "Productos añadidos al carrito.",
     "backHome": "Volver al inicio",
-    "notFound": "Pedido no encontrado"
+    "notFound": "Pedido no encontrado",
+    "pointsRedeemed": "Puntos ({points})"
+  },
+  "loyalty": {
+    "pointsEyebrow": "Fidelidad",
+    "pointsTitle": "Puntos y referidos",
+    "pointsSubtitle": "Gana puntos al comprar, invita amigos y canj?alos en tu pr?xima compra.",
+    "pointsBalance": "Saldo",
+    "pointsValue": "Equivale a {value}",
+    "pointsHistory": "Movimientos",
+    "pointsHistoryEmpty": "A?n no tienes movimientos. Tus puntos aparecen cuando se entrega un pedido.",
+    "referralTitle": "Tu enlace de referido",
+    "referralSubtitle": "Comparte tu enlace. Cada vez que tu referido compre, ganas puntos recurrentes.",
+    "referralLink": "Enlace de referido",
+    "referralCopy": "Copiar enlace",
+    "referralCopied": "Copiado",
+    "referralCount": "Referidos",
+    "referralRewarded": "{count} con compra",
+    "referralNone": "Todav?a nadie se ha registrado con tu enlace.",
+    "referralStatus": {
+      "pending": "Registrado",
+      "qualified": "Primera compra",
+      "rewarded": "Con compras",
+      "cancelled": "Cancelado"
+    },
+    "redeemRate": "Canje",
+    "redeemRateValue": "{points} puntos = 1 USD",
+    "redeemRateHint": "Se aplican al pagar.",
+    "customerRedeemHint": "Al finalizar tu pedido, marca ?Usar puntos? para descontar del subtotal. M?nimo 100 puntos.",
+    "managerNotice": "Eres gestor: no puedes comprar en la tienda. Acumula puntos con tu enlace y solic?tanos el canje aqu?.",
+    "managerCheckoutNotice": "Los gestores no pueden completar compras. Usa tus puntos desde esta p?gina.",
+    "campaignsCta": "Mis campa?as",
+    "catalogCta": "Ir al cat?logo",
+    "pointsCta": "Mis puntos",
+    "redeemTitle": "Solicitar canje",
+    "redeemSubtitle": "M?nimo {min} puntos. El equipo coordina la entrega contigo.",
+    "redeemPoints": "Puntos a canjear",
+    "redeemMethod": "Forma de entrega",
+    "redeemMethodPh": "Zelle, efectivo, transferencia?",
+    "redeemNote": "Nota",
+    "redeemNotePh": "Datos para coordinar",
+    "redeemSubmit": "Enviar solicitud",
+    "redeemRequested": "Solicitud enviada. Reservamos los puntos hasta que el equipo responda.",
+    "redeemBalanceError": "No tienes suficientes puntos.",
+    "redeemMinError": "El m?nimo para canjear es 100 puntos.",
+    "redeemStatus": {
+      "pending": "Pendiente",
+      "approved": "Aprobado",
+      "rejected": "Rechazado"
+    },
+    "reasons": {
+      "order_earned": "Puntos por pedido entregado",
+      "order_redeemed": "Puntos usados en un pedido",
+      "order_refund": "Puntos devueltos por pedido cancelado",
+      "referral_bonus": "Bono por compra de tu referido",
+      "referee_welcome": "Bono de bienvenida",
+      "redemption_request": "Solicitud de canje",
+      "redemption_refund": "Canje rechazado",
+      "manual_adjustment": "Ajuste del equipo",
+      "expired": "Puntos vencidos"
+    },
+    "notificationsTitle": "Notificaciones",
+    "notificationsSubtitle": "Tus pedidos, puntos y referidos.",
+    "notificationsEmpty": "No hay notificaciones todav?a.",
+    "notificationsReadAll": "Marcar le?das",
+    "campaignsTitle": "Campa?as",
+    "campaignsSubtitle": "Crea una propuesta. El equipo la revisar? antes de usarla.",
+    "managerEyebrow": "Gestor",
+    "campaignNew": "Nueva campa?a",
+    "campaignReviewHint": "Se env?a al equipo para aprobaci?n.",
+    "campaignName": "T?tulo",
+    "campaignBody": "Texto",
+    "campaignBodyHint": "Qu? quieres comunicar y a qui?n.",
+    "campaignLink": "Enlace (opcional)",
+    "campaignStarts": "Inicio",
+    "campaignEnds": "Fin",
+    "campaignSubmit": "Enviar a revisi?n",
+    "campaignHistory": "Mis campa?as",
+    "campaignEmpty": "A?n no has enviado campa?as.",
+    "campaignCreated": "Campa?a enviada. El equipo la revisar?.",
+    "campaignMissing": "Revisa el t?tulo y el texto.",
+    "campaignDatesError": "La fecha final no puede ser anterior a la inicial.",
+    "campaignAdminNote": "Nota del equipo",
+    "campaignStatus": {
+      "draft": "Borrador",
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Rechazada",
+      "paused": "Pausada"
+    },
+    "inviteTitle": "Acepta la invitaci?n",
+    "inviteSubtitle": "Crea tu cuenta de gestor. Podr?s compartir tu enlace, ganar puntos y proponer campa?as.",
+    "inviteFullName": "Nombre y apellido",
+    "inviteEmail": "Email",
+    "inviteEmailLocked": "Esta invitaci?n est? reservada para este email.",
+    "invitePassword": "Contrase?a",
+    "invitePasswordHint": "M?nimo 8 caracteres",
+    "inviteSubmit": "Crear cuenta de gestor",
+    "inviteManagerHint": "Los gestores no pueden comprar. Sus puntos se canjean con el equipo.",
+    "inviteAskAdmin": "Pide al equipo un enlace de invitaci?n nuevo.",
+    "backHome": "Volver al inicio",
+    "invalidTitle": "Invitaci?n no v?lida",
+    "invalidBody": "Este enlace no existe o fue revocado.",
+    "usedTitle": "Invitaci?n ya usada",
+    "usedBody": "Cada enlace sirve una sola vez.",
+    "expiredTitle": "Invitaci?n caducada",
+    "expiredBody": "Pide al equipo un enlace nuevo.",
+    "errors": {
+      "missing": "Revisa los campos obligatorios.",
+      "email_taken": "Ese email ya tiene cuenta. Entra con ella o pide otro enlace.",
+      "weak_password": "Usa una contrase?a de al menos 8 caracteres.",
+      "rate_limit": "Espera un momento antes de intentar de nuevo.",
+      "signup": "No pudimos crear la cuenta. Int?ntalo de nuevo.",
+      "email": "Usa el email de la invitaci?n.",
+      "invalid": "Invitaci?n no v?lida.",
+      "used": "Invitaci?n ya usada.",
+      "expired": "Invitaci?n caducada."
+    }
   }
 }

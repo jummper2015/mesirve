@@ -1499,6 +1499,7 @@ export type OrderView = {
   deliveryFeeUsdCents: number;
   discountUsdCents: number;
   couponCode: string | null;
+  pointsRedeemed: number;
   totalUsdCents: number;
   displayCurrency: string;
   fxRateUsed: string;
@@ -1619,6 +1620,7 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
       deliveryFeeUsdCents: orders.deliveryFeeUsdCents,
       discountUsdCents: orders.discountUsdCents,
       couponCode: orders.couponCode,
+      pointsRedeemed: orders.pointsRedeemed,
       totalUsdCents: orders.totalUsdCents,
       displayCurrency: orders.displayCurrency,
       fxRateUsed: orders.fxRateUsed,

@@ -21,6 +21,8 @@ const sql = postgres(url, {
 
 try {
   const policy = readFileSync("supabase/policies.sql", "utf8");
+  // El script es largo y el pooler de Supabase corta a los 2 minutos.
+  await sql`set statement_timeout = 0`;
   await sql.unsafe(policy);
 
   const [{ tables }] = await sql`
