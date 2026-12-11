@@ -132,9 +132,9 @@ export default async function OffersPage({
                     <span className="rounded-full bg-brand-soft px-3 py-1.5 text-[11.5px] font-semibold text-brand">
                       {discountLabel}
                     </span>
-                    {offer.pointsMultiplier > 1 ? (
+                    {offer.bonusPoints > 0 ? (
                       <span className="rounded-full bg-leaf/10 px-3 py-1.5 text-[11.5px] font-semibold text-leaf">
-                        {t("points", { multiplier: offer.pointsMultiplier })}
+                        {t("points", { points: offer.bonusPoints })}
                       </span>
                     ) : null}
                     <span className="rounded-full border border-line bg-surface px-3 py-1.5 text-[11.5px] font-medium text-muted">

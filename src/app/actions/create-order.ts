@@ -23,14 +23,25 @@ import {
   products,
   productVariants,
   profiles,
+  welcomeBonusClaims,
   zones,
 } from "@/db/schema";
 import { getComboSettings } from "@/lib/admin-combos";
 import { getCustomerUser } from "@/lib/auth";
 import { customComboPricing } from "@/lib/combo-pricing";
 import { checkCoupon } from "@/lib/coupons-server";
-import { MIN_REDEEM_POINTS, maxRedeemablePoints } from "@/lib/loyalty";
-import { getPointsBalance } from "@/lib/loyalty-server";
+import {
+  MIN_REDEEM_POINTS,
+  maxRedeemablePoints,
+  pointsToCents,
+  WELCOME_BONUS_MIN_SUBTOTAL_USD_CENTS,
+  WELCOME_BONUS_USD_CENTS,
+} from "@/lib/loyalty";
+import {
+  getLoyaltySettings,
+  getPointsBalance,
+  getWelcomeBonusState,
+} from "@/lib/loyalty-server";
 import { getActiveOfferMap } from "@/lib/queries";
 import {
   checkoutSchema,
@@ -52,6 +63,7 @@ export type CreateOrderResult =
         | "coupon"
         | "coupon_min"
         | "points"
+        | "welcome"
         | "manager"
         | "throttle"
         | "server";
@@ -59,6 +71,7 @@ export type CreateOrderResult =
 
 class SlotFullError extends Error {}
 class CouponUnavailableError extends Error {}
+class WelcomeBonusUnavailableError extends Error {}
 
 type ModifierSnapshot = {
   id: string;
@@ -94,7 +107,6 @@ type PricedItem = {
   unitPriceUsdCents: number;
   quantity: number;
   lineTotalUsdCents: number;
-  pointsMultiplier: number;
   modifiers: ModifierSnapshot[] | null;
   comboSelection: ComboSelectionSnapshot[] | null;
 };
@@ -111,7 +123,7 @@ function isUniqueViolation(error: unknown) {
 /** Recalcula cada línea con precios de la base: nunca se confía en el cliente. */
 async function priceLines(
   lines: CheckoutLineInput[],
-): Promise<PricedItem[] | null> {
+): Promise<{ priced: PricedItem[]; offers: Map<string, number> } | null> {
   const productLines = lines.filter((line) => line.kind === "product");
   const comboLines = lines.filter((line) => line.kind === "combo");
   const customLines = lines.filter((line) => line.kind === "custom_combo");
@@ -321,6 +333,7 @@ async function priceLines(
   }
 
   const priced: PricedItem[] = [];
+  const usedOffers = new Map<string, number>();
 
   for (const line of lines) {
     if (line.kind === "product") {
@@ -331,7 +344,6 @@ async function priceLines(
       const activeOffer = activeOffers.get(product.id);
       let unitPrice = activeOffer?.priceCents ?? product.priceUsdCents;
       let appliedOfferId = activeOffer?.offerId ?? null;
-      let pointsMultiplier = activeOffer?.pointsMultiplier ?? 1;
       let snapshotName = product.nameEs;
       let packagingId: string | null = null;
       let packagingNameSnapshot: string | null = null;
@@ -349,7 +361,6 @@ async function priceLines(
 
         unitPrice = packaging.priceUsdCents;
         appliedOfferId = null;
-        pointsMultiplier = 1;
         snapshotName += ` · ${packaging.nameEs}`;
         packagingId = packaging.id;
         packagingNameSnapshot = packaging.nameEs;
@@ -374,6 +385,10 @@ async function priceLines(
 
       if (unitPrice < 0) return null;
 
+      if (appliedOfferId && activeOffer) {
+        usedOffers.set(appliedOfferId, activeOffer.bonusPoints);
+      }
+
       const modifiersSnapshot = [...chosen.values()];
 
       priced.push({
@@ -388,7 +403,6 @@ async function priceLines(
         unitPriceUsdCents: unitPrice,
         quantity: line.qty,
         lineTotalUsdCents: unitPrice * line.qty,
-        pointsMultiplier,
         modifiers: modifiersSnapshot.length ? modifiersSnapshot : null,
         comboSelection: null,
       });
@@ -417,7 +431,6 @@ async function priceLines(
 
       const options: ComboSelectionSnapshot["options"] = [];
       const pricingItems: { priceUsdCents: number; qty: number }[] = [];
-      let pointsMultiplier = 1;
 
       for (const [productId, qty] of quantities) {
         const product = productMap.get(productId);
@@ -426,10 +439,9 @@ async function priceLines(
 
         const activeOffer = activeOffers.get(product.id);
         const unitPrice = activeOffer?.priceCents ?? product.priceUsdCents;
-        pointsMultiplier = Math.max(
-          pointsMultiplier,
-          activeOffer?.pointsMultiplier ?? 1,
-        );
+        if (activeOffer) {
+          usedOffers.set(activeOffer.offerId, activeOffer.bonusPoints);
+        }
 
         pricingItems.push({ priceUsdCents: unitPrice, qty });
         options.push({
@@ -459,7 +471,6 @@ async function priceLines(
         unitPriceUsdCents: pricing.totalCents,
         quantity: line.qty,
         lineTotalUsdCents: pricing.totalCents * line.qty,
-        pointsMultiplier,
         modifiers: null,
         comboSelection: [
           {
@@ -480,7 +491,6 @@ async function priceLines(
     if (!combo || !combo.isActive || !combo.isAvailable) return null;
 
     let unitPrice = combo.priceUsdCents;
-    let pointsMultiplier = 1;
     const selectionSnapshot: ComboSelectionSnapshot[] = [];
 
     if (combo.kind === "builder") {
@@ -580,10 +590,9 @@ async function priceLines(
         const activeOffer = activeOffers.get(product.id);
         const extraUnitPrice =
           activeOffer?.priceCents ?? product.priceUsdCents;
-        pointsMultiplier = Math.max(
-          pointsMultiplier,
-          activeOffer?.pointsMultiplier ?? 1,
-        );
+        if (activeOffer) {
+          usedOffers.set(activeOffer.offerId, activeOffer.bonusPoints);
+        }
 
         unitPrice += extraUnitPrice * extra.qty;
         options.push({
@@ -617,7 +626,6 @@ async function priceLines(
       unitPriceUsdCents: unitPrice,
       quantity: line.qty,
       lineTotalUsdCents: unitPrice * line.qty,
-      pointsMultiplier,
       modifiers: null,
       comboSelection: selectionSnapshot.length ? selectionSnapshot : null,
     });
@@ -625,7 +633,7 @@ async function priceLines(
 
   if (priced.length === 0) return null;
 
-  return priced;
+  return { priced, offers: usedOffers };
 }
 
 export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
@@ -655,8 +663,9 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
       return { ok: false, error: "throttle" };
     }
 
-    const priced = await priceLines(input.lines);
-    if (!priced) return { ok: false, error: "unavailable" };
+    const pricedResult = await priceLines(input.lines);
+    if (!pricedResult) return { ok: false, error: "unavailable" };
+    const { priced, offers: usedOffers } = pricedResult;
 
     const [zone] = await db
       .select({
@@ -736,9 +745,36 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
       return { ok: false, error: "points" };
     }
 
-    const pointsMultiplier = Math.max(
-      1,
-      ...priced.map((item) => item.pointsMultiplier),
+    const requestedWelcome = input.useWelcomeBonus === true;
+    if (requestedWelcome && couponCheck?.ok) {
+      return { ok: false, error: "welcome" };
+    }
+
+    const welcomeState = await getWelcomeBonusState(customer.userId);
+    const welcomeEligible =
+      requestedWelcome &&
+      welcomeState.canUseAtCheckout &&
+      subtotal >= WELCOME_BONUS_MIN_SUBTOTAL_USD_CENTS;
+
+    if (requestedWelcome && !welcomeEligible) {
+      return { ok: false, error: "welcome" };
+    }
+
+    const welcomeDiscount = welcomeEligible
+      ? Math.min(WELCOME_BONUS_USD_CENTS, subtotal)
+      : 0;
+
+    const loyaltySettings = await getLoyaltySettings();
+    const offerBonusPoints = [...usedOffers.values()].reduce(
+      (sum, points) => sum + Math.max(0, points),
+      0,
+    );
+    const couponBonusPoints = couponCheck?.ok
+      ? Math.max(0, couponCheck.coupon.bonusPoints)
+      : 0;
+    const bonusPoints = Math.min(
+      offerBonusPoints + couponBonusPoints,
+      loyaltySettings.maxBonusPoints,
     );
 
     const year = new Intl.DateTimeFormat("en-CA", {
@@ -810,19 +846,63 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
             .where(eq(profiles.id, customer.userId))
             .for("update");
 
+          let welcomeClaimId: string | null = null;
+          if (welcomeDiscount > 0) {
+            const [lockedClaim] = await tx
+              .select({
+                id: welcomeBonusClaims.id,
+                status: welcomeBonusClaims.status,
+                expiresAt: welcomeBonusClaims.expiresAt,
+              })
+              .from(welcomeBonusClaims)
+              .where(eq(welcomeBonusClaims.profileId, customer.userId))
+              .limit(1)
+              .for("update");
+
+            if (
+              !lockedClaim ||
+              lockedClaim.status !== "approved" ||
+              (lockedClaim.expiresAt != null &&
+                lockedClaim.expiresAt.getTime() <= Date.now())
+            ) {
+              throw new WelcomeBonusUnavailableError();
+            }
+
+            const [priorOrders] = await tx
+              .select({ count: sql<number>`count(*)::int` })
+              .from(orders)
+              .where(
+                and(
+                  eq(orders.profileId, customer.userId),
+                  notInArray(orders.status, ["cancelled", "rejected"]),
+                ),
+              );
+
+            if (Number(priorOrders?.count ?? 0) > 0) {
+              throw new WelcomeBonusUnavailableError();
+            }
+
+            welcomeClaimId = lockedClaim.id;
+          }
+
           const pointsBalance = await getPointsBalance(customer.userId, tx);
           const redeemable = maxRedeemablePoints({
             balance: pointsBalance,
             subtotalUsdCents: subtotal,
             discountUsdCents: discount,
+            welcomeBonusUsdCents: welcomeDiscount,
           });
           const pointsToApply =
             requestedPoints >= MIN_REDEEM_POINTS &&
             redeemable >= MIN_REDEEM_POINTS
               ? Math.min(requestedPoints, redeemable)
               : 0;
+          const pointsDiscount = pointsToCents(pointsToApply);
           const total =
-            Math.max(0, subtotal - discount - pointsToApply) + deliveryFee;
+            Math.max(
+              0,
+              subtotal - discount - welcomeDiscount - pointsDiscount,
+            ) + deliveryFee;
 
           const prefix = `MS-${year}-`;
           const [counter] = await tx
@@ -862,12 +942,26 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               couponId: couponCheck?.ok ? couponCheck.coupon.id : null,
               couponCode: couponCheck?.ok ? couponCheck.coupon.code : null,
               pointsRedeemed: pointsToApply,
+              bonusPoints,
+              welcomeBonusUsdCents: welcomeDiscount,
+              welcomeClaimId,
               totalUsdCents: total,
-              pointsMultiplier,
               displayCurrency: method.currency,
               fxRateUsed: rate.toFixed(8),
             })
             .returning({ id: orders.id, code: orders.code });
+
+          if (welcomeClaimId) {
+            await tx
+              .update(welcomeBonusClaims)
+              .set({
+                status: "used",
+                usedOrderId: order.id,
+                usedAt: new Date(),
+                updatedAt: new Date(),
+              })
+              .where(eq(welcomeBonusClaims.id, welcomeClaimId));
+          }
 
           await tx.insert(orderItems).values(
             priced.map((item) => ({
@@ -883,7 +977,6 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
               unitPriceUsdCents: item.unitPriceUsdCents,
               quantity: item.quantity,
               lineTotalUsdCents: item.lineTotalUsdCents,
-              pointsMultiplier: item.pointsMultiplier,
               modifiers: item.modifiers,
               comboSelection: item.comboSelection,
             })),
@@ -935,6 +1028,9 @@ export async function createOrder(raw: unknown): Promise<CreateOrderResult> {
         }
         if (error instanceof CouponUnavailableError) {
           return { ok: false, error: "coupon" };
+        }
+        if (error instanceof WelcomeBonusUnavailableError) {
+          return { ok: false, error: "welcome" };
         }
         if (isUniqueViolation(error) && attempt < 2) continue;
         throw error;

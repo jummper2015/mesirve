@@ -97,6 +97,23 @@ export const redemptionStatus = pgEnum("redemption_status", [
   "rejected",
 ]);
 
+export const managerLedgerReason = pgEnum("manager_ledger_reason", [
+  "commission",
+  "commission_reversal",
+  "payout_request",
+  "payout_refund",
+  "manual_adjustment",
+]);
+
+export const welcomeBonusStatus = pgEnum("welcome_bonus_status", [
+  "pending",
+  "approved",
+  "rejected",
+  "used",
+  "expired",
+  "cancelled",
+]);
+
 /* -------------------------------------------------------------------------- */
 /* People                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -430,7 +447,9 @@ export const offers = pgTable(
     discountKind: offerDiscountKind("discount_kind").notNull().default("percent"),
     /** Porcentaje en puntos base (1000 = 10 %) o descuento fijo en centavos. */
     discountValue: integer("discount_value").notNull(),
-    /** Multiplicador de puntos durante la oferta (2 = puntos dobles). */
+    /** Puntos extra fijos que suma la oferta al pedido. */
+    bonusPoints: integer("bonus_points").notNull().default(0),
+    /** Legado: ya no se usa para calcular puntos. */
     pointsMultiplier: integer("points_multiplier").notNull().default(1),
     startsOn: date("starts_on").notNull(),
     endsOn: date("ends_on").notNull(),
@@ -475,6 +494,8 @@ export const coupons = pgTable(
     kind: couponKind("kind").notNull().default("percent"),
     /** Porcentaje en puntos base (1000 = 10 %) o descuento fijo en centavos. */
     value: integer("value").notNull(),
+    /** Puntos extra fijos que suma el cupón al pedido. */
+    bonusPoints: integer("bonus_points").notNull().default(0),
     minSubtotalUsdCents: integer("min_subtotal_usd_cents").notNull().default(0),
     maxDiscountUsdCents: integer("max_discount_usd_cents"),
     maxUses: integer("max_uses"),
@@ -609,6 +630,39 @@ export const cartItems = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/* Welcome bonus                                                              */
+/* -------------------------------------------------------------------------- */
+
+export const welcomeBonusClaims = pgTable(
+  "welcome_bonus_claims",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    status: welcomeBonusStatus("status").notNull().default("pending"),
+    adminNote: text("admin_note"),
+    reviewedBy: uuid("reviewed_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    usedOrderId: uuid("used_order_id"),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("welcome_bonus_claims_profile_idx").on(table.profileId),
+    index("welcome_bonus_claims_status_idx").on(table.status),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
 /* Orders                                                                     */
 /* -------------------------------------------------------------------------- */
 
@@ -644,7 +698,17 @@ export const orders = pgTable(
     }),
     couponCode: text("coupon_code"),
     pointsRedeemed: integer("points_redeemed").notNull().default(0),
-    /** Multiplicador de puntos vigente al comprar (ofertas). */
+    /** Puntos extra fijos de ofertas y cupón, ya topados al crear el pedido. */
+    bonusPoints: integer("bonus_points").notNull().default(0),
+    /** Descuento del bono de bienvenida, en centavos. */
+    welcomeBonusUsdCents: integer("welcome_bonus_usd_cents")
+      .notNull()
+      .default(0),
+    welcomeClaimId: uuid("welcome_claim_id").references(
+      () => welcomeBonusClaims.id,
+      { onDelete: "set null" },
+    ),
+    /** Legado: ya no se usa para calcular puntos. */
     pointsMultiplier: integer("points_multiplier").notNull().default(1),
     totalUsdCents: integer("total_usd_cents").notNull(),
 
@@ -980,6 +1044,62 @@ export const pointsRedemptions = pgTable(
   (table) => [
     index("points_redemptions_profile_idx").on(table.profileId),
     index("points_redemptions_status_idx").on(table.status),
+  ],
+);
+
+export const managerLedger = pgTable(
+  "manager_ledger",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    managerId: uuid("manager_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id").references(() => orders.id, {
+      onDelete: "set null",
+    }),
+    /** Movimiento en CUP (entero, sin centavos). */
+    delta: integer("delta").notNull(),
+    reason: managerLedgerReason("reason").notNull(),
+    note: text("note"),
+    createdBy: uuid("created_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("manager_ledger_manager_idx").on(table.managerId),
+    uniqueIndex("manager_ledger_order_reason_idx").on(
+      table.orderId,
+      table.reason,
+    ),
+  ],
+);
+
+export const managerPayouts = pgTable(
+  "manager_payouts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    managerId: uuid("manager_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    amountCup: integer("amount_cup").notNull(),
+    status: redemptionStatus("status").notNull().default("pending"),
+    method: text("method"),
+    note: text("note"),
+    adminNote: text("admin_note"),
+    reviewedBy: uuid("reviewed_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("manager_payouts_manager_idx").on(table.managerId),
+    index("manager_payouts_status_idx").on(table.status),
   ],
 );
 

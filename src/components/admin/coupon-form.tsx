@@ -26,6 +26,7 @@ export type CouponFormValues = {
   descriptionEn: string;
   kind: "percent" | "fixed";
   value: string;
+  bonusPoints: string;
   minSubtotal: string;
   maxDiscount: string;
   maxUses: string;
@@ -148,6 +149,22 @@ export function CouponForm({
               inputMode={kind === "percent" ? "numeric" : "decimal"}
               defaultValue={values?.value ?? ""}
               placeholder={kind === "percent" ? "10" : "5.00"}
+              className={inputClass}
+            />
+          </Field>
+
+          <Field
+            label="Puntos extra"
+            htmlFor="bonusPoints"
+            hint="Puntos fijos que suma este cupón al pedido. Se acumulan con la oferta y se topan en el admin."
+          >
+            <input
+              id="bonusPoints"
+              name="bonusPoints"
+              inputMode="numeric"
+              min={0}
+              max={100}
+              defaultValue={values?.bonusPoints ?? "0"}
               className={inputClass}
             />
           </Field>

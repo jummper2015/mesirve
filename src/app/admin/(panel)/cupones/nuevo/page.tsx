@@ -46,6 +46,7 @@ export default async function NewCouponPage() {
             descriptionEn: "",
             kind: "percent",
             value: "10",
+            bonusPoints: "0",
             minSubtotal: "0",
             maxDiscount: "",
             maxUses: "",

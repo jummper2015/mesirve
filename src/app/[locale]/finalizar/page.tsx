@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import type { Locale } from "@/i18n/routing";
 import { requireCustomer } from "@/lib/auth";
-import { getPointsBalance } from "@/lib/loyalty-server";
+import { getPointsBalance, getWelcomeBonusState } from "@/lib/loyalty-server";
 import { getCheckoutOptions } from "@/lib/queries";
 import { localePath } from "@/lib/site";
 
@@ -36,14 +36,16 @@ export default async function CheckoutPage() {
     redirect(localePath(locale, "/cuenta/puntos?manager=checkout"));
   }
 
-  const [options, pointsBalance] = await Promise.all([
+  const [options, pointsBalance, welcomeState] = await Promise.all([
     getCheckoutOptions(),
     getPointsBalance(customer.userId),
+    getWelcomeBonusState(customer.userId),
   ]);
 
   return (
     <CheckoutForm
       pointsBalance={pointsBalance}
+      welcomeBonusAvailable={welcomeState.canUseAtCheckout}
       options={options}
       customer={{
         fullName: customer.profile.fullName,

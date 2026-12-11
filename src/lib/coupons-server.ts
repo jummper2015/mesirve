@@ -21,6 +21,7 @@ export type CouponCheck =
         maxUses: number | null;
         maxUsesPerProfile: number;
         usedCount: number;
+        bonusPoints: number;
       };
       discountCents: number;
     }
@@ -46,6 +47,7 @@ export async function checkCoupon(
       maxUses: coupons.maxUses,
       maxUsesPerProfile: coupons.maxUsesPerProfile,
       usedCount: coupons.usedCount,
+      bonusPoints: coupons.bonusPoints,
       startsOn: coupons.startsOn,
       endsOn: coupons.endsOn,
       isActive: coupons.isActive,
@@ -101,6 +103,7 @@ export async function checkCoupon(
       maxUses: coupon.maxUses,
       maxUsesPerProfile: coupon.maxUsesPerProfile,
       usedCount: coupon.usedCount,
+      bonusPoints: coupon.bonusPoints,
     },
     discountCents,
   };

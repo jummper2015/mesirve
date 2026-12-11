@@ -9,7 +9,7 @@ export type AdminOfferRow = {
   titleEn: string;
   discountKind: "percent" | "fixed";
   discountValue: number;
-  pointsMultiplier: number;
+  bonusPoints: number;
   startsOn: string;
   endsOn: string;
   isActive: boolean;
@@ -42,7 +42,7 @@ export async function getAdminOffers(): Promise<AdminOfferRow[]> {
       titleEn: offers.titleEn,
       discountKind: offers.discountKind,
       discountValue: offers.discountValue,
-      pointsMultiplier: offers.pointsMultiplier,
+      bonusPoints: offers.bonusPoints,
       startsOn: offers.startsOn,
       endsOn: offers.endsOn,
       isActive: offers.isActive,
@@ -69,7 +69,7 @@ export async function getAdminOffer(
       descriptionEn: offers.descriptionEn,
       discountKind: offers.discountKind,
       discountValue: offers.discountValue,
-      pointsMultiplier: offers.pointsMultiplier,
+      bonusPoints: offers.bonusPoints,
       startsOn: offers.startsOn,
       endsOn: offers.endsOn,
       isActive: offers.isActive,

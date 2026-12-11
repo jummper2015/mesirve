@@ -117,6 +117,7 @@ export default async function AdminCouponDetailPage({
               coupon.kind === "percent"
                 ? String(coupon.value / 100)
                 : (coupon.value / 100).toFixed(2),
+            bonusPoints: String(coupon.bonusPoints),
             minSubtotal: (coupon.minSubtotalUsdCents / 100).toFixed(2),
             maxDiscount:
               coupon.maxDiscountUsdCents != null

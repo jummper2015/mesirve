@@ -132,7 +132,9 @@ export default async function AdminOffersPage({
                           ? `${offer.discountValue / 100}%`
                           : `$${(offer.discountValue / 100).toFixed(2)}`}
                         <span className="ml-1.5 text-[11px]">
-                          · {offer.pointsMultiplier}× puntos
+                          {offer.bonusPoints > 0
+                            ? `· +${offer.bonusPoints} puntos`
+                            : ""}
                         </span>
                       </td>
                       <td className="px-4 py-3 font-mono text-[11.5px] text-muted">

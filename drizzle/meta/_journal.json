@@ -71,6 +71,13 @@
       "when": 1796792408634,
       "tag": "0009_careful_archangel",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797026552074,
+      "tag": "0010_steep_sabra",
+      "breakpoints": true
     }
   ]
 }

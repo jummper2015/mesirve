@@ -99,6 +99,7 @@ type CouponValues = {
   descriptionEn: string | null;
   kind: "percent" | "fixed";
   value: number;
+  bonusPoints: number;
   minSubtotalUsdCents: number;
   maxDiscountUsdCents: number | null;
   maxUses: number | null;
@@ -136,6 +137,15 @@ function readCoupon(formData: FormData): Result<CouponValues> {
   } else {
     value = parseMoneyCents(rawValue, false);
     if (value === null || value < 1) return { ok: false, error: "value" };
+  }
+
+  const bonusPoints = optionalInt(
+    field(formData, "bonusPoints") || "0",
+    0,
+    100,
+  );
+  if (bonusPoints === undefined || bonusPoints === null) {
+    return { ok: false, error: "limits" };
   }
 
   const minSubtotalUsdCents = parseMoneyCents(
@@ -180,6 +190,7 @@ function readCoupon(formData: FormData): Result<CouponValues> {
       descriptionEn: descriptionEn || null,
       kind,
       value,
+      bonusPoints,
       minSubtotalUsdCents,
       maxDiscountUsdCents,
       maxUses,

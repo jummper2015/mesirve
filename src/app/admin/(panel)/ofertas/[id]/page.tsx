@@ -134,7 +134,7 @@ export default async function AdminOfferDetailPage({
               offer.discountKind === "percent"
                 ? String(offer.discountValue / 100)
                 : (offer.discountValue / 100).toFixed(2),
-            pointsMultiplier: String(offer.pointsMultiplier),
+            bonusPoints: String(offer.bonusPoints),
             startsOn: offer.startsOn,
             endsOn: offer.endsOn,
             sortOrder: String(offer.sortOrder),

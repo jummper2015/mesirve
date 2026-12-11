@@ -29,7 +29,7 @@ export type OfferFormValues = {
   descriptionEn: string;
   discountKind: "percent" | "fixed";
   discountValue: string;
-  pointsMultiplier: string;
+  bonusPoints: string;
   startsOn: string;
   endsOn: string;
   sortOrder: string;
@@ -39,7 +39,7 @@ export type OfferFormValues = {
 const OFFER_ERRORS: Record<string, string> = {
   discount_kind: "Elige si el descuento es un porcentaje o un importe fijo.",
   discount: "Revisa el descuento: porcentaje entre 1 y 90, o importe válido.",
-  points: "El multiplicador de puntos debe estar entre 1 y 10.",
+  points: "Los puntos extra deben ser un entero entre 0 y 100.",
   dates: "Revisa las fechas: la salida no puede ser anterior a la entrada.",
 };
 
@@ -206,15 +206,17 @@ export function OfferForm({
           </Field>
 
           <Field
-            label="Puntos por USD"
-            htmlFor="pointsMultiplier"
-            hint="Multiplicador durante la oferta. 2 = puntos dobles."
+            label="Puntos extra"
+            htmlFor="bonusPoints"
+            hint="Puntos fijos que suma esta oferta al pedido. Se acumulan con el cupón y se topan en el admin."
           >
             <input
-              id="pointsMultiplier"
-              name="pointsMultiplier"
+              id="bonusPoints"
+              name="bonusPoints"
               inputMode="numeric"
-              defaultValue={values?.pointsMultiplier ?? "1"}
+              min={0}
+              max={100}
+              defaultValue={values?.bonusPoints ?? "0"}
               className={inputClass}
             />
           </Field>

@@ -32,6 +32,7 @@ import {
   type OrderStatus,
   type PaymentStatus,
 } from "@/lib/order-status";
+import { pointsToCents } from "@/lib/loyalty";
 import { getOrderById } from "@/lib/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PROOF_BUCKET } from "@/lib/supabase/storage";
@@ -429,6 +430,31 @@ export default async function AdminOrderDetailPage({
                 <dt>Subtotal</dt>
                 <dd>{usd(order.subtotalUsdCents)}</dd>
               </div>
+              {order.discountUsdCents > 0 ? (
+                <div className="flex justify-between text-leaf">
+                  <dt>
+                    Cupón
+                    {order.couponCode ? (
+                      <span className="ml-1 font-mono text-[10.5px]">
+                        {order.couponCode}
+                      </span>
+                    ) : null}
+                  </dt>
+                  <dd>−{usd(order.discountUsdCents)}</dd>
+                </div>
+              ) : null}
+              {order.welcomeBonusUsdCents > 0 ? (
+                <div className="flex justify-between text-leaf">
+                  <dt>Bono de bienvenida</dt>
+                  <dd>−{usd(order.welcomeBonusUsdCents)}</dd>
+                </div>
+              ) : null}
+              {order.pointsRedeemed > 0 ? (
+                <div className="flex justify-between text-leaf">
+                  <dt>Puntos ({order.pointsRedeemed})</dt>
+                  <dd>−{usd(pointsToCents(order.pointsRedeemed))}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between text-muted">
                 <dt>Envío</dt>
                 <dd>{usd(order.deliveryFeeUsdCents)}</dd>

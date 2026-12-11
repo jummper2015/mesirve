@@ -108,7 +108,7 @@ type OfferValues = {
   descriptionEn: string | null;
   discountKind: "percent" | "fixed";
   discountValue: number;
-  pointsMultiplier: number;
+  bonusPoints: number;
   startsOn: string;
   endsOn: string;
   isActive: boolean;
@@ -154,12 +154,12 @@ function readOffer(formData: FormData): Result<OfferValues> {
     if (discountValue === null) return { ok: false, error: "discount" };
   }
 
-  const pointsMultiplier = optionalInt(
-    field(formData, "pointsMultiplier") || "1",
-    1,
-    10,
+  const bonusPoints = optionalInt(
+    field(formData, "bonusPoints") || "0",
+    0,
+    100,
   );
-  if (pointsMultiplier === undefined || pointsMultiplier === null) {
+  if (bonusPoints === undefined || bonusPoints === null) {
     return { ok: false, error: "points" };
   }
 
@@ -182,7 +182,7 @@ function readOffer(formData: FormData): Result<OfferValues> {
       descriptionEn: descriptionEn || null,
       discountKind: kind,
       discountValue,
-      pointsMultiplier,
+      bonusPoints,
       startsOn,
       endsOn,
       isActive: checked(formData, "isActive"),

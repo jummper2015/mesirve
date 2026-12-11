@@ -10,6 +10,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { CartLine } from "@/lib/cart";
+import { pointsToCents } from "@/lib/loyalty";
 import { paymentDetailsForLocale } from "@/lib/payment-details";
 import { getOrderById, type OrderView } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -549,13 +550,21 @@ export default async function OrderPage({
                   </dd>
                 </div>
               ) : null}
+              {order.welcomeBonusUsdCents > 0 ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted">{t("welcomeBonus")}</dt>
+                  <dd className="tabular-nums text-leaf">
+                    −{usd(order.welcomeBonusUsdCents)}
+                  </dd>
+                </div>
+              ) : null}
               {order.pointsRedeemed > 0 ? (
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-muted">
                     {t("pointsRedeemed", { points: order.pointsRedeemed })}
                   </dt>
                   <dd className="tabular-nums text-leaf">
-                    −{usd(order.pointsRedeemed)}
+                    −{usd(pointsToCents(order.pointsRedeemed))}
                   </dd>
                 </div>
               ) : null}

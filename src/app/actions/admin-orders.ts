@@ -13,8 +13,11 @@ import {
 } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import {
+  creditManagerCommission,
   creditOrderLoyalty,
   refundOrderPoints,
+  releaseWelcomeBonus,
+  reverseManagerCommission,
 } from "@/lib/loyalty-server";
 import { NEXT_STATUS, type OrderStatus } from "@/lib/order-status";
 
@@ -91,6 +94,8 @@ export async function approvePayment(formData: FormData) {
       note: "Pago aprobado por el equipo",
       createdBy: profile.id,
     });
+
+    await creditManagerCommission(tx, orderId);
   });
 
   revalidatePath(`/admin/pedidos/${orderId}`);
@@ -141,6 +146,8 @@ export async function rejectPayment(formData: FormData) {
 
     await releaseCoupon(tx, orderId);
     await refundOrderPoints(tx, orderId);
+    await releaseWelcomeBonus(tx, orderId);
+    await reverseManagerCommission(tx, orderId);
 
     await tx.insert(orderEvents).values({
       orderId,
@@ -223,6 +230,8 @@ export async function cancelOrder(formData: FormData) {
 
     await releaseCoupon(tx, orderId);
     await refundOrderPoints(tx, orderId);
+    await releaseWelcomeBonus(tx, orderId);
+    await reverseManagerCommission(tx, orderId);
 
     await tx.insert(orderEvents).values({
       orderId,

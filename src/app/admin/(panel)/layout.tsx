@@ -84,7 +84,7 @@ export default async function AdminPanelLayout({
                 href="/admin/puntos"
                 className="text-muted transition-colors hover:text-ink"
               >
-                Puntos
+                Fidelidad
               </Link>
               <Link
                 href="/admin/operacion"
@@ -174,7 +174,7 @@ export default async function AdminPanelLayout({
               href="/admin/puntos"
               className="shrink-0 text-muted transition-colors hover:text-ink"
             >
-              Puntos
+              Fidelidad
             </Link>
             <Link
               href="/admin/operacion"

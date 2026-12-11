@@ -9,6 +9,7 @@ export type AdminCouponRow = {
   descriptionEn: string | null;
   kind: "percent" | "fixed";
   value: number;
+  bonusPoints: number;
   minSubtotalUsdCents: number;
   maxDiscountUsdCents: number | null;
   maxUses: number | null;
@@ -27,6 +28,7 @@ const couponSelection = {
   descriptionEn: coupons.descriptionEn,
   kind: coupons.kind,
   value: coupons.value,
+  bonusPoints: coupons.bonusPoints,
   minSubtotalUsdCents: coupons.minSubtotalUsdCents,
   maxDiscountUsdCents: coupons.maxDiscountUsdCents,
   maxUses: coupons.maxUses,

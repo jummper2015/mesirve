@@ -71,8 +71,8 @@ export default async function AdminManagersPage({
         Gestores
       </h1>
       <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
-        Los gestores comparten su enlace, acumulan puntos por referidos y pueden
-        proponer campañas. No pueden comprar. Invítalos con un enlace de un solo
+        Los gestores comparten su enlace, ganan CUP por los pedidos pagados de
+        sus referidos y pueden proponer campañas. No pueden comprar. Invítalos con un enlace de un solo
         uso, sin contraseñas temporales.
       </p>
 
@@ -243,7 +243,7 @@ export default async function AdminManagersPage({
                     href={`/admin/puntos?profile=${manager.id}`}
                     className="inline-flex h-8 items-center rounded-full px-3 text-[11.5px] font-medium text-muted transition-colors hover:bg-cream hover:text-ink"
                   >
-                    Ver puntos
+                    Ver CUP
                   </Link>
                   <form action={demoteManager}>
                     <input type="hidden" name="id" value={manager.id} />

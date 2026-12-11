@@ -48,7 +48,7 @@ export default async function NewOfferPage() {
             descriptionEn: "",
             discountKind: "percent",
             discountValue: "15",
-            pointsMultiplier: "1",
+            bonusPoints: "0",
             startsOn: today,
             endsOn: today,
             sortOrder: "0",

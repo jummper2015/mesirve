@@ -140,6 +140,11 @@ export default async function AdminCouponsPage({
                             (tope ${(coupon.maxDiscountUsdCents / 100).toFixed(2)})
                           </span>
                         ) : null}
+                        {coupon.bonusPoints > 0 ? (
+                          <span className="ml-1 text-[11px] text-leaf">
+                            · +{coupon.bonusPoints} pts
+                          </span>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3 text-muted">
                         {coupon.minSubtotalUsdCents > 0

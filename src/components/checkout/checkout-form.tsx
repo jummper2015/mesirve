@@ -17,6 +17,8 @@ import {
   MIN_REDEEM_POINTS,
   maxRedeemablePoints,
   pointsToCents,
+  WELCOME_BONUS_MIN_SUBTOTAL_USD_CENTS,
+  WELCOME_BONUS_USD_CENTS,
 } from "@/lib/loyalty";
 import type { CheckoutOptions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -123,10 +125,12 @@ function Section({
 export function CheckoutForm({
   options,
   pointsBalance,
+  welcomeBonusAvailable,
   customer,
 }: {
   options: CheckoutOptions;
   pointsBalance: number;
+  welcomeBonusAvailable: boolean;
   customer: {
     fullName: string | null;
     email: string;
@@ -166,17 +170,27 @@ export function CheckoutForm({
   const activeCoupon =
     couponPreview?.subtotalCents === subtotalCents ? couponPreview : null;
   const discountCents = activeCoupon?.discountCents ?? 0;
+  const welcomeDiscountCents =
+    welcomeBonusAvailable &&
+    !activeCoupon &&
+    subtotalCents >= WELCOME_BONUS_MIN_SUBTOTAL_USD_CENTS
+      ? Math.min(WELCOME_BONUS_USD_CENTS, subtotalCents)
+      : 0;
   const redeemablePoints = maxRedeemablePoints({
     balance: pointsBalance,
     subtotalUsdCents: subtotalCents,
     discountUsdCents: discountCents,
+    welcomeBonusUsdCents: welcomeDiscountCents,
   });
   const pointsDiscountCents =
     usePoints && redeemablePoints >= MIN_REDEEM_POINTS
       ? pointsToCents(redeemablePoints)
       : 0;
   const totalCents =
-    Math.max(0, subtotalCents - discountCents - pointsDiscountCents) + feeCents;
+    Math.max(
+      0,
+      subtotalCents - discountCents - welcomeDiscountCents - pointsDiscountCents,
+    ) + feeCents;
 
   const rate = method
     ? method.currency === "USD"
@@ -294,7 +308,8 @@ export function CheckoutForm({
         lng: pin?.lng ?? ZONE_CENTERS[zone?.name ?? ""]?.lng ?? DEFAULT_CENTER.lng,
       },
       couponCode: activeCoupon?.code,
-      pointsToRedeem: pointsDiscountCents,
+      useWelcomeBonus: welcomeDiscountCents > 0,
+      pointsToRedeem: usePoints ? redeemablePoints : 0,
       paymentMethodId: methodId,
     };
 
@@ -686,6 +701,21 @@ export function CheckoutForm({
             )}
           </div>
 
+          {welcomeDiscountCents > 0 ? (
+            <p className="mt-3 rounded-xl bg-leaf/10 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-leaf">
+              {t("welcomeBonusApplied")}
+            </p>
+          ) : null}
+          {welcomeBonusAvailable &&
+          !activeCoupon &&
+          subtotalCents < WELCOME_BONUS_MIN_SUBTOTAL_USD_CENTS ? (
+            <p className="mt-3 rounded-xl bg-cream/60 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-muted">
+              {t("welcomeBonusMin", {
+                min: (WELCOME_BONUS_MIN_SUBTOTAL_USD_CENTS / 100).toFixed(2),
+              })}
+            </p>
+          ) : null}
+
           {pointsBalance >= MIN_REDEEM_POINTS &&
           redeemablePoints >= MIN_REDEEM_POINTS ? (
             <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-cream/30 px-3.5 py-3 transition-colors hover:border-ink/15">
@@ -718,6 +748,14 @@ export function CheckoutForm({
                 <dt className="text-muted">{t("discount")}</dt>
                 <dd className="tabular-nums text-leaf">
                   −<Price usdCents={activeCoupon.discountCents} />
+                </dd>
+              </div>
+            ) : null}
+            {welcomeDiscountCents > 0 ? (
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">{t("welcomeBonus")}</dt>
+                <dd className="tabular-nums text-leaf">
+                  −<Price usdCents={welcomeDiscountCents} />
                 </dd>
               </div>
             ) : null}

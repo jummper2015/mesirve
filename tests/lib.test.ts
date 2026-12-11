@@ -13,8 +13,10 @@ import {
 } from "@/lib/coupons";
 import { addDays } from "@/lib/havana";
 import {
+  managerCommissionCup,
   maxRedeemablePoints,
   normalizeReferralCode,
+  orderLoyaltyBreakdown,
   pointsForOrder,
   pointsToCents,
   referralPointsFor,
@@ -85,7 +87,7 @@ describe("offer pricing", () => {
       id,
       discountKind: "percent",
       discountValue: 1000,
-      pointsMultiplier: 1,
+      bonusPoints: 0,
       startsOn: "2026-12-01",
       endsOn: "2026-12-31",
       isActive: true,
@@ -112,12 +114,12 @@ describe("offer pricing", () => {
     const best = pickBestOffer(
       1000,
       [
-        offer({ id: "a", discountValue: 1000, pointsMultiplier: 1 }),
+        offer({ id: "a", discountValue: 1000, bonusPoints: 1 }),
         offer({
           id: "b",
           discountKind: "fixed",
           discountValue: 150,
-          pointsMultiplier: 3,
+          bonusPoints: 3,
         }),
       ],
       "2026-12-07",
@@ -127,7 +129,7 @@ describe("offer pricing", () => {
       offerId: "b",
       priceCents: 850,
       discountCents: 150,
-      pointsMultiplier: 3,
+      bonusPoints: 3,
     });
   });
 });
@@ -355,59 +357,102 @@ describe("buildTemplateCsv", () => {
 });
 
 describe("loyalty points", () => {
-  it("acredita 1 punto por USD y respeta el multiplicador por línea", () => {
+  it("da 1 punto por pedido y 2 desde 100 USD de producto", () => {
     expect(
-      pointsForOrder({
-        lines: [{ lineTotalUsdCents: 840, pointsMultiplier: 1 }],
-        subtotalUsdCents: 840,
-        discountUsdCents: 0,
-        pointsRedeemed: 0,
-      }),
-    ).toBe(8);
-
+      pointsForOrder({ productSubtotalUsdCents: 840 }),
+    ).toBe(1);
     expect(
-      pointsForOrder({
-        lines: [{ lineTotalUsdCents: 840, pointsMultiplier: 2 }],
-        subtotalUsdCents: 840,
-        discountUsdCents: 0,
-        pointsRedeemed: 0,
-      }),
-    ).toBe(16);
+      pointsForOrder({ productSubtotalUsdCents: 9_999 }),
+    ).toBe(1);
+    expect(
+      pointsForOrder({ productSubtotalUsdCents: 10_000 }),
+    ).toBe(2);
+    expect(
+      pointsForOrder({ productSubtotalUsdCents: 25_000 }),
+    ).toBe(2);
   });
 
-  it("no premia el dinero cubierto por cupón o puntos", () => {
+  it("usa el subtotal después del cupón para decidir el nivel", () => {
+    expect(
+      orderLoyaltyBreakdown({
+        productSubtotalUsdCents: 11_000,
+        couponDiscountUsdCents: 2_000,
+      }),
+    ).toMatchObject({
+      pointsBaseUsdCents: 9_000,
+      tierPoints: 1,
+      totalPoints: 1,
+    });
+  });
+
+  it("suma los puntos extra de oferta y cupón y los topa en el máximo", () => {
+    expect(
+      orderLoyaltyBreakdown({
+        productSubtotalUsdCents: 5_000,
+        couponDiscountUsdCents: 0,
+        bonusPoints: 3,
+        maxBonusPoints: 5,
+      }),
+    ).toMatchObject({ tierPoints: 1, bonusPoints: 3, totalPoints: 4 });
+
     expect(
       pointsForOrder({
-        lines: [{ lineTotalUsdCents: 840, pointsMultiplier: 2 }],
-        subtotalUsdCents: 840,
-        discountUsdCents: 84,
-        pointsRedeemed: 100,
+        productSubtotalUsdCents: 10_000,
+        bonusPoints: 10,
+        maxBonusPoints: 4,
       }),
-    ).toBe(13);
+    ).toBe(6);
   });
 
-  it("calcula el bono recurrente del referente", () => {
-    expect(referralPointsFor(0)).toBe(0);
-    expect(referralPointsFor(16)).toBe(1);
-    expect(referralPointsFor(100)).toBe(10);
+  it("el referidor gana 1 punto por cada pedido entregado", () => {
+    expect(referralPointsFor()).toBe(1);
   });
 
-  it("limita el canje al saldo y al subtotal con descuento", () => {
+  it("limita el canje al saldo y al producto pagado, con puntos de 1 USD", () => {
     expect(
       maxRedeemablePoints({
         balance: 500,
         subtotalUsdCents: 840,
         discountUsdCents: 84,
       }),
-    ).toBe(500);
+    ).toBe(7);
     expect(
       maxRedeemablePoints({
-        balance: 900,
+        balance: 3,
         subtotalUsdCents: 840,
         discountUsdCents: 84,
       }),
-    ).toBe(756);
-    expect(pointsToCents(500)).toBe(500);
+    ).toBe(3);
+    expect(
+      maxRedeemablePoints({
+        balance: 50,
+        subtotalUsdCents: 840,
+        discountUsdCents: 0,
+        welcomeBonusUsdCents: 500,
+      }),
+    ).toBe(3);
+    expect(pointsToCents(5)).toBe(500);
+  });
+
+  it("calcula la comisión del gestor en CUP por pedido pagado", () => {
+    expect(
+      managerCommissionCup({ productSubtotalUsdCents: 3_999 }),
+    ).toBe(0);
+    expect(
+      managerCommissionCup({ productSubtotalUsdCents: 4_000 }),
+    ).toBe(2_500);
+    expect(
+      managerCommissionCup({ productSubtotalUsdCents: 9_999 }),
+    ).toBe(2_500);
+    expect(
+      managerCommissionCup({ productSubtotalUsdCents: 10_000 }),
+    ).toBe(5_000);
+    expect(
+      managerCommissionCup({
+        productSubtotalUsdCents: 11_000,
+        couponDiscountUsdCents: 2_000,
+      }),
+    ).toBe(2_500);
   });
 
   it("normaliza el código de referido", () => {

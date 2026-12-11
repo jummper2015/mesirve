@@ -7,7 +7,7 @@ export type OfferRule = {
   discountKind: OfferDiscountKind;
   /** Porcentaje en bps (1000 = 10 %) o descuento fijo en centavos. */
   discountValue: number;
-  pointsMultiplier: number;
+  bonusPoints: number;
   startsOn: string;
   endsOn: string;
   isActive: boolean;
@@ -17,7 +17,7 @@ export type ActiveOfferPrice = {
   offerId: string;
   priceCents: number;
   discountCents: number;
-  pointsMultiplier: number;
+  bonusPoints: number;
   endsOn: string;
 };
 
@@ -54,7 +54,7 @@ export function offerPriceCents(
   return Math.max(1, price - offerDiscountCents(price, kind, value));
 }
 
-/** La mejor oferta activa para un producto: menor precio y, en empate, más puntos. */
+/** La mejor oferta activa para un producto: menor precio y, en empate, más puntos extra. */
 export function pickBestOffer(
   priceCents: number,
   offers: OfferRule[],
@@ -74,7 +74,7 @@ export function pickBestOffer(
       offerId: offer.id,
       priceCents: price,
       discountCents: Math.max(1, Math.round(priceCents) - price),
-      pointsMultiplier: Math.max(1, Math.round(offer.pointsMultiplier)),
+      bonusPoints: Math.max(0, Math.round(offer.bonusPoints)),
       endsOn: offer.endsOn,
     };
 
@@ -82,7 +82,7 @@ export function pickBestOffer(
       !best ||
       candidate.priceCents < best.priceCents ||
       (candidate.priceCents === best.priceCents &&
-        candidate.pointsMultiplier > best.pointsMultiplier)
+        candidate.bonusPoints > best.bonusPoints)
     ) {
       best = candidate;
     }

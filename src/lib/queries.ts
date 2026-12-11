@@ -141,7 +141,7 @@ export const getActiveOfferMap = cache(async (): Promise<ActiveOfferMap> => {
       id: offers.id,
       discountKind: offers.discountKind,
       discountValue: offers.discountValue,
-      pointsMultiplier: offers.pointsMultiplier,
+      bonusPoints: offers.bonusPoints,
       startsOn: offers.startsOn,
       endsOn: offers.endsOn,
       isActive: offers.isActive,
@@ -229,7 +229,7 @@ export type OfferView = {
   description: { es: string; en: string };
   discountKind: "percent" | "fixed";
   discountValue: number;
-  pointsMultiplier: number;
+  bonusPoints: number;
   startsOn: string;
   endsOn: string;
   products: OfferProductView[];
@@ -248,7 +248,7 @@ export async function getActiveOffers(): Promise<OfferView[]> {
       descriptionEn: offers.descriptionEn,
       discountKind: offers.discountKind,
       discountValue: offers.discountValue,
-      pointsMultiplier: offers.pointsMultiplier,
+      bonusPoints: offers.bonusPoints,
       startsOn: offers.startsOn,
       endsOn: offers.endsOn,
       productId: products.id,
@@ -284,7 +284,7 @@ export async function getActiveOffers(): Promise<OfferView[]> {
       id: row.offerId,
       discountKind: row.discountKind,
       discountValue: row.discountValue,
-      pointsMultiplier: row.pointsMultiplier,
+      bonusPoints: row.bonusPoints,
       startsOn: row.startsOn,
       endsOn: row.endsOn,
       isActive: true,
@@ -323,7 +323,7 @@ export async function getActiveOffers(): Promise<OfferView[]> {
         },
         discountKind: row.discountKind,
         discountValue: row.discountValue,
-        pointsMultiplier: row.pointsMultiplier,
+        bonusPoints: row.bonusPoints,
         startsOn: row.startsOn,
         endsOn: row.endsOn,
         products: [],
@@ -1618,6 +1618,8 @@ export type OrderView = {
   discountUsdCents: number;
   couponCode: string | null;
   pointsRedeemed: number;
+  bonusPoints: number;
+  welcomeBonusUsdCents: number;
   totalUsdCents: number;
   displayCurrency: string;
   fxRateUsed: string;
@@ -1739,6 +1741,8 @@ export async function getOrderById(id: string): Promise<OrderView | null> {
       discountUsdCents: orders.discountUsdCents,
       couponCode: orders.couponCode,
       pointsRedeemed: orders.pointsRedeemed,
+      bonusPoints: orders.bonusPoints,
+      welcomeBonusUsdCents: orders.welcomeBonusUsdCents,
       totalUsdCents: orders.totalUsdCents,
       displayCurrency: orders.displayCurrency,
       fxRateUsed: orders.fxRateUsed,
