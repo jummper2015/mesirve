@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "./schema";
 
 /**
@@ -33,33 +33,41 @@ function createClient() {
   const resolved = resolveConnectionString(connectionString);
   const pooled = resolved.includes(".pooler.supabase.com");
 
-  return postgres(resolved, {
-    prepare: false,
-    // Permite que las consultas paralelas usen conexiones distintas. Con
-    // `max: 1` varias consultas simultáneas se encolan en un solo socket y una
-    // respuesta perdida deja toda la instancia esperando. Si la URL no es del
-    // pooler, no abrimos varias conexiones para no agotar el límite directo.
+  // `pg` encola las consultas por conexión en vez de enviarlas en pipeline.
+  // Postgres.js enviaba varias consultas por el mismo socket y Supavisor se
+  // quedaba esperando un Bind que el cliente nunca mandaba (`ClientRead`).
+  const pool = new Pool({
+    connectionString: resolved,
+    // Si la URL no es del pooler, no abrimos varias conexiones para no agotar
+    // el límite directo de Supabase.
     max: pooled ? 3 : 1,
-    idle_timeout: 20,
-    max_lifetime: 60,
-    connect_timeout: 10,
-    keep_alive: 30,
-    ssl: "require",
-    onnotice: () => {},
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 10_000,
+    maxLifetimeSeconds: 60,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+    statement_timeout: 15_000,
+    query_timeout: 20_000,
+    idle_in_transaction_session_timeout: 15_000,
+    application_name: "mesirve",
+    // Supabase exige TLS en el pooler. La CA del pooler no está disponible en
+    // la función serverless, así que ciframos sin validar la cadena local.
+    ssl: { rejectUnauthorized: false },
+    allowExitOnIdle: true,
   });
+
+  return { client: pool, db: drizzle(pool, { schema }) };
 }
 
 function createInstance() {
-  const client = createClient();
-  return { client, db: drizzle(client, { schema }) };
+  return createClient();
 }
 
 type Instance = ReturnType<typeof createInstance>;
 
 /**
  * En desarrollo Next reevalúa módulos. Guardamos la instancia en globalThis
- * para no abrir conexiones nuevas en cada recarga: el pooler de Supabase
- * cierra las conexiones sobrantes con ECONNRESET.
+ * para no abrir conexiones nuevas en cada recarga.
  */
 const globalForDb = globalThis as unknown as { __mesirveDb?: Instance };
 

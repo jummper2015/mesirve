@@ -3,3 +3,4 @@
 img/datos/
 shots/
 .playwright-mcp/
+.tmp-*
