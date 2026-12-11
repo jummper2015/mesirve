@@ -199,6 +199,10 @@
     "combosCta": "See combos",
     "popularSearches": "Popular searches:",
     "recentSearches": "Recent:",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "pagination": "Catalog pagination",
     "popularTerms": [
       "chicken",
       "rice",

@@ -21,6 +21,8 @@ export type Category = {
   name: { es: string; en: string };
   /** Nombre del icono de Lucide; la tienda cae a un icono genérico si falta. */
   icon: string | null;
+  /** Productos visibles en la tienda; se usa en la portada y los filtros. */
+  productCount?: number;
 };
 
 export type CategoryDetail = Category & {

@@ -15,7 +15,7 @@ import { CategoryIcon } from "@/components/catalog/category-icon";
 import { ItemCard } from "@/components/catalog/item-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Price } from "@/components/ui/price";
-import { getActiveOfferMap, getStorefront } from "@/lib/queries";
+import { getStorefront } from "@/lib/queries";
 import { absoluteUrl, localeAlternates, localePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/routing";
@@ -50,27 +50,21 @@ export default async function HomePage() {
   const locale = (await getLocale()) as Locale;
 
   const {
-    products,
+    popularProducts,
+    offerProducts,
     combos,
     categories: allCategories,
     zones,
     rateCards,
   } = await getStorefront();
-  const activeOffers = await getActiveOfferMap();
 
-  const categories = allCategories.filter((category) =>
-    products.some((item) => item.categorySlug === category.slug),
+  const categories = allCategories.filter(
+    (category) => (category.productCount ?? 0) > 0,
   );
-  const offers = products
-    .filter((item) => activeOffers.has(item.id))
-    .slice(0, 4);
+  const offers = offerProducts;
   // La home no lista las 200 filas: muestra una selección curada y deriva
   // el resto al catálogo. Los productos con foto van primero.
-  const popular = [...products]
-    .sort(
-      (a, b) => Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl)),
-    )
-    .slice(0, 8);
+  const popular = popularProducts;
   const builderSteps = h.raw("builderSteps") as string[];
   const trust = [h("trustOne"), h("trustTwo"), h("trustThree")];
   const siteUrl = absoluteUrl(localePath(locale, "/"));
@@ -348,9 +342,7 @@ export default async function HomePage() {
         />
         <div className="mt-7 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(110px,1fr))]">
           {categories.map((category) => {
-            const count = products.filter(
-              (item) => item.categorySlug === category.slug,
-            ).length;
+            const count = category.productCount ?? 0;
             return (
               <Link
                 key={category.slug}

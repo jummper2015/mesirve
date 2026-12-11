@@ -2,6 +2,25 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
+/**
+ * Supabase recomienda el pooler en modo transacción (puerto 6543) para
+ * funciones serverless: la conexión no queda reservada entre consultas y una
+ * petición colgada no bloquea las siguientes. El modo sesión (5432) mantiene
+ * una conexión del pooler atada al cliente y es el que nos dejó una consulta
+ * en `ClientRead` bloqueando la instancia.
+ */
+function resolveConnectionString(raw: string) {
+  try {
+    const url = new URL(raw);
+    if (url.hostname.endsWith(".pooler.supabase.com") && url.port === "5432") {
+      url.port = "6543";
+    }
+    return url.toString();
+  } catch {
+    return raw;
+  }
+}
+
 function createClient() {
   const connectionString = process.env.DATABASE_URL;
 
@@ -11,11 +30,20 @@ function createClient() {
     );
   }
 
-  return postgres(connectionString, {
+  const resolved = resolveConnectionString(connectionString);
+  const pooled = resolved.includes(".pooler.supabase.com");
+
+  return postgres(resolved, {
     prepare: false,
-    max: 1,
-    idle_timeout: 10,
-    connect_timeout: 15,
+    // Permite que las consultas paralelas usen conexiones distintas. Con
+    // `max: 1` varias consultas simultáneas se encolan en un solo socket y una
+    // respuesta perdida deja toda la instancia esperando. Si la URL no es del
+    // pooler, no abrimos varias conexiones para no agotar el límite directo.
+    max: pooled ? 3 : 1,
+    idle_timeout: 20,
+    max_lifetime: 60,
+    connect_timeout: 10,
+    keep_alive: 30,
     ssl: "require",
     onnotice: () => {},
   });

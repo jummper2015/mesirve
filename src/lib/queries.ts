@@ -475,15 +475,26 @@ export const getCategories = cache(async (): Promise<Category[]> => {
       nameEs: categories.nameEs,
       nameEn: categories.nameEn,
       icon: categories.icon,
+      productCount: count(products.id),
     })
     .from(categories)
+    .leftJoin(
+      products,
+      and(
+        eq(products.categoryId, categories.id),
+        eq(products.isActive, true),
+        eq(products.isAvailable, true),
+      ),
+    )
     .where(eq(categories.isActive, true))
+    .groupBy(categories.id)
     .orderBy(asc(categories.sortOrder));
 
   return rows.map((row) => ({
     slug: row.slug,
     name: { es: row.nameEs, en: row.nameEn },
     icon: row.icon,
+    productCount: Number(row.productCount),
   }));
 });
 
@@ -566,10 +577,10 @@ export async function getCategoryBySlug(
   };
 }
 
-/** Productos disponibles, con filtro opcional por categoría y búsqueda. */
-export async function getCatalog(
-  filters: { query?: string; category?: string } = {},
-): Promise<CatalogItem[]> {
+function catalogConditions(filters: {
+  query?: string;
+  category?: string;
+}): SQL[] {
   const conditions: SQL[] = [
     eq(products.isActive, true),
     eq(products.isAvailable, true),
@@ -593,6 +604,15 @@ export async function getCatalog(
     if (search) conditions.push(search);
   }
 
+  return conditions;
+}
+
+/** Productos disponibles, con filtro opcional por categoría y búsqueda. */
+export async function getCatalog(
+  filters: { query?: string; category?: string } = {},
+): Promise<CatalogItem[]> {
+  const conditions = catalogConditions(filters);
+
   const rows = await db
     .select(productSelection)
     .from(products)
@@ -606,6 +626,54 @@ export async function getCatalog(
   ]);
 
   return attachReviewStats(withOfferPrices(items, activeOffers));
+}
+
+export type CatalogPage = {
+  items: CatalogItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+/** Página del catálogo, calculada en la base de datos. */
+export async function getCatalogPage(
+  filters: {
+    query?: string;
+    category?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+): Promise<CatalogPage> {
+  const pageSize = Math.min(Math.max(Math.trunc(filters.pageSize ?? 24), 1), 60);
+  const requestedPage = Math.max(Math.trunc(filters.page ?? 1), 1);
+  const conditions = catalogConditions(filters);
+
+  const [countRow] = await db
+    .select({ total: count(products.id) })
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(...conditions));
+
+  const total = Number(countRow?.total ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(requestedPage, totalPages);
+
+  const rows = await db
+    .select(productSelection)
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(...conditions))
+    .orderBy(asc(products.sortOrder), asc(products.nameEs))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const activeOffers = await getActiveOfferMap();
+  const items = await attachReviewStats(
+    withOfferPrices(rows.map(toProductItem), activeOffers),
+  );
+
+  return { items, total, page, pageSize, totalPages };
 }
 
 /** Condiciones de visibilidad pública de un producto (incluye su categoría). */
@@ -1287,42 +1355,92 @@ export async function getCombosPage(): Promise<CombosPage> {
 }
 
 export async function getStorefront() {
+  const today = havanaToday();
+
   const [
-    productItems,
+    popularRows,
+    offerRows,
     comboRows,
     categoryList,
     zoneList,
-    rates,
     rateCards,
+    activeOffers,
   ] = await Promise.all([
-      getCatalog(),
+    // La portada solo necesita una selección, no las 200 filas del catálogo.
+    db
+      .select(productSelection)
+      .from(products)
+      .leftJoin(categories, eq(products.categoryId, categories.id))
+      .where(and(...visibleProductConditions()))
+      .orderBy(
+        sql`case when ${products.imageUrl} is null then 1 else 0 end`,
+        asc(products.sortOrder),
+        asc(products.nameEs),
+      )
+      .limit(8),
 
-      db
-        .select({
-          id: combos.id,
-          slug: combos.slug,
-          nameEs: combos.nameEs,
-          nameEn: combos.nameEn,
-          descriptionEs: combos.descriptionEs,
-          descriptionEn: combos.descriptionEn,
-          priceUsdCents: combos.priceUsdCents,
-          imageUrl: combos.imageUrl,
-        })
-        .from(combos)
-        .where(
-          and(
-            eq(combos.isActive, true),
-            eq(combos.isAvailable, true),
-            eq(combos.kind, "house"),
-          ),
-        )
-        .orderBy(asc(combos.sortOrder)),
+    // Los productos con oferta vigente; luego nos quedamos con las 4 mejores
+    // ofertas ya resueltas por `getActiveOfferMap`.
+    db
+      .select(productSelection)
+      .from(products)
+      .leftJoin(categories, eq(products.categoryId, categories.id))
+      .innerJoin(offerProducts, eq(offerProducts.productId, products.id))
+      .innerJoin(offers, eq(offers.id, offerProducts.offerId))
+      .where(
+        and(
+          ...visibleProductConditions(),
+          eq(offers.isActive, true),
+          lte(offers.startsOn, today),
+          gte(offers.endsOn, today),
+        ),
+      )
+      .orderBy(asc(offers.sortOrder), asc(offers.endsOn), asc(products.nameEs))
+      .limit(24),
 
-      getCategories(),
-      getZones(),
-      getFxRates(),
-      getFxRateCards(),
-    ]);
+    db
+      .select({
+        id: combos.id,
+        slug: combos.slug,
+        nameEs: combos.nameEs,
+        nameEn: combos.nameEn,
+        descriptionEs: combos.descriptionEs,
+        descriptionEn: combos.descriptionEn,
+        priceUsdCents: combos.priceUsdCents,
+        imageUrl: combos.imageUrl,
+      })
+      .from(combos)
+      .where(
+        and(
+          eq(combos.isActive, true),
+          eq(combos.isAvailable, true),
+          eq(combos.kind, "house"),
+        ),
+      )
+      .orderBy(asc(combos.sortOrder)),
+
+    getCategories(),
+    getZones(),
+    getFxRateCards(),
+    getActiveOfferMap(),
+  ]);
+
+  const popularItems = withOfferPrices(
+    popularRows.map(toProductItem),
+    activeOffers,
+  );
+  const uniqueOfferItems = [
+    ...new Map(
+      offerRows
+        .map(toProductItem)
+        .filter((item) => activeOffers.has(item.id))
+        .map((item) => [item.id, item]),
+    ).values(),
+  ].slice(0, 4);
+  const offerItems = withOfferPrices(uniqueOfferItems, activeOffers);
+  const withStats = await attachReviewStats([...popularItems, ...offerItems]);
+  const popularProducts = withStats.slice(0, popularItems.length);
+  const homeOfferItems = withStats.slice(popularItems.length);
 
   const combosItems: CatalogItem[] = comboRows.map((row) => ({
     id: row.id,
@@ -1338,11 +1456,11 @@ export async function getStorefront() {
   }));
 
   return {
-    products: productItems,
+    popularProducts,
+    offerProducts: homeOfferItems,
     combos: combosItems,
     categories: categoryList,
     zones: zoneList,
-    rates,
     rateCards,
   };
 }

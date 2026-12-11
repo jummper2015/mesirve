@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, LayoutGrid } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { CatalogSearchForm } from "@/components/catalog/catalog-search-form";
@@ -12,7 +12,7 @@ import { DishImage } from "@/components/ui/dish-image";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import {
-  getCatalog,
+  getCatalogPage,
   getCategories,
   getCategoryBySlug,
 } from "@/lib/queries";
@@ -24,20 +24,43 @@ export const dynamic = "force-dynamic";
 type CatalogSearchParams = {
   q?: string;
   categoria?: string;
+  pagina?: string;
 };
+
+const PAGE_SIZE = 24;
 
 function catalogHref({
   category,
   query,
+  page,
 }: {
   category?: string;
   query?: string;
+  page?: number;
 }) {
   const params = new URLSearchParams();
   if (category) params.set("categoria", category);
   if (query) params.set("q", query);
+  if (page && page > 1) params.set("pagina", String(page));
   const search = params.toString();
   return search ? `/catalogo?${search}` : "/catalogo";
+}
+
+function pageItems(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+
+  const items: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) items.push("ellipsis");
+  for (let page = start; page <= end; page += 1) items.push(page);
+  if (end < total - 1) items.push("ellipsis");
+  items.push(total);
+
+  return items;
 }
 
 const chipStyles =
@@ -125,18 +148,27 @@ export default async function CatalogPage({
   const params = await searchParams;
   const query = params.q?.trim() || undefined;
   const category = params.categoria || undefined;
+  const requestedPage = Math.max(Math.trunc(Number(params.pagina) || 1), 1);
 
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("catalog");
   const popularTerms = t.raw("popularTerms") as string[];
 
-  const [items, categories, categoryDetail] = await Promise.all([
-    getCatalog({ query, category }),
+  const [catalogPage, categories, categoryDetail] = await Promise.all([
+    getCatalogPage({
+      query,
+      category,
+      page: requestedPage,
+      pageSize: PAGE_SIZE,
+    }),
     getCategories(),
     category ? getCategoryBySlug(category) : Promise.resolve(null),
   ]);
 
   if (category && !categoryDetail) notFound();
+
+  const { items, total, page: currentPage, totalPages } = catalogPage;
+  const pageNumbers = pageItems(currentPage, totalPages);
 
   const categoryDescription = categoryDetail
     ? categoryIntro({
@@ -283,7 +315,7 @@ export default async function CatalogPage({
       </nav>
 
       <p className="mt-8 text-[13px] font-medium uppercase tracking-wider text-muted">
-        {t("results", { count: items.length })}
+        {t("results", { count: total })}
       </p>
 
       {items.length > 0 ? (
@@ -314,6 +346,91 @@ export default async function CatalogPage({
           </Link>
         </div>
       )}
+
+      {totalPages > 1 ? (
+        <nav
+          aria-label={`${t("pagination")} · ${t("pageOf", {
+            page: currentPage,
+            total: totalPages,
+          })}`}
+          className="mt-8 flex flex-wrap items-center justify-center gap-2"
+        >
+          {currentPage > 1 ? (
+            <Link
+              href={catalogHref({
+                category,
+                query,
+                page: currentPage - 1,
+              })}
+              className={cn(chipStyles, chipIdle, "gap-1.5")}
+            >
+              <ChevronLeft className="size-4" />
+              {t("previous")}
+            </Link>
+          ) : (
+            <span
+              aria-disabled="true"
+              className={cn(
+                chipStyles,
+                "cursor-not-allowed border-line bg-surface/60 text-muted/50",
+              )}
+            >
+              <ChevronLeft className="size-4" />
+              {t("previous")}
+            </span>
+          )}
+
+          {pageNumbers.map((item, index) =>
+            item === "ellipsis" ? (
+              <span
+                key={`ellipsis-${index}`}
+                aria-hidden="true"
+                className="px-1 text-sm text-muted"
+              >
+                …
+              </span>
+            ) : (
+              <Link
+                key={item}
+                href={catalogHref({ category, query, page: item })}
+                aria-current={item === currentPage ? "page" : undefined}
+                className={cn(
+                  chipStyles,
+                  "min-w-9 justify-center px-3",
+                  item === currentPage ? chipActive : chipIdle,
+                )}
+              >
+                {item}
+              </Link>
+            ),
+          )}
+
+          {currentPage < totalPages ? (
+            <Link
+              href={catalogHref({
+                category,
+                query,
+                page: currentPage + 1,
+              })}
+              className={cn(chipStyles, chipIdle, "gap-1.5")}
+            >
+              {t("next")}
+              <ChevronRight className="size-4" />
+            </Link>
+          ) : (
+            <span
+              aria-disabled="true"
+              className={cn(
+                chipStyles,
+                "cursor-not-allowed border-line bg-surface/60 text-muted/50",
+              )}
+            >
+              {t("next")}
+              <ChevronRight className="size-4" />
+            </span>
+          )}
+        </nav>
+      ) : null}
     </main>
   );
 }

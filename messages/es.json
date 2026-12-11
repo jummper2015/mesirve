@@ -199,6 +199,10 @@
     "combosCta": "Ver combos",
     "popularSearches": "Búsquedas populares:",
     "recentSearches": "Recientes:",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {page} de {total}",
+    "pagination": "Paginación del catálogo",
     "popularTerms": [
       "pollo",
       "arroz",
