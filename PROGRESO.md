@@ -600,3 +600,14 @@ Las imágenes son una app de delivery móvil con home photo-first, chips de cate
 - Repositorio publicado en GitHub: `https://github.com/jummper2015/mesirve`, rama `main` con todos los commits de 8A, 8B y 8C.
 - Desplegado en producción el commit `d03bfef` con deployment `dpl_DPhZdqvtwyp9s3Td4TRmaHYjM9Ze` (`mesirve-granma-mf2tofmce-jummper.vercel.app`), aliaseado a `https://mesirve-granma.vercel.app`.
 - Verificado en producción: `/api/health` 200 con base de datos arriba y commit `d03bfef`; home, `/ofertas`, `/cuenta/puntos`, `/admin/login` y `sitemap.xml` responden 200; las rutas admin protegidas (`/admin/ofertas`, `/admin/cupones`, `/admin/gestores`, `/admin/campanas`, `/admin/puntos`) redirigen 307 al login.
+
+## Bitácora — 2026-12-11
+
+- Diagnóstico del 500/congelamiento de producción: `postgres.js` enviaba varias consultas en pipeline por el mismo socket contra el pooler de Supabase. Supavisor dejaba la conexión en `ClientRead` esperando un `Bind` que el cliente no enviaba; la conexión envenenada bloqueaba las siguientes peticiones, sobre todo `/admin/operacion`.
+- Sustituido `postgres.js` por `pg` (`drizzle-orm/node-postgres`) en `src/db/index.ts`: `pg` encola una consulta por conexión y no hace pipeline. Se mantiene el pooler de transacciones en el puerto `6543`, `max: 3` para URLs del pooler, `statement_timeout` 15 s, `query_timeout` 20 s y `maxLifetimeSeconds` 60.
+- Añadido `pg` y `@types/pg`; `postgres` se conserva para scripts de migración. `.vercelignore` excluye `.tmp-*`.
+- Prueba local de 20 ciclos con las 5 consultas paralelas de `/admin/operacion`: todas correctas; transacción con `insert`/`update`/`returning` y `rollback` verificada sobre `currencies` (sin dejar datos).
+- Desplegado el commit `cdf0a67` con deployment `dpl_38jLKrEA67GbRR1dZfuW54epAxAx` en `https://mesirve-granma.vercel.app`.
+- Verificación en producción: `/api/health` 200 y base arriba; 10/10 peticiones seguidas a `/admin/operacion` responden 200 (0,49–13,36 s, la primera en frío); los 11 paneles admin (`/admin`, campañas, catálogo, categorías, combos, cupones, gestores, ofertas, operación, pedidos y puntos) responden 200.
+- Rendimiento observado: home 0,49 s, catálogo página 1 1,86 s con 24 productos, página 2 0,35 s, `/admin/operacion` 0,50–2,91 s en caliente. La home y el catálogo ya no cargan todo el inventario.
+- `npm run typecheck`, `npm run lint`, `npm test` (37 tests) y `npm run build` pasan. `npm audit --omit=dev` sin vulnerabilidades.
