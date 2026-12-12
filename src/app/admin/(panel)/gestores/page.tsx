@@ -1,12 +1,13 @@
 import { Copy, Plus, ShieldOff, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
-import { desc, eq } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 import Link from "next/link";
 import { createManagerInvite, demoteManager, promoteManager, revokeManagerInvite } from "@/app/actions/admin-managers";
 import { CopyLink } from "@/components/loyalty/copy-link";
 import { buttonStyles } from "@/components/ui/button";
 import { db } from "@/db";
-import { managerInvites, profiles } from "@/db/schema";
+import { managerInvites } from "@/db/schema";
+import { getAdminManagers } from "@/lib/admin-users";
 import { requireAdmin } from "@/lib/auth";
 import { isManagerInviteExpired } from "@/lib/loyalty-server";
 import { localePath, getSiteUrl } from "@/lib/site";
@@ -29,6 +30,18 @@ const OK_MESSAGES: Record<string, string> = {
   demoted: "Gestor desactivado.",
 };
 
+function cup(amount: number) {
+  return `${new Intl.NumberFormat("es-CU").format(amount)} CUP`;
+}
+
+function usd(cents: number) {
+  return new Intl.NumberFormat("es-ES", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+  }).format(cents / 100);
+}
+
 export default async function AdminManagersPage({
   searchParams,
 }: {
@@ -36,16 +49,7 @@ export default async function AdminManagersPage({
 }) {
   await requireAdmin();
   const [managers, invites, { ok, error }] = await Promise.all([
-    db
-      .select({
-        id: profiles.id,
-        email: profiles.email,
-        fullName: profiles.fullName,
-        createdAt: profiles.createdAt,
-      })
-      .from(profiles)
-      .where(eq(profiles.isManager, true))
-      .orderBy(desc(profiles.createdAt)),
+    getAdminManagers(),
     db
       .select({
         id: managerInvites.id,
@@ -231,30 +235,50 @@ export default async function AdminManagersPage({
         ) : (
           <ul className="divide-y divide-line">
             {managers.map((manager) => (
-              <li key={manager.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-                <div>
-                  <p className="text-[13px] font-medium text-ink">
-                    {manager.fullName ?? manager.email}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-muted">{manager.email}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/admin/puntos?profile=${manager.id}`}
-                    className="inline-flex h-8 items-center rounded-full px-3 text-[11.5px] font-medium text-muted transition-colors hover:bg-cream hover:text-ink"
-                  >
-                    Ver CUP
-                  </Link>
-                  <form action={demoteManager}>
-                    <input type="hidden" name="id" value={manager.id} />
-                    <button
-                      type="submit"
-                      className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11.5px] font-medium text-brand transition-colors hover:bg-brand-soft"
+              <li key={manager.id} className="px-5 py-3.5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/admin/gestores/${manager.id}`}
+                      className="text-[13px] font-medium text-ink hover:text-brand"
                     >
-                      <ShieldOff className="size-3.5" strokeWidth={2} />
-                      Desactivar
-                    </button>
-                  </form>
+                      {manager.fullName ?? manager.email}
+                    </Link>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {manager.email}
+                    </p>
+                    <p className="mt-1 text-[10.5px] text-muted">
+                      {manager.referralsCount} referido
+                      {manager.referralsCount === 1 ? "" : "s"} ·{" "}
+                      {manager.buyerReferrals} con compras ·{" "}
+                      {manager.activeReferrals} activos 90 días ·{" "}
+                      {usd(manager.spentUsdCents)} vendidos
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="font-mono text-[13px] font-semibold tabular-nums text-leaf">
+                        {cup(manager.balanceCup)}
+                      </p>
+                      <p className="text-[10px] text-muted">por cobrar</p>
+                    </div>
+                    <Link
+                      href={`/admin/gestores/${manager.id}`}
+                      className="inline-flex h-8 items-center rounded-full border border-line px-3 text-[11.5px] font-medium text-ink transition-colors hover:border-ink/20 hover:bg-cream"
+                    >
+                      Ver ficha
+                    </Link>
+                    <form action={demoteManager}>
+                      <input type="hidden" name="id" value={manager.id} />
+                      <button
+                        type="submit"
+                        className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11.5px] font-medium text-brand transition-colors hover:bg-brand-soft"
+                      >
+                        <ShieldOff className="size-3.5" strokeWidth={2} />
+                        Desactivar
+                      </button>
+                    </form>
+                  </div>
                 </div>
               </li>
             ))}

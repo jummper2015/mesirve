@@ -562,11 +562,11 @@ export async function toggleProductActive(formData: FormData) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Empaques (caja / cesto)                                                     */
+/* Empaques (caja / cesto / saco / tubo)                                       */
 /* -------------------------------------------------------------------------- */
 
 type PackagingValues = {
-  kind: "box" | "basket";
+  kind: "box" | "basket" | "sack" | "tube";
   nameEs: string;
   nameEn: string;
   unitsPerPack: number;
@@ -577,7 +577,12 @@ type PackagingValues = {
 
 function readPackaging(formData: FormData): Result<PackagingValues> {
   const kind = field(formData, "kind");
-  if (kind !== "box" && kind !== "basket") {
+  if (
+    kind !== "box" &&
+    kind !== "basket" &&
+    kind !== "sack" &&
+    kind !== "tube"
+  ) {
     return { ok: false, error: "packaging_kind" };
   }
 

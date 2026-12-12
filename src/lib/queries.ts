@@ -799,7 +799,7 @@ export type ProductDetail = {
   }[];
   packaging: {
     id: string;
-    kind: "unit" | "box" | "basket";
+    kind: "unit" | "box" | "basket" | "sack" | "tube";
     name: { es: string; en: string };
     unitsPerPack: number;
     priceUsdCents: number;

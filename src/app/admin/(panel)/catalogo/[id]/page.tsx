@@ -54,7 +54,7 @@ export default async function EditProductPage({
       "Este producto tiene pedidos asociados. En lugar de borrarlo, se ocultó y se marcó como agotado para no romper el historial.",
     product_in_use:
       "Este producto forma parte de un combo. En lugar de borrarlo, se ocultó y se marcó como agotado para no dejar combos incompletos.",
-    packaging_kind: "Elige caja o cesto para la presentación.",
+    packaging_kind: "Elige caja, cesto, saco o tubo para la presentación.",
     name: "Revisa los nombres: no pueden quedar vacíos ni ser demasiado largos.",
     number: "Revisa las unidades y el orden. Deben ser números dentro del rango.",
     price: "Revisa el precio. Usa un formato como 12,00 o 12.00.",

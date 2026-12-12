@@ -1,6 +1,6 @@
 import { ArrowRight, Banknote, Coins, Gift, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   requestManagerPayout,
@@ -16,6 +16,7 @@ import {
   orders,
   pointsLedger,
   pointsRedemptions,
+  profiles,
   referrals,
 } from "@/db/schema";
 import type { Locale } from "@/i18n/routing";
@@ -84,6 +85,7 @@ export default async function PointsPage({
     welcomeState,
     managerLedgerRows,
     managerPayoutRows,
+    managerReferralRows,
   ] = await Promise.all([
     getPointsBalance(customer.userId),
     isManager ? getManagerBalance(customer.userId) : Promise.resolve(0),
@@ -159,10 +161,55 @@ export default async function PointsPage({
           .orderBy(desc(managerPayouts.createdAt))
           .limit(20)
       : Promise.resolve([]),
+    isManager
+      ? db
+          .select({
+            id: referrals.id,
+            status: referrals.status,
+            createdAt: referrals.createdAt,
+            refereeName: profiles.fullName,
+            refereeEmail: profiles.email,
+            paidOrders: sql<number>`(
+              select count(*) from ${orders} o
+              where o.profile_id = ${referrals.refereeId}
+                and o.status in ('paid','preparing','on_the_way','delivered')
+            )::int`,
+            spentUsdCents: sql<number>`(
+              select coalesce(sum(o.total_usd_cents), 0) from ${orders} o
+              where o.profile_id = ${referrals.refereeId}
+                and o.status in ('paid','preparing','on_the_way','delivered')
+            )::int`,
+            commissionCup: sql<number>`(
+              select coalesce(sum(ml.delta), 0)
+              from ${managerLedger} ml
+              join ${orders} o on o.id = ml.order_id
+              where ml.manager_id = ${customer.userId}
+                and ml.reason = 'commission'
+                and o.profile_id = ${referrals.refereeId}
+            )::int`,
+            lastOrderAt: sql<Date | null>`(
+              select max(o.created_at) from ${orders} o
+              where o.profile_id = ${referrals.refereeId}
+                and o.status in ('paid','preparing','on_the_way','delivered')
+            )`,
+          })
+          .from(referrals)
+          .innerJoin(profiles, eq(profiles.id, referrals.refereeId))
+          .where(eq(referrals.referrerId, customer.userId))
+          .orderBy(desc(referrals.createdAt))
+          .limit(50)
+      : Promise.resolve([]),
   ]);
 
   const referralLink = `${getSiteUrl()}${localePath(locale, "/cuenta/registro")}?ref=${encodeURIComponent(code)}`;
   const rewarded = referralRows.filter((row) => row.status === "rewarded").length;
+  const managerBuyers = managerReferralRows.filter(
+    (row) => row.paidOrders > 0,
+  ).length;
+  const managerCommissionCup = managerReferralRows.reduce(
+    (sum, row) => sum + row.commissionCup,
+    0,
+  );
   const dateFormat = new Intl.DateTimeFormat(
     locale === "es" ? "es-ES" : "en-US",
     { dateStyle: "medium", timeZone: "America/Havana" },
@@ -326,7 +373,83 @@ export default async function PointsPage({
             copiedLabel={t("referralCopied")}
           />
         </div>
-        {referralRows.length === 0 ? (
+        {isManager ? (
+          managerReferralRows.length === 0 ? (
+            <p className="mt-3 text-[11.5px] text-muted">
+              {t("referralNone")}
+            </p>
+          ) : (
+            <>
+              <p className="mt-3 text-[11.5px] font-medium text-muted">
+                {t("managerReferralEarned", {
+                  cup: cup(managerCommissionCup, locale),
+                  buyers: managerBuyers,
+                  total: managerReferralRows.length,
+                })}
+              </p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[680px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-line text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                      <th className="px-3 py-2">{t("referralName")}</th>
+                      <th className="px-3 py-2">
+                        {t("referralStatusLabel")}
+                      </th>
+                      <th className="px-3 py-2 text-right">
+                        {t("referralPurchases")}
+                      </th>
+                      <th className="px-3 py-2 text-right">
+                        {t("referralSpent")}
+                      </th>
+                      <th className="px-3 py-2 text-right">
+                        {t("referralCommission")}
+                      </th>
+                      <th className="px-3 py-2">
+                        {t("referralLastPurchase")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {managerReferralRows.map((row) => (
+                      <tr
+                        key={row.id}
+                        className="border-b border-line/70 text-[11.5px] last:border-0"
+                      >
+                        <td className="px-3 py-2.5">
+                          <p className="font-medium text-ink">
+                            {row.refereeName ?? row.refereeEmail}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-muted">
+                            {row.refereeEmail}
+                          </p>
+                        </td>
+                        <td className="px-3 py-2.5 text-muted">
+                          {row.paidOrders > 0
+                            ? t("referralStatus.rewarded")
+                            : t(`referralStatus.${row.status}`)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                          {row.paidOrders}
+                        </td>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                          {usd(row.spentUsdCents, locale)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-leaf">
+                          {cup(row.commissionCup, locale)}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted">
+                          {row.lastOrderAt
+                            ? dateFormat.format(row.lastOrderAt)
+                            : t("referralNoPurchases")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )
+        ) : referralRows.length === 0 ? (
           <p className="mt-3 text-[11.5px] text-muted">{t("referralNone")}</p>
         ) : (
           <ul className="mt-3 space-y-1.5">

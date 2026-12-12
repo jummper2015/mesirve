@@ -78,6 +78,20 @@
       "when": 1797026552074,
       "tag": "0010_steep_sabra",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797034096366,
+      "tag": "0011_chunky_brood",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797034120922,
+      "tag": "0012_zippy_shotgun",
+      "breakpoints": true
     }
   ]
 }

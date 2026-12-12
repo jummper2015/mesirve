@@ -50,7 +50,7 @@ export type AdminProductDetail = AdminProductRow & {
 export type AdminPackaging = {
   id: string;
   productId: string;
-  kind: "unit" | "box" | "basket";
+  kind: "unit" | "box" | "basket" | "sack" | "tube";
   nameEs: string;
   nameEn: string;
   unitsPerPack: number;

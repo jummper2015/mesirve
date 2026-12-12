@@ -39,6 +39,12 @@ export default async function AdminPanelLayout({
                 Pedidos
               </Link>
               <Link
+                href="/admin/usuarios"
+                className="text-muted transition-colors hover:text-ink"
+              >
+                Usuarios
+              </Link>
+              <Link
                 href="/admin/catalogo"
                 className="text-muted transition-colors hover:text-ink"
               >
@@ -127,6 +133,12 @@ export default async function AdminPanelLayout({
               className="shrink-0 text-muted transition-colors hover:text-ink"
             >
               Pedidos
+            </Link>
+            <Link
+              href="/admin/usuarios"
+              className="shrink-0 text-muted transition-colors hover:text-ink"
+            >
+              Usuarios
             </Link>
             <Link
               href="/admin/catalogo"

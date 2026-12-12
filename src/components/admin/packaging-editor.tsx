@@ -20,7 +20,7 @@ function TypeField({
   value,
   id,
 }: {
-  value?: "box" | "basket";
+  value?: "box" | "basket" | "sack" | "tube";
   id: string;
 }) {
   return (
@@ -33,6 +33,8 @@ function TypeField({
       >
         <option value="box">Caja</option>
         <option value="basket">Cesto</option>
+        <option value="sack">Saco</option>
+        <option value="tube">Tubo</option>
       </select>
     </Field>
   );
@@ -40,7 +42,8 @@ function TypeField({
 
 /**
  * Presentaciones adicionales de un producto. La unidad siempre usa el precio
- * base del producto; aquí se añaden cajas y cestos con precio especial propio.
+ * base del producto; aquí se añaden cajas, cestos, sacos y tubos con precio
+ * especial propio.
  */
 export function PackagingEditor({
   productId,
@@ -56,12 +59,12 @@ export function PackagingEditor({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-[22px] font-semibold tracking-tight text-ink">
-            Cajas y cestos
+            Presentaciones
           </h2>
           <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted">
-            Añade presentaciones por caja o cesto con su precio especial. La
-            unidad sigue usando el precio base del producto. El cliente elige la
-            presentación en la ficha.
+            Añade presentaciones por caja, cesto, saco o tubo con su precio
+            especial. La unidad sigue usando el precio base del producto. El
+            cliente elige la presentación en la ficha.
           </p>
         </div>
         <span className="rounded-full border border-line bg-cream px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
@@ -179,7 +182,7 @@ export function PackagingEditor({
         </div>
       ) : (
         <p className="mt-5 rounded-xl border border-dashed border-line bg-cream/40 px-4 py-6 text-center text-[12.5px] text-muted">
-          Este producto todavía no tiene cajas ni cestos. La unidad está
+          Este producto todavía no tiene presentaciones. La unidad está
           disponible con su precio base.
         </p>
       )}

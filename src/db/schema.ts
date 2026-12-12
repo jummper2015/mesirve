@@ -74,6 +74,8 @@ export const packagingKind = pgEnum("packaging_kind", [
   "unit",
   "box",
   "basket",
+  "sack",
+  "tube",
 ]);
 
 export const offerDiscountKind = pgEnum("offer_discount_kind", [
@@ -137,7 +139,10 @@ export const profiles = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [uniqueIndex("profiles_email_idx").on(table.email)],
+  (table) => [
+    uniqueIndex("profiles_email_idx").on(table.email),
+    index("profiles_created_idx").on(table.createdAt),
+  ],
 );
 
 export const addresses = pgTable(
