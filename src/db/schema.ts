@@ -737,6 +737,7 @@ export const orders = pgTable(
     uniqueIndex("orders_code_idx").on(table.code),
     index("orders_status_idx").on(table.status),
     index("orders_created_idx").on(table.createdAt),
+    index("orders_profile_created_idx").on(table.profileId, table.createdAt),
   ],
 );
 

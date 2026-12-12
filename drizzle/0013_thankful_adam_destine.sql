@@ -1,0 +1,1 @@
+CREATE INDEX "orders_profile_created_idx" ON "orders" USING btree ("profile_id","created_at");
