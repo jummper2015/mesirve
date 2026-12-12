@@ -18,6 +18,14 @@ import {
  */
 const PAID_STATUSES = sql`('paid','preparing','on_the_way','delivered')`;
 
+/**
+ * Drizzle omite el nombre de la tabla en las columnas de una consulta con una
+ * sola tabla. Dentro de una subconsulta correlacionada eso haría que `id`
+ * apunte a la tabla interna (`orders.id`, `referrals.id`). Forzamos la
+ * referencia cualificada a la tabla externa.
+ */
+const PROFILE_ID = sql.raw('"profiles"."id"');
+
 export const ADMIN_USERS_PAGE_SIZE = 25;
 
 export type AdminUserRole = "all" | "customer" | "manager" | "admin";
@@ -210,22 +218,22 @@ function listConditions(filters: AdminUserFilters): SQL[] {
   if (filters.activity === "buyers") {
     conditions.push(sql`exists (
       select 1 from ${orders} o
-      where o.profile_id = ${profiles.id} and o.status in ${PAID_STATUSES}
+      where o.profile_id = ${PROFILE_ID} and o.status in ${PAID_STATUSES}
     )`);
   } else if (filters.activity === "no_orders") {
     conditions.push(sql`not exists (
       select 1 from ${orders} o
-      where o.profile_id = ${profiles.id}
+      where o.profile_id = ${PROFILE_ID}
         and o.status not in ('cancelled','rejected')
     )`);
   } else if (filters.activity === "inactive") {
     conditions.push(sql`exists (
       select 1 from ${orders} o
-      where o.profile_id = ${profiles.id} and o.status in ${PAID_STATUSES}
+      where o.profile_id = ${PROFILE_ID} and o.status in ${PAID_STATUSES}
     )`);
     conditions.push(sql`not exists (
       select 1 from ${orders} o
-      where o.profile_id = ${profiles.id}
+      where o.profile_id = ${PROFILE_ID}
         and o.status in ${PAID_STATUSES}
         and o.created_at >= now() - interval '90 days'
     )`);
@@ -255,27 +263,27 @@ export async function getAdminUsers(
         createdAt: profiles.createdAt,
         ordersCount: sql<number>`(
           select count(*) from ${orders} o
-          where o.profile_id = ${profiles.id}
+          where o.profile_id = ${PROFILE_ID}
             and o.status not in ('cancelled','rejected')
         )::int`,
         paidOrders: sql<number>`(
           select count(*) from ${orders} o
-          where o.profile_id = ${profiles.id} and o.status in ${PAID_STATUSES}
+          where o.profile_id = ${PROFILE_ID} and o.status in ${PAID_STATUSES}
         )::int`,
         spentUsdCents: sql<number>`(
           select coalesce(sum(o.total_usd_cents), 0) from ${orders} o
-          where o.profile_id = ${profiles.id} and o.status in ${PAID_STATUSES}
+          where o.profile_id = ${PROFILE_ID} and o.status in ${PAID_STATUSES}
         )::int`,
         pointsBalance: sql<number>`(
           select coalesce(sum(pl.delta), 0) from ${pointsLedger} pl
-          where pl.profile_id = ${profiles.id}
+          where pl.profile_id = ${PROFILE_ID}
         )::int`,
         referralsCount: sql<number>`(
-          select count(*) from ${referrals} r where r.referrer_id = ${profiles.id}
+          select count(*) from ${referrals} r where r.referrer_id = ${PROFILE_ID}
         )::int`,
         lastOrderAt: sql<Date | null>`(
           select max(o.created_at) from ${orders} o
-          where o.profile_id = ${profiles.id} and o.status in ${PAID_STATUSES}
+          where o.profile_id = ${PROFILE_ID} and o.status in ${PAID_STATUSES}
         )`,
       })
       .from(profiles)
@@ -305,15 +313,15 @@ export async function getAdminUsersSummary(): Promise<AdminUsersSummary> {
       managers: sql<number>`count(*) filter (where ${profiles.isManager})::int`,
       admins: sql<number>`count(*) filter (where ${profiles.isAdmin})::int`,
       withReferrals: sql<number>`count(*) filter (where exists (
-        select 1 from ${referrals} r where r.referrer_id = ${profiles.id}
+        select 1 from ${referrals} r where r.referrer_id = ${PROFILE_ID}
       ))::int`,
       buyers: sql<number>`count(*) filter (where exists (
         select 1 from ${orders} o
-        where o.profile_id = ${profiles.id} and o.status in ${PAID_STATUSES}
+        where o.profile_id = ${PROFILE_ID} and o.status in ${PAID_STATUSES}
       ))::int`,
       active90: sql<number>`count(*) filter (where exists (
         select 1 from ${orders} o
-        where o.profile_id = ${profiles.id}
+        where o.profile_id = ${PROFILE_ID}
           and o.status in ${PAID_STATUSES}
           and o.created_at >= now() - interval '90 days'
       ))::int`,
@@ -678,11 +686,11 @@ export async function getAdminManagers(): Promise<AdminManagerRow[]> {
       fullName: profiles.fullName,
       createdAt: profiles.createdAt,
       referralsCount: sql<number>`(
-        select count(*) from ${referrals} r where r.referrer_id = ${profiles.id}
+        select count(*) from ${referrals} r where r.referrer_id = ${PROFILE_ID}
       )::int`,
       buyerReferrals: sql<number>`(
         select count(*) from ${referrals} r
-        where r.referrer_id = ${profiles.id}
+        where r.referrer_id = ${PROFILE_ID}
           and exists (
             select 1 from ${orders} o
             where o.profile_id = r.referee_id and o.status in ${PAID_STATUSES}
@@ -690,7 +698,7 @@ export async function getAdminManagers(): Promise<AdminManagerRow[]> {
       )::int`,
       activeReferrals: sql<number>`(
         select count(*) from ${referrals} r
-        where r.referrer_id = ${profiles.id}
+        where r.referrer_id = ${PROFILE_ID}
           and exists (
             select 1 from ${orders} o
             where o.profile_id = r.referee_id
@@ -701,23 +709,23 @@ export async function getAdminManagers(): Promise<AdminManagerRow[]> {
       spentUsdCents: sql<number>`(
         select coalesce(sum(o.total_usd_cents), 0) from ${orders} o
         where o.profile_id in (
-          select r.referee_id from ${referrals} r where r.referrer_id = ${profiles.id}
+          select r.referee_id from ${referrals} r where r.referrer_id = ${PROFILE_ID}
         ) and o.status in ${PAID_STATUSES}
       )::int`,
       earnedCup: sql<number>`(
         select coalesce(sum(${managerLedger.delta}), 0) from ${managerLedger}
-        where ${managerLedger.managerId} = ${profiles.id}
+        where ${managerLedger.managerId} = ${PROFILE_ID}
           and ${managerLedger.delta} > 0
       )::int`,
       balanceCup: sql<number>`(
         select coalesce(sum(${managerLedger.delta}), 0) from ${managerLedger}
-        where ${managerLedger.managerId} = ${profiles.id}
+        where ${managerLedger.managerId} = ${PROFILE_ID}
       )::int`,
     })
     .from(profiles)
     .where(eq(profiles.isManager, true))
     .orderBy(desc(sql`(
       select coalesce(sum(${managerLedger.delta}), 0) from ${managerLedger}
-      where ${managerLedger.managerId} = ${profiles.id}
+      where ${managerLedger.managerId} = ${PROFILE_ID}
     )`));
 }
