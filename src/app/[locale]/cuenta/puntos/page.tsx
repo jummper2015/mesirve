@@ -439,7 +439,9 @@ export default async function PointsPage({
                         </td>
                         <td className="px-3 py-2.5 text-muted">
                           {row.lastOrderAt
-                            ? dateFormat.format(row.lastOrderAt)
+                            ? dateFormat.format(
+                                new Date(String(row.lastOrderAt)),
+                              )
                             : t("referralNoPurchases")}
                         </td>
                       </tr>

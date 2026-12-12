@@ -26,6 +26,21 @@ const PAID_STATUSES = sql`('paid','preparing','on_the_way','delivered')`;
  */
 const PROFILE_ID = sql.raw('"profiles"."id"');
 
+/**
+ * `pg` devuelve las fechas de SQL crudo como texto, no como `Date`. Las
+ * páginas usan `Intl.DateTimeFormat`, que lanza si recibe un string.
+ */
+function toDate(value: Date | string | null): Date | null {
+  if (value == null) return null;
+  if (value instanceof Date) return value;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function toRequiredDate(value: Date | string): Date {
+  return value instanceof Date ? value : new Date(value);
+}
+
 export const ADMIN_USERS_PAGE_SIZE = 25;
 
 export type AdminUserRole = "all" | "customer" | "manager" | "admin";
@@ -297,7 +312,10 @@ export async function getAdminUsers(
   const total = Number(totalRows[0]?.value ?? 0);
 
   return {
-    rows,
+    rows: rows.map((row) => ({
+      ...row,
+      lastOrderAt: toDate(row.lastOrderAt),
+    })),
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / ADMIN_USERS_PAGE_SIZE)),
@@ -387,7 +405,18 @@ export async function getAdminReferralTree(
     order by t.depth, p.created_at
   `);
 
-  return result.rows as unknown as AdminReferralNode[];
+  const rows = result.rows as unknown as Array<
+    Omit<AdminReferralNode, "createdAt" | "lastOrderAt"> & {
+      createdAt: Date | string;
+      lastOrderAt: Date | string | null;
+    }
+  >;
+
+  return rows.map((row) => ({
+    ...row,
+    createdAt: toRequiredDate(row.createdAt),
+    lastOrderAt: toDate(row.lastOrderAt),
+  }));
 }
 
 /** Ficha completa de un usuario para el admin. */
@@ -580,8 +609,8 @@ export async function getAdminUserDetail(
       spentUsdCents,
       averageOrderUsdCents:
         paidOrders > 0 ? Math.round(spentUsdCents / paidOrders) : 0,
-      firstOrderAt: rawStats?.firstOrderAt ?? null,
-      lastOrderAt: rawStats?.lastOrderAt ?? null,
+      firstOrderAt: toDate(rawStats?.firstOrderAt ?? null),
+      lastOrderAt: toDate(rawStats?.lastOrderAt ?? null),
       pointsBalance: Number(points.balance),
       pointsEarned: Number(points.earned),
       pointsSpent: Number(points.spent),
@@ -661,7 +690,18 @@ export async function getAdminManagerReferrals(
     order by r.created_at desc
   `);
 
-  return result.rows as unknown as AdminManagerReferral[];
+  const rows = result.rows as unknown as Array<
+    Omit<AdminManagerReferral, "createdAt" | "lastOrderAt"> & {
+      createdAt: Date | string;
+      lastOrderAt: Date | string | null;
+    }
+  >;
+
+  return rows.map((row) => ({
+    ...row,
+    createdAt: toRequiredDate(row.createdAt),
+    lastOrderAt: toDate(row.lastOrderAt),
+  }));
 }
 
 export type AdminManagerRow = {
